@@ -291,7 +291,8 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
   function dueIds() { var n = Date.now(), out = []; Q.forEach(function (q) { var c = ST.c[q.id]; if (c && c.d <= n) out.push(q.id); }); return out; }
   function newIds() { return Q.filter(function (q) { return !ST.c[q.id]; }).map(function (q) { return q.id; }); }
   function wrongIds() { return Q.filter(function (q) { var c = ST.c[q.id]; return c && c.w; }).map(function (q) { return q.id; }); }
-  function learnedCount(list) { return list.filter(function (q) { var c = ST.c[q.id]; return c && c.b >= 3; }).length; }
+  function knownCount(list) { return list.filter(function (q) { var c = ST.c[q.id]; return c && c.b >= 1 && !c.w; }).length; }
+  function learnedCount(list) { return list.filter(function (q) { var c = ST.c[q.id]; return c && c.b >= 2 && !c.w; }).length; }
   function perDayNew() { var d = daysLeft(), un = newIds().length; if (d === null) return Math.min(20, un); return Math.min(un, Math.max(5, Math.ceil(un / Math.max(1, d - 1)))); }
 
   /* ---------- Варианты ответов ---------- */
@@ -586,7 +587,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     el.appendChild(h('div', { class: 'card' }, [
       h('div', { class: 'ph' }, [h('b', { text: 'План до экзамена' }), h('span', { class: 'tag ' + (dl === null ? '' : (dl <= 3 ? 'warn' : 'good')), text: dl === null ? 'дата не задана' : (dl === 0 ? 'сегодня' : 'осталось ' + dl + ' ' + plural(dl, 'день', 'дня', 'дней')) })]),
       h('div', { class: 'field' }, [h('label', { for: 'exam-date', text: 'Дата экзамена' }), date]),
-      h('div', { class: 'kpis' }, [kpi('Новых в день', String(per)), kpi('Повторить сейчас', String(due)), kpi('Не начато', String(nw)), kpi('Выучено', learnedCount(Q) + ' из ' + Q.length)]),
+      h('div', { class: 'kpis' }, [kpi('Новых в день', String(per)), kpi('Повторить сейчас', String(due)), kpi('Не начато', String(nw)), kpi('Знаю', knownCount(Q) + ' из ' + Q.length), kpi('Выучено', learnedCount(Q) + ' из ' + Q.length)]),
       h('p', { class: 'note', text: dl === null ? 'Укажите дату, и интервалы повторения сожмутся под срок. Без даты план рассчитан на 20 новых вопросов в день.' : 'Чем ближе экзамен, тем чаще возвращаются сложные вопросы.' })
     ]));
     el.appendChild(h('div', { class: 'grid2' }, [
@@ -993,7 +994,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
   function progressScreen() {
     var pc = Math.round(ready(Q) * 100), seen = Q.filter(function (q) { return ST.c[q.id]; }).length;
     var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Прогресс' }), h('span', { class: 'tag ' + (pc >= 85 ? 'good' : ''), text: pc + '% готовность' })])]);
-    el.appendChild(h('div', { class: 'kpis' }, [kpi('Пройдено', seen + ' из ' + Q.length), kpi('Выучено', String(learnedCount(Q))), kpi('Ошибок', String(wrongIds().length)), kpi('Повторить', String(dueIds().length))]));
+    el.appendChild(h('div', { class: 'kpis' }, [kpi('Пройдено', seen + ' из ' + Q.length), kpi('Знаю', String(knownCount(Q))), kpi('Выучено', String(learnedCount(Q))), kpi('Ошибок', String(wrongIds().length)), kpi('Повторить', String(dueIds().length))]));
     var weak = SEC.map(function (s) { var l = Q.filter(function (q) { return q.s === s.id; }); return { s: s, p: ready(l), n: l.length }; }).sort(function (a, b) { return a.p - b.p; });
     el.appendChild(h('div', { class: 'sec', text: 'Что подтянуть в первую очередь' }));
     weak.slice(0, 3).forEach(function (w) { el.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { sectionSheet(w.s); } }, [h('span', {}, [h('b', { text: w.s.name }), h('span', { class: 's', text: BANKS[w.s.b] + ' · ' + Math.round(w.p * 100) + '%' }), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(w.p * 100) + '%' })])]), ic('chev')])); });
