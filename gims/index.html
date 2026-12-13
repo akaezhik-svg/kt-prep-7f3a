@@ -482,10 +482,39 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
   }
 
   /* ---------- Запуск занятий ---------- */
+  /* вперемешку по блокам: по кругу берём из разных банков и разделов */
+  function mixBy(ids, keyFn) {
+    var g = {}, order = [];
+    shuffle(ids).forEach(function (id) { var k = keyFn(byId[id]); if (!g[k]) { g[k] = []; order.push(k); } g[k].push(id); });
+    order = shuffle(order); var out = [], left = true;
+    while (left) { left = false; order.forEach(function (k) { if (g[k].length) { out.push(g[k].shift()); left = true; } }); }
+    return out;
+  }
+  function keyedBlock(exclude) {
+    var isK = function (q) { return q.t === 'l' || q.t === 'n'; };
+    var now = Date.now(), pool = Q.filter(function (q) { var c = ST.c[q.id]; return isK(q) && exclude.indexOf(q.id) < 0 && (!c || c.d <= now || c.w); });
+    if (!pool.length) pool = Q.filter(function (q) { return isK(q) && exclude.indexOf(q.id) < 0; });
+    var bySec = {}; pool.forEach(function (q) { (bySec[q.s] = bySec[q.s] || []).push(q.id); });
+    var secs = Object.keys(bySec).sort(function (a, b) { return bySec[b].length - bySec[a].length; }).filter(function (k) { return bySec[k].length >= 2; });
+    if (!secs.length) return [];
+    var day = Math.floor(Date.now() / 86400000), sec = secs[day % secs.length];
+    return shuffle(bySec[sec]).slice(0, 5);
+  }
   function todayIds() {
     var due = dueIds(), nw = newIds(), per = perDayNew();
-    var a = shuffle(due).slice(0, 40), b = nw.slice(0, per), out = [], i = 0, j = 0;
+    var a = mixBy(due, function (q) { return q.b; }).slice(0, 40);
+    var b = mixBy(nw, function (q) { return q.b; });
+    b = mixBy(b.slice(0, Math.max(per * 3, 30)), function (q) { return q.s; }).slice(0, per);
+    var out = [], i = 0, j = 0;
     while (i < a.length || j < b.length) { if (i < a.length) out.push(a[i++]); if (i < a.length) out.push(a[i++]); if (j < b.length) out.push(b[j++]); }
+    out = mixBy(out, function (q) { return q.b; }).length === out.length ? spread(out) : out;
+    var kb = keyedBlock(out);
+    if (kb.length) { var at = Math.min(out.length, Math.max(2, Math.floor(out.length / 3))); out = out.slice(0, at).concat(kb, out.slice(at)); }
+    return out;
+  }
+  function spread(ids) { /* не ставим подряд два вопроса одного блока, если можно */
+    var out = [], rest = ids.slice();
+    while (rest.length) { var last = out.length ? byId[out[out.length - 1]].b : null, k = 0; for (; k < rest.length; k++) if (byId[rest[k]].b !== last) break; if (k === rest.length) k = 0; out.push(rest.splice(k, 1)[0]); }
     return out;
   }
   function examSheet() {
@@ -1018,6 +1047,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     .then(function (r) { init(r[0], r[1], r[2]); })
     .catch(function () { var app = document.getElementById('app'); app.appendChild(h('div', { class: 'in pad' }, [h('div', { class: 'card' }, [h('b', { text: 'Не удалось загрузить вопросы' }), h('p', { class: 'note', text: 'Обновите страницу. Если ошибка повторяется, откройте приложение заново по ссылке.' })])])); });
   window.__gen = function (id) { var q = byId[id]; return q ? { q: q.q, a: q.a, o: genOptions(q).opts } : null; };
+  window.__today = function () { return todayIds().map(function (id) { var q = byId[id]; return q.b + (q.t === "x" ? "" : "*") + ":" + q.s; }); };
   window.__Q = function () { return Q; };
 })();
 </script>

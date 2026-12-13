@@ -257,9 +257,9 @@ let comfort=false;
 try{const c=localStorage.getItem('gims-comfort');comfort=c===null?(window.matchMedia&&matchMedia('(pointer:coarse)').matches):c==='1';}catch(e){}
 
 const BOATS={
-  pwc:{name:'гидроцикл',vmax:11,turn:58,acc:4.0,eye:1.1,rule:'power'},
-  motor:{name:'катер',vmax:9,turn:30,acc:2.0,eye:1.9,rule:'power'},
-  sail:{name:'парусник',vmax:4.6,turn:16,acc:0.7,eye:1.7,rule:'sail'}
+  pwc:{name:'гидроцикл',vmax:11,turn:70,acc:4.0,eye:1.1,rule:'power'},
+  motor:{name:'катер',vmax:9,turn:42,acc:2.0,eye:1.9,rule:'power'},
+  sail:{name:'парусник',vmax:4.6,turn:24,acc:0.7,eye:1.7,rule:'sail'}
 };
 const own={x:0,z:0,h:0,v:0,thr:.6,steer:0,steerCmd:0,padDir:0};
 const S={state:'idle',sc:null,n:0,ok:0,total:0,fails:[],time:'day',t:0,keys:{},river:null,hornLog:[]};
@@ -813,7 +813,7 @@ function nextScenario(){
   else{clearBanks();S.river=null;own.h=Math.random()*360;}
   S.dirLabel=null;
   const sp=build(key);
-  sp.key=key;sp.t=0;sp.h0=own.h;sp.v0=own.v;sp.maxR=0;sp.maxL=0;sp.lastT=null;sp.minV=1;sp.cpa=1e9;sp.prev=1e9;sp.passed=false;sp.res=null;sp.hintShown=false;
+  sp.key=key;sp.t=0;sp.h0=own.h;sp.v0=own.v;sp.maxR=0;sp.maxL=0;sp.lastT=null;sp.pastCpa=false;sp.minV=1;sp.cpa=1e9;sp.prev=1e9;sp.passed=false;sp.res=null;sp.hintShown=false;
   sp.obj.g.position.set(sp.x,0,sp.z);scGroup.add(sp.obj.g);
   S.sc=sp;S.n++;S.state='run';
   const sub=EFF.waters==='inland'?`ППВВП · ${S.riverDown?'вниз по течению':'вверх по течению'}`:`МППСС-72 · IALA A${S.dirLabel?' · '+S.dirLabel.toLowerCase():''}`;
@@ -870,7 +870,7 @@ function stepSim(dt){
   let target=own.steerCmd;
   if(S.keys.ArrowLeft||S.keys.KeyA)target=-1;if(S.keys.ArrowRight||S.keys.KeyD)target=1;
   if(own.padDir)target=own.padDir;
-  const rate=Math.abs(target)>Math.abs(own.steer)?3.2:4.5;
+  const rate=Math.abs(target)>Math.abs(own.steer)?6:8;
   own.steer+=Math.max(-rate*dt,Math.min(rate*dt,target-own.steer));
   if(S.keys.KeyW||S.keys.ArrowUp)own.thr=Math.min(1,own.thr+.6*dt);
   if(S.keys.KeyS||S.keys.ArrowDown)own.thr=Math.max(0,own.thr-.6*dt);
@@ -896,12 +896,12 @@ function stepSim(dt){
     sc.x+=sc.vx*dt;sc.z+=sc.vz*dt;
   }
   // deviations
-  const dh=sdiff(sc.h0,own.h);sc.maxR=Math.max(sc.maxR,dh);sc.maxL=Math.max(sc.maxL,-dh);if(dh>=15)sc.lastT='R';else if(dh<=-15)sc.lastT='L';sc.minV=Math.min(sc.minV,own.v/sc.v0);
+  const dh=sdiff(sc.h0,own.h);sc.maxR=Math.max(sc.maxR,dh);sc.maxL=Math.max(sc.maxL,-dh);if(!sc.pastCpa){if(dh>=15)sc.lastT='R';else if(dh<=-15)sc.lastT='L';}sc.minV=Math.min(sc.minV,own.v/sc.v0);
   const dx=sc.x-own.x,dz=sc.z-own.z,dist=Math.hypot(dx,dz),ff=fwd(own.h),rr=rgt(own.h);
   const ahead=dx*ff.x+dz*ff.z,rc=dx*rr.x+dz*rr.z;
-  if(dist<sc.cpa)sc.cpa=dist;
+  if(dist<sc.cpa)sc.cpa=dist;else if(sc.t>1.5&&dist>sc.cpa+4)sc.pastCpa=true;
   if(dist<sc.collR){resolve('collision');return;}
-  const diverging=sc.t>3&&dist>sc.cpa+(sc.kind==='mark'?30:25);
+  const diverging=sc.t>3&&dist>sc.cpa+(sc.kind==='mark'?14:9);
   if(sc.kind==='mark'){
     if(ahead<-2||diverging){
       sc.markSide=rc<0?'left':'right';sc.markDist=Math.abs(rc);
@@ -922,12 +922,14 @@ function updateObjects(t){
   const brg=wrap360(Math.atan2(dx,-dz)*R2D),rel=wrap360(brg-(sc.kind==='vessel'?sc.h:0));
   const gs=sc.kind==='mark'?Math.max(1,Math.min(5,dist/60)):Math.max(1,Math.min(4,dist/90));g.scale.set(gs,gs,gs);
   for(const l of o.lights){
-    let vis=inSector(rel,l.sector),on=vis;
+    let vis=inSector(rel,l.sector)&&S.time!=='day',on=vis;
     if(on&&l.pat)on=patOn(l.pat,t+(sc.t0||0));
     l.hs.visible=l.pat?on:vis;
     l.spr.visible=on;
-    if(on){const k=night?1:(S.time==='dusk'?.8:.55);const w=Math.max(1.6,dist*.04)*k*(1+WXC.fog*.3+WXC.rain*.15);const s=w/gs;l.spr.scale.set(s,s,1);}
+    {const hk=Math.max(1.4,dist*.017/(.5*gs));l.hs.scale.set(hk,hk,hk);}
+    if(on){const k=night?1:1.15;const w=Math.max(1.6,dist*.04)*k*(1+WXC.fog*.3+WXC.rain*.15);const s=w/gs;l.spr.scale.set(s,s,1);}
   }
+  if(o.day){const sd=S.time!=='night';for(const m of o.day)m.visible=sd;}
   const rt=$('reticle');if(rt)rt.hidden=true;if(false){
     let v;try{v=new THREE.Vector3(g.position.x,g.position.y+3*gs,g.position.z);v.project(camera);}catch(e){v={x:9,y:0,z:2};}
     if(v.z<1&&Math.abs(v.x)<1.1){rt.hidden=false;rt.style.left=((v.x+1)/2*100)+'%';rt.style.top=((1-v.y)/2*100)+'%';rt.textContent=(sc.kind==='mark'?'знак ':'судно ')+Math.round(dist)+' м';}else rt.hidden=true;
