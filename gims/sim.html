@@ -813,7 +813,7 @@ function nextScenario(){
   else{clearBanks();S.river=null;own.h=Math.random()*360;}
   S.dirLabel=null;
   const sp=build(key);
-  sp.key=key;sp.t=0;sp.h0=own.h;sp.v0=own.v;sp.maxR=0;sp.maxL=0;sp.minV=1;sp.cpa=1e9;sp.prev=1e9;sp.passed=false;sp.res=null;sp.hintShown=false;
+  sp.key=key;sp.t=0;sp.h0=own.h;sp.v0=own.v;sp.maxR=0;sp.maxL=0;sp.lastT=null;sp.minV=1;sp.cpa=1e9;sp.prev=1e9;sp.passed=false;sp.res=null;sp.hintShown=false;
   sp.obj.g.position.set(sp.x,0,sp.z);scGroup.add(sp.obj.g);
   S.sc=sp;S.n++;S.state='run';
   const sub=EFF.waters==='inland'?`ППВВП · ${S.riverDown?'вниз по течению':'вверх по течению'}`:`МППСС-72 · IALA A${S.dirLabel?' · '+S.dirLabel.toLowerCase():''}`;
@@ -825,7 +825,7 @@ function nextScenario(){
 }
 function resolve(reason){
   const sc=S.sc;if(!sc||sc.res)return;
-  const turn=sc.maxR>=15&&sc.maxR>=sc.maxL?'R':(sc.maxL>=15?'L':null);
+  const turn=sc.lastT||(sc.maxR>=15&&sc.maxR>=sc.maxL?'R':(sc.maxL>=15?'L':null)); // counts the LAST decision, not the first
   const ctx={turn,slow:sc.minV<=.6,collision:reason==='collision'||sc.cpa<sc.collR,cpa:sc.cpa,markSide:sc.markSide,markDist:sc.markDist===undefined?99:sc.markDist,markDirOk:sc.markDirOk};
   if(sc.kind==='mark'&&sc.need&&sc.need.dir!==undefined&&sc.markDirOk===undefined)ctx.markDirOk=false;
   const ok=!!sc.accept(ctx);
@@ -896,7 +896,7 @@ function stepSim(dt){
     sc.x+=sc.vx*dt;sc.z+=sc.vz*dt;
   }
   // deviations
-  const dh=sdiff(sc.h0,own.h);sc.maxR=Math.max(sc.maxR,dh);sc.maxL=Math.max(sc.maxL,-dh);sc.minV=Math.min(sc.minV,own.v/sc.v0);
+  const dh=sdiff(sc.h0,own.h);sc.maxR=Math.max(sc.maxR,dh);sc.maxL=Math.max(sc.maxL,-dh);if(dh>=15)sc.lastT='R';else if(dh<=-15)sc.lastT='L';sc.minV=Math.min(sc.minV,own.v/sc.v0);
   const dx=sc.x-own.x,dz=sc.z-own.z,dist=Math.hypot(dx,dz),ff=fwd(own.h),rr=rgt(own.h);
   const ahead=dx*ff.x+dz*ff.z,rc=dx*rr.x+dz*rr.z;
   if(dist<sc.cpa)sc.cpa=dist;
