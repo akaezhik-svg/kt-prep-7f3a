@@ -788,6 +788,10 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     R = { it: it, shown: 120, cur: -1, playing: false };
     rdEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': it.t }); document.body.appendChild(rdEl); document.body.style.overflow = 'hidden'; drawReader();
   }
+  var KNOT3D = { 'Стопорный узел': 'over' };
+  var knEl = null;
+  function openKnot3d(id) { if (knEl) return; knEl = h('div', { class: 'simwrap' }, [h('iframe', { src: 'knots.html?k=' + id, title: 'Узлы 3D' })]); document.body.appendChild(knEl); }
+  window.addEventListener('message', function (e) { if (e.data && e.data.type === 'gims-knots-close' && knEl) { knEl.remove(); knEl = null; } });
   function closeReader() { spStop(); if (rdEl) { rdEl.remove(); rdEl = null; } R = null; document.body.style.overflow = ''; render(); }
   function markCur(pi) {
     R.cur = pi; var all = rdEl.querySelectorAll('.rd p'); all.forEach(function (p) { p.classList.remove('cur'); });
@@ -815,6 +819,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
   function drawReader(keep) {
     var it = R.it, sc = rdEl.scrollTop;
     var body = h('div', { class: 'rd in' }, []);
+    if (KNOT3D[it.t]) body.appendChild(h('button', { class: 'btn teal block', type: 'button', onclick: function () { openKnot3d(KNOT3D[it.t]); } }, ['▶ 3D-анимация: как вяжется']));
     if (it.i) body.appendChild(simg(it.i, it.t));
     it.p.slice(0, R.shown).forEach(function (p, i) { var kind = pKind(p, i > 0 ? it.p[i - 1] : '', i > 0 ? pKind(it.p[i - 1], '', null) : null); var pe = h('p', { 'data-i': String(i), class: (kind.c + (i === R.cur ? ' cur' : '')).trim(), onclick: function () { R.cur = i; if (R.playing) { var units = []; R.it.p.forEach(function (t, k) { if (k >= i) chunkText(t, k).forEach(function (u) { units.push(u); }); }); spStart(units, 0, function (u) { markCur(u.pi); }, function () { R.playing = false; drawReader(true); }); } else markCur(i); } }, kind.kids || [p]); body.appendChild(pe); });
     if (R.shown < it.p.length) body.appendChild(h('button', { class: 'btn ghost block', type: 'button', onclick: function () { R.shown = Math.min(it.p.length, R.shown + 150); drawReader(true); } }, ['Показать дальше (' + (it.p.length - R.shown) + ')']));

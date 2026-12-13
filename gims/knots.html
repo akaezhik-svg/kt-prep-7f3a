@@ -1,0 +1,93 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Подготовка к сдаче в ГИМС: узлы 3D</title>
+<style>
+:root{--bg:#0F2A5C;--card:#fff;--fg:#10203F;--red:#D4283A;--blue:#1E4DB7;--mut:#5A6B8C}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--fg)}
+body{display:flex;flex-direction:column;height:100dvh}
+.top{display:flex;gap:8px;align-items:center;padding:10px 12px;color:#fff}
+.top b{flex:1;font-size:15px}.top button{background:#fff2;border:0;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px}.tabs button{flex:none;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;background:#ffffff22;color:#fff}.tabs button.on{background:#fff;color:var(--blue);box-shadow:inset 0 -3px 0 var(--red)}
+.stage{position:relative;flex:1 1 40%;min-height:220px;margin:0 12px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2a5aa8,#0b1d44)}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.cap{position:absolute;left:10px;right:10px;bottom:10px;background:#000a;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.35}
+.cap i{font-style:normal;background:var(--red);border-radius:8px;padding:2px 8px;margin-right:8px;font-weight:800}
+.ctl{display:flex;gap:8px;align-items:center;padding:10px 12px}
+.ctl button{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;background:#fff;color:var(--blue)}
+.ctl button.p{background:var(--red);color:#fff;flex:1}
+.ctl input{flex:2;accent-color:var(--red)}
+.info{background:var(--card);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));max-height:34vh;overflow:auto;font-family:Lora,'PT Serif',Georgia,serif;font-size:15px;line-height:1.5}
+.info h3{margin:0 0 6px;font-family:Inter,system-ui,sans-serif;font-size:17px;border-left:4px solid var(--red);padding-left:10px}
+.info .l{font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:8px 0 2px}
+.note{font-size:12px;color:var(--mut);font-family:Inter,system-ui,sans-serif;margin-top:8px}
+</style></head><body>
+<div class="top"><button id="back">← Назад</button><b>Узлы в 3D</b></div>
+<div class="tabs" id="tabs"></div>
+<div class="stage"><canvas id="cv"></canvas><div class="cap" id="cap"></div></div>
+<div class="ctl"><button id="prev">‹</button><button class="p" id="play">▶ Показать</button><button id="next">›</button><input id="sl" type="range" min="0" max="1000" value="0" aria-label="Ход вязки"></div>
+<div class="info" id="info"></div>
+<script>
+/* ---------- геометрия ---------- */
+function cr(P,n){ // Catmull-Rom
+  const out=[];const Q=[P[0],...P,P[P.length-1]];
+  for(let i=1;i<Q.length-2;i++){const p0=Q[i-1],p1=Q[i],p2=Q[i+1],p3=Q[i+2];
+    const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1],p2[2]-p1[2]);const m=Math.max(2,Math.ceil(L/n));
+    for(let k=0;k<m;k++){const t=k/m,t2=t*t,t3=t2*t;
+      out.push([0,1,2].map(a=>.5*((2*p1[a])+(-p0[a]+p2[a])*t+(2*p0[a]-5*p1[a]+4*p2[a]-p3[a])*t2+(-p0[a]+3*p1[a]-3*p2[a]+p3[a])*t3)));}}
+  out.push(P[P.length-1]);return out;}
+function openClosed(f,t0,t1,cut,d,tail,bend){ // замкнутый узел -> верёвка с двумя концами
+  const pts=[];const N=240;
+  for(let i=0;i<=N;i++){const t=cut+d+(2*Math.PI-2*d)*i/N;pts.push(f(t));}
+  const c=f(cut),o=Math.hypot(c[0],c[1]),ox=c[0]/o,oy=c[1]/o;
+  const a=pts[0],a2=pts[1],b=pts[pts.length-1],b2=pts[pts.length-2];
+  const ta=[a[0]-a2[0],a[1]-a2[1],0],tb=[b[0]-b2[0],b[1]-b2[1],0];const na=Math.hypot(ta[0],ta[1]),nb=Math.hypot(tb[0],tb[1]);
+  const head=[],end=[];
+  for(let k=tail;k>=1;k--){const s=k/tail;head.push([a[0]+ta[0]/na*s*bend*.9+ox*s*s*bend*1.6,a[1]+ta[1]/na*s*bend*.9+oy*s*s*bend*1.6,a[2]*(1-s)]);}
+  for(let k=1;k<=tail;k++){const s=k/tail;end.push([b[0]+tb[0]/nb*s*bend*.9+ox*s*s*bend*1.6,b[1]+tb[1]/nb*s*bend*.9+oy*s*s*bend*1.6,b[2]*(1-s)]);}
+  return [...head,...pts,...end];}
+const KN={};
+/* простой узел (трилистник) */
+KN.over={name:'Простой (стопорный) узел',lib:'Стопорный узел',
+  ropes:[{pts:openClosed(t=>[(Math.sin(t)+2*Math.sin(2*t))*.62,(Math.cos(t)-2*Math.cos(2*t))*.62,-1.0*Math.sin(3*t)],0,0,Math.PI,.09,5,2.2),col:[30,77,183]}],
+  steps:[[0,'Возьмите конец троса.'],[.3,'Сделайте петлю, конец пустите поверх коренной части.'],[.65,'Проденьте конец в петлю снизу вверх.'],[.92,'Затяните: на конце образовалась утолщение, стопор.']]};
+/* ---------- рендер ---------- */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+let W=0,H=0,dpr=Math.min(2,devicePixelRatio||1);
+function fit(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;}
+const spr={};function sprite(c,dark){const key=c.join()+dark;if(spr[key])return spr[key];const S=64,o=document.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d');
+  const k=dark?.78:1;const gr=g.createRadialGradient(S*.38,S*.34,S*.04,S*.5,S*.5,S*.5);
+  gr.addColorStop(0,`rgb(${Math.min(255,c[0]*k+90)|0},${Math.min(255,c[1]*k+90)|0},${Math.min(255,c[2]*k+90)|0})`);gr.addColorStop(.45,`rgb(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0})`);gr.addColorStop(1,`rgb(${c[0]*k*.35|0},${c[1]*k*.35|0},${c[2]*k*.35|0})`);
+  g.fillStyle=gr;g.beginPath();g.arc(S/2,S/2,S/2-1,0,7);g.fill();return spr[key]=o;}
+let cur=null,prog=0,playing=false,yaw=.5,pitch=-.25,drag=null,idle=0;
+function build(id){cur=KN[id];cur.dense=cur.ropes.map(r=>cr(r.pts,.1));let tot=0;cur.dense.forEach(d=>tot+=d.length);cur.tot=tot;prog=0;playing=false;
+  let ext=0;cur.dense.forEach(d=>d.forEach(p=>{ext=Math.max(ext,Math.hypot(p[0],p[1],p[2]))}));cur.ext=ext;draw();setInfo();}
+function frame(){}
+function draw(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);if(!cur)return;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const zoom=Math.min(W,H)/(cur.ext*2.35);const items=[];let idx=0;const shown=prog*cur.tot;
+  cur.dense.forEach((d,ri)=>{d.forEach((p,i)=>{const gi=idx++;
+    let x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];const y2=y*cp-z*sp,z2=y*sp+z*cp;
+    const persp=14/(14+z2*.5);items.push({x:W/2+x*zoom*persp,y:H/2-y2*zoom*persp,z:z2,r:.2*zoom*persp,c:cur.ropes[ri].col,dk:(gi>>1)%2,g:gi<=shown,tip:Math.abs(gi-shown)<2&&shown>0&&shown<cur.tot});});});
+  if(cur.post){for(let k=0;k<=40;k++){const p=[0,-3.2+k*.16,0];}}
+  items.sort((a,b)=>a.z-b.z);
+  for(const it of items){const s=sprite(it.c,it.dk);cx.globalAlpha=it.g?1:.16;const d=it.r*2;cx.drawImage(s,it.x-it.r,it.y-it.r,d,d);
+    if(it.tip){cx.globalAlpha=.9;cx.beginPath();cx.arc(it.x,it.y,it.r*1.9,0,7);cx.strokeStyle='#fff';cx.lineWidth=2.5;cx.stroke();}}
+  cx.globalAlpha=1;
+  const cap=document.getElementById('cap');let st=0;cur.steps.forEach((s,i)=>{if(prog>=s[0]-1e-6)st=i});cap.innerHTML=`<i>${st+1}/${cur.steps.length}</i>${cur.steps[st][1]}`;
+  document.getElementById('sl').value=prog*1000;}
+function loop(t){if(playing){prog=Math.min(1,prog+.0035);if(prog>=1){playing=false;document.getElementById('play').textContent='↻ Ещё раз';}}else{idle++;}
+  if(!drag){yaw+=playing?.003:(prog>=1?.006:.0015);}draw();requestAnimationFrame(loop);}
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.01;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY};});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+document.getElementById('play').onclick=()=>{if(prog>=1)prog=0;playing=!playing;document.getElementById('play').textContent=playing?'❚❚ Пауза':'▶ Показать';};
+document.getElementById('sl').oninput=e=>{playing=false;prog=e.target.value/1000;document.getElementById('play').textContent='▶ Показать';};
+function stepTo(d){playing=false;const a=cur.steps.map(s=>s[0]);let i=0;a.forEach((v,k)=>{if(prog>=v-1e-6)i=k});i=Math.max(0,Math.min(a.length-1,i+d));prog=i===a.length-1&&d>0?Math.min(1,a[i]+.0001):a[i]+.0001;if(d>0&&i===a.length-1)prog=1;}
+document.getElementById('prev').onclick=()=>stepTo(-1);document.getElementById('next').onclick=()=>stepTo(1);
+document.getElementById('back').onclick=()=>{try{parent.postMessage({type:'gims-knots-close'},'*')}catch(e){}};
+let LIBT={};
+function setInfo(){const t=LIBT[cur.lib]||{};document.getElementById('info').innerHTML=`<h3>${cur.name}</h3><div class="l">Для чего применяется</div><div>${t.use||'Описание в материалах «Узлы».'}</div><div class="note">Текст из ваших учебных материалов. Анимация показывает порядок вязки; вращайте узел пальцем.</div>`;}
+const tabs=document.getElementById('tabs');
+function mk(){tabs.innerHTML='';Object.keys(KN).forEach(k=>{const b=document.createElement('button');b.textContent=KN[k].name;b.onclick=()=>{[...tabs.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');build(k);document.getElementById('play').textContent='▶ Показать';};tabs.appendChild(b);});tabs.children[0].classList.add('on');build(Object.keys(KN)[0]);}
+fetch('data/library.json').then(r=>r.json()).then(L=>{L.forEach(g=>g.items.forEach(it=>{LIBT[it.t]={use:(it.p||[]).slice(0,2).join(' ').replace(/</g,'&lt;')}}));}).catch(()=>{}).then(()=>{fit();mk();requestAnimationFrame(loop);});
+addEventListener('resize',()=>{fit()});
+</script></body></html>
