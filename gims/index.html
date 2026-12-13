@@ -10,10 +10,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Школа для сдачи в ГИМС</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Школа для сдачи в ГИМС</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=PT+Serif:wght@400;700&family=Lora:wght@400;500;600&display=swap">
 <style>
 /* Идея: пульт экспедиции SDK. Тёмно-синий корпус, бирюзовый индикатор, фото экспедиций, крупные плитки под большой палец. */
 :root {
@@ -166,6 +165,13 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
 .qbig { font-size: 20px; line-height: 1.4; font-weight: 500; }
 .skel { height: 120px; border-radius: 18px; background: var(--surface2); }
 @media (prefers-reduced-motion: no-preference) { .panel { animation: up .18s ease-out; } @keyframes up { from { transform: translateY(18px); opacity: .6; } } }
+/* схемы */
+.schm { background: var(--surface2); border-radius: 14px; padding: 10px; margin: 10px 0; color: var(--fg); }
+.schm svg { width: 100%; height: auto; display: block; }
+.schc b { font-size: 16px; }
+/* шрифт теории */
+.rd p, .qbig, .expl p, .opt, .slidebox, .lecp, .rev div { font-family: 'Lora', 'PT Serif', Georgia, serif; }
+.opt i { font-family: var(--font-mono); }
 /* триколор: синий / красный / белый / чёрный */
 .top { border-bottom: 0; }
 .top::after { content: ''; display: block; height: 5px; background: linear-gradient(90deg,#fff 0 25%,#0b3a8a 25% 60%,#d4283a 60% 90%,#111 90%); }
@@ -179,10 +185,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
 .photo-card:nth-of-type(2n) { border-bottom-color: #0b3a8a; }
 .photo-card:nth-of-type(3n) { border-bottom-color: #111; }
 .nav { border-top: 4px solid transparent; border-image: linear-gradient(90deg,#fff 0 25%,#0b3a8a 25% 60%,#d4283a 60% 90%,#111 90%) 1; }
-</style>
-</head>
-<body>
-
+</style></head><body>
 
 <div id="app" class="app"></div>
 <div class="toast" id="toast" hidden></div>
@@ -191,7 +194,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg', DAY = 86400000;
-  var Q = [], SEC = [], BANKS = {}, GL = [], byId = {}, secById = {}, ansBySec = {}, ansByBank = {};
+  var ALLANS = [], Q = [], SEC = [], BANKS = {}, GL = [], byId = {}, secById = {}, ansBySec = {}, ansByBank = {};
   var PHOTO = { mt: 'img/p37.jpg', m: 'img/p23.jpg', g: 'img/p41.jpg', v: 'img/p40.jpg', p: 'img/p25.jpg', ok: 'img/p30.jpg' };
   var PPOS = { mt: '60%', m: '38%', g: '66%', v: '40%', p: '42%', ok: '60%' };
   var HERO = [31, 23, 24, 30, 32, 50, 29, 25, 40, 52];
@@ -286,14 +289,22 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       var dd = shuffle(q.d).slice(0, 3);
       if (dd.length >= 2) return { kind: 'x', opts: shuffle(dd.concat([q.a])), key: [q.a] };
     }
+    if (/^[А-ЯA-Z]$/.test(q.a.trim())) { return { kind: 'l', opts: ['А', 'Б', 'В', 'Г'], key: [q.a.trim()] }; }
+    var unitOf = function (t) { t = t.toLowerCase(); return /градус|°/.test(t) ? 'deg' : /мил|метр|\d\s?м\b|км\b|кабельт/.test(t) ? 'dist' : /мин|час|сек|сутк|дн/.test(t) ? 'time' : /узл|км\/ч/.test(t) ? 'spd' : /кг|тонн|%/.test(t) ? 'mass' : ''; };
     var qn = norm(q.q), seen = {}; seen[norm(q.a)] = 1;
-    var pool = (ansBySec[q.s] || []).concat(ansByBank[q.b] || []), cand = [];
+    var pool = (ansBySec[q.s] || []).concat(ansByBank[q.b] || [], ALLANS), cand = [], isNum = /^[\d\s.,%°-]+/.test(q.a);
     pool.forEach(function (c) {
       if (c.id === q.id) return; var n = norm(c.a); if (seen[n]) return;
-      if (norm(byId[c.id].q) === qn) return;
-      var r = c.a.length / Math.max(1, q.a.length); if (r < .35 || r > 3) return;
-      if (jac(c.a, q.a) > .55) return; seen[n] = 1;
-      cand.push({ a: c.a, s: (c.sec ? 2 : 0) + Math.random() - Math.abs(Math.log(r)) });
+      var cq = byId[c.id]; if (norm(cq.q) === qn) return;
+      var sj = jac(cq.q, q.q); if (sj > .8) return;           // тот же вопрос в другой формулировке: ответ может быть верным
+      var r = c.a.length / Math.max(1, q.a.length); if (r < .4 || r > 2.6) return;
+      if (jac(c.a, q.a) > .55) return;
+      if (/^(все|ни один|любой)/i.test(c.a) !== /^(все|ни один|любой)/i.test(q.a)) return;
+      if (/^[\d\s.,%°-]+/.test(c.a) !== isNum) return;
+      if (/^[А-ЯA-Z]$/.test(c.a.trim())) return;
+      if (isNum && unitOf(c.a) !== unitOf(q.a)) return;
+      seen[n] = 1; var lo = function (t) { return t.charAt(0) === t.charAt(0).toLowerCase() && /[а-яё]/i.test(t.charAt(0)); }, dot = function (t) { return /\.\s*$/.test(t); };
+      cand.push({ a: c.a, s: (lo(c.a) === lo(q.a) ? 0 : -1.5) + (dot(c.a) === dot(q.a) ? 0 : -.5) + (c.b === q.b ? .6 : 0) + 3 * sj + 1.5 * jac(c.a, q.q) + (c.sec ? .8 : 0) + (cq.c && q.c && cq.c.split('.').slice(0, 3).join('.') === q.c.split('.').slice(0, 3).join('.') ? 1 : 0) - .4 * Math.abs(Math.log(r)) + Math.random() * .25 });
     });
     cand.sort(function (x, y) { return y.s - x.s; });
     var picks = cand.slice(0, 3).map(function (c) { return c.a; });
@@ -360,7 +371,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       if (!P.show) fin.appendChild(h('button', { class: 'btn teal full', type: 'button', onclick: function () { P.show = true; drawQ(); } }, ['Показать ответ']));
       else {
         body.appendChild(h('div', { class: 'ans' }, [h('span', { class: 'label', text: 'Правильный ответ' }), h('b', { text: q.a })]));
-        if (q.e) body.appendChild(explBox(q));
+        body.appendChild(explBox(q));
         fin.appendChild(h('button', { class: 'btn bad', type: 'button', onclick: function () { answerCard(q, false); } }, ['Не знал']));
         fin.appendChild(h('button', { class: 'btn good', type: 'button', onclick: function () { answerCard(q, true); } }, ['Знал']));
       }
@@ -381,7 +392,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
         var okq = isRight(o, P.sel);
         body.appendChild(h('div', { class: okq ? 'ans' : 'ans', style: okq ? '' : 'background:var(--bad-bg);border-color:var(--bad)' }, [h('span', { class: 'label', style: okq ? '' : 'color:var(--bad)', text: okq ? 'Верно' : 'Верный ответ' }), okq ? null : h('b', { text: q.a })]));
       }
-      if (P.checked && mode === 'test' && q.e) body.appendChild(explBox(q));
+      if (P.checked && mode === 'test') body.appendChild(explBox(q));
       if (mode === 'exam') {
         fin.appendChild(h('button', { class: 'btn teal full', type: 'button', disabled: !P.sel.length, onclick: function () { submit(q, o); } }, [P.i + 1 < total ? 'Ответить и дальше' : 'Ответить и завершить']));
       } else if (!P.checked) {
@@ -391,7 +402,13 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     wrap.appendChild(bar); wrap.appendChild(body); wrap.appendChild(foot);
     var sc = pracEl.scrollTop; pracEl.textContent = ''; pracEl.appendChild(wrap); pracEl.scrollTop = P.keepScroll ? sc : 0; P.keepScroll = false;
   }
-  function explBox(q) { return h('div', { class: 'expl' }, [h('span', { class: 'label', text: 'Пояснение' }), h('p', { text: q.e })]); }
+  function explBox(q) {
+    if (q.e) return h('div', { class: 'expl' }, [h('span', { class: 'label', text: 'Пояснение' }), h('p', { text: q.e })]);
+    var ch = chapterFor(q.s), kids = [h('span', { class: 'label', text: 'Где разобрать' })];
+    kids.push(h('p', { text: (typeof q.a === 'string' ? 'Верный ответ: ' + q.a + '. ' : '') + 'Готового пояснения к этому вопросу в материалах нет, поэтому ' + (ch ? 'тема разобрана в лекции «' + ch.name + '».' : 'ищите тему в разделе «Материалы».') }));
+    if (ch) kids.push(h('button', { class: 'btn ghost', type: 'button', style: 'margin-top:8px', onclick: function () { openLecture(ch.id, 0); } }, ['Открыть лекцию']));
+    return h('div', { class: 'expl' }, kids);
+  }
   function isRight(o, sel) { if (sel.length !== o.key.length) return false; return sel.every(function (v) { return o.key.indexOf(v) >= 0; }); }
   function pick(q, o, v) {
     if (P.checked) return;
@@ -554,11 +571,89 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     ]);
   }
 
+
+  /* ---------- Схемы (нарисованы здесь, по правилам МППСС-72 и IALA) ---------- */
+  function arcPath(cx, cy, r1, r2, a1, a2) {
+    function pt(r, a) { var t = a * Math.PI / 180; return (cx + r * Math.sin(t)).toFixed(1) + ' ' + (cy - r * Math.cos(t)).toFixed(1); }
+    var big = (a2 - a1) > 180 ? 1 : 0;
+    return 'M' + pt(r2, a1) + ' A' + r2 + ' ' + r2 + ' 0 ' + big + ' 1 ' + pt(r2, a2) + ' L' + pt(r1, a2) + ' A' + r1 + ' ' + r1 + ' 0 ' + big + ' 0 ' + pt(r1, a1) + ' Z';
+  }
+  function svgBox(vb, inner, label) { var d = document.createElement('div'); d.className = 'schm'; d.innerHTML = '<svg viewBox="' + vb + '" role="img" aria-label="' + label + '" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>'; return d; }
+  function schemeCard(title, text, node) { return h('div', { class: 'card schc' }, [h('b', { text: title }), node, h('p', { class: 'note', text: text })]); }
+  function lightsSectors() {
+    var c = 120, y = 134, i = '';
+    i += '<path d="' + arcPath(c, y, 38, 112, -112.5, 112.5) + '" fill="#fff" stroke="#9fb0cc" stroke-width="1"/>';
+    i += '<path d="' + arcPath(c, y, 38, 112, 112.5, 247.5) + '" fill="#ffd9a0" stroke="#9fb0cc" stroke-width="1"/>';
+    i += '<path d="' + arcPath(c, y, 38, 84, 0, 112.5) + '" fill="#1fbf5a"/>';
+    i += '<path d="' + arcPath(c, y, 38, 84, -112.5, 0) + '" fill="#d4283a"/>';
+    i += '<path d="M' + c + ' ' + (y - 26) + ' L' + (c + 11) + ' ' + (y + 20) + ' L' + (c - 11) + ' ' + (y + 20) + ' Z" fill="#0b2a66" stroke="#fff" stroke-width="2"/>';
+    i += '<text x="120" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">топовый: белый, 225° вперёд</text>';
+    i += '<text x="183" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">зелёный</text><text x="57" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">красный</text>';
+    i += '<text x="120" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">кормовой: белый, 135°</text>';
+    return svgBox('0 0 240 276', i, 'Секторы ходовых огней судна');
+  }
+  function cardinalMarks() {
+    var defs = [['N', 'С', ['#141414', '#f2c200'], 'up', 'up', 'Q: непрерывно'], ['E', 'В', ['#141414', '#f2c200', '#141414'], 'dn', 'up', 'Q(3) 10 с: три вспышки'], ['S', 'Ю', ['#f2c200', '#141414'], 'dn', 'dn', 'Q(6)+LFl 15 с: шесть и одна длинная'], ['W', 'З', ['#f2c200', '#141414', '#f2c200'], 'up', 'dn', 'Q(9) 15 с: девять вспышек']], i = '';
+    function cone(x, y, up) { return up ? '<path d="M' + x + ' ' + (y - 12) + ' L' + (x + 8) + ' ' + y + ' L' + (x - 8) + ' ' + y + ' Z" fill="#141414"/>' : '<path d="M' + x + ' ' + (y + 12) + ' L' + (x + 8) + ' ' + y + ' L' + (x - 8) + ' ' + y + ' Z" fill="#141414"/>'; }
+    defs.forEach(function (d, k) {
+      var x = 40 + k * 80, cols = d[2], bh = 54 / cols.length;
+      cols.forEach(function (c, j) { i += '<rect x="' + (x - 11) + '" y="' + (62 + j * bh) + '" width="22" height="' + bh + '" fill="' + c + '" stroke="#555" stroke-width=".5"/>'; });
+      i += '<rect x="' + (x - 3) + '" y="48" width="6" height="14" fill="#444"/>';
+      var low = d[3] === 'up' ? 'up' : 'dn', up2 = d[4];
+      // верхний конус стоит выше нижнего; N: оба вверх, S: оба вниз, E: основаниями друг к другу, W: вершинами друг к другу
+      var lowUp = d[0] === 'N' || d[0] === 'W', topUp = d[0] === 'N' || d[0] === 'E';
+      i += cone(x, 40, lowUp); i += cone(x, 24, topUp);
+      i += '<text x="' + x + '" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">' + d[1] + '</text>';
+      i += '<text x="' + x + '" y="152" text-anchor="middle" font-size="8.5" fill="currentColor">' + d[5].split(':')[0] + '</text>';
+    });
+    return svgBox('0 0 320 162', i, 'Кардинальные знаки');
+  }
+  function shipSigns() {
+    var items = [['На якоре', 'b', ['w']], ['Без управления', 'bb', ['r', 'r']], ['Ограничен в маневре', 'bdb', ['r', 'w', 'r']], ['Стеснён осадкой', 'c', ['r', 'r', 'r']], ['На мели', 'bbb', ['r', 'r', 'w']], ['Траловый лов', 'xx', ['g', 'w']]], i = '';
+    var COLS = { r: '#e0342f', w: '#fff', g: '#1fbf5a' };
+    items.forEach(function (it, k) {
+      var x = 50 + (k % 3) * 110, y = Math.floor(k / 3) * 150, day = it[1], n = it[2];
+      i += '<text x="' + x + '" y="' + (y + 12) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">' + it[0] + '</text>';
+      var sh = ''; var yy = y + 22;
+      if (day === 'b') sh = '<circle cx="' + x + '" cy="' + (yy + 10) + '" r="8" fill="#141414"/>';
+      if (day === 'bb') sh = '<circle cx="' + x + '" cy="' + (yy + 9) + '" r="8" fill="#141414"/><circle cx="' + x + '" cy="' + (yy + 27) + '" r="8" fill="#141414"/>';
+      if (day === 'bbb') sh = '<circle cx="' + x + '" cy="' + (yy + 9) + '" r="7" fill="#141414"/><circle cx="' + x + '" cy="' + (yy + 25) + '" r="7" fill="#141414"/><circle cx="' + x + '" cy="' + (yy + 41) + '" r="7" fill="#141414"/>';
+      if (day === 'bdb') sh = '<circle cx="' + x + '" cy="' + (yy + 7) + '" r="6.5" fill="#141414"/><path d="M' + x + ' ' + (yy + 16) + ' L' + (x + 8) + ' ' + (yy + 25) + ' L' + x + ' ' + (yy + 34) + ' L' + (x - 8) + ' ' + (yy + 25) + ' Z" fill="#141414"/><circle cx="' + x + '" cy="' + (yy + 43) + '" r="6.5" fill="#141414"/>';
+      if (day === 'c') sh = '<rect x="' + (x - 6) + '" y="' + (yy + 4) + '" width="12" height="26" fill="#141414"/>';
+      if (day === 'xx') sh = '<path d="M' + (x - 8) + ' ' + (yy + 2) + ' L' + (x + 8) + ' ' + (yy + 2) + ' L' + x + ' ' + (yy + 18) + ' Z" fill="#141414"/><path d="M' + x + ' ' + (yy + 20) + ' L' + (x + 8) + ' ' + (yy + 36) + ' L' + (x - 8) + ' ' + (yy + 36) + ' Z" fill="#141414"/>';
+      i += sh;
+      i += '<rect x="' + (x - 24) + '" y="' + (y + 82) + '" width="48" height="' + (n.length * 17 + 8) + '" rx="8" fill="#050E1D"/>';
+      n.forEach(function (c, j) { i += '<circle cx="' + x + '" cy="' + (y + 94 + j * 17) + '" r="6" fill="' + COLS[c] + '"/>'; });
+    });
+    i += '<text x="160" y="318" text-anchor="middle" font-size="9" fill="currentColor">сверху фигуры днём, ниже круговые огни ночью</text>';
+    return svgBox('0 0 320 326', i, 'Огни и знаки судов');
+  }
+  function crossings() {
+    function ship(x, y, rot, col) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"><path d="M0 -16 L9 12 L-9 12 Z" fill="' + col + '" stroke="#fff" stroke-width="1.5"/></g>'; }
+    var i = '';
+    // встречные
+    i += '<text x="50" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Навстречу</text>' + ship(32, 100, 0, '#0b3a8a') + ship(68, 40, 180, '#7a8aa8') + '<path d="M32 84 q10 -18 20 -28" stroke="#d4283a" stroke-width="2.5" fill="none"/><text x="50" y="128" text-anchor="middle" font-size="8.5" fill="currentColor">оба вправо</text>';
+    // пересечение
+    i += '<text x="160" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Пересечение</text>' + ship(145, 100, 0, '#0b3a8a') + ship(185, 70, -90, '#7a8aa8') + '<text x="160" y="128" text-anchor="middle" font-size="8.5" fill="currentColor">уступает тот, у кого</text><text x="160" y="139" text-anchor="middle" font-size="8.5" fill="currentColor">другое судно справа</text>';
+    // обгон
+    i += '<text x="270" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">Обгон</text>' + ship(285, 105, 0, '#0b3a8a') + ship(255, 45, 0, '#7a8aa8') + '<path d="M285 88 q-8 -14 -22 -22" stroke="#d4283a" stroke-width="2.5" fill="none"/><text x="270" y="128" text-anchor="middle" font-size="8.5" fill="currentColor">обгоняющий уступает</text>';
+    return svgBox('0 0 320 146', i, 'Расхождение судов');
+  }
+  function schemesScreen(el) {
+    el.appendChild(h('p', { class: 'note', text: 'Схемы нарисованы по тексту правил МППСС-72 и IALA. Это учебные упрощённые рисунки, чтобы быстро вспомнить, что именно видно.' }));
+    el.appendChild(schemeCard('Секторы ходовых огней', 'Топовый огонь светит вперёд на 225° (до 22,5° позади траверза). Красный и зелёный бортовые светят по 112,5° каждый, кормовой белый на 135°.', lightsSectors()));
+    el.appendChild(schemeCard('Огни и знаки судов', 'Днём фигуры, ночью круговые огни. Это те знаки, которые встречаются в симуляторе.', shipSigns()));
+    el.appendChild(schemeCard('Кардинальные знаки', 'Два конуса показывают сторону света: на севере оба вверх, на юге оба вниз, на востоке основаниями друг к другу, на западе вершинами друг к другу. Проходите со стороны света, названной в знаке. Огонь белый: север непрерывный, восток три вспышки, юг шесть и одна длинная, запад девять.', cardinalMarks()));
+    el.appendChild(schemeCard('Расхождение судов', 'Встречные курсы: оба отворачивают вправо. Пересечение: уступает судно, у которого другое справа. Обгон: обгоняющее судно уступает дорогу.', crossings()));
+    return el;
+  }
+
   function theoryScreen() {
     var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Теория' }), h('span', { class: 'tag', text: num(Q.length) + ' вопросов' })])]);
-    el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Вид теории' }, [['q', 'Вопросы'], ['l', 'Лекции'], ['m', 'Материалы']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.tv === x[0]), text: x[1], onclick: function () { S.tv = x[0]; render(); } }); })));
+    el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Вид теории' }, [['q', 'Вопросы'], ['l', 'Лекции'], ['m', 'Материалы'], ['sc', 'Схемы']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.tv === x[0]), text: x[1], onclick: function () { S.tv = x[0]; render(); } }); })));
     if (S.tv === 'l') return lecScreen(el);
     if (S.tv === 'm') return matScreen(el);
+    if (S.tv === 'sc') return schemesScreen(el);
     var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Банк вопросов' }, BK.map(function (b) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.bank === b), text: BANKS[b], onclick: function () { S.bank = b; render(); } }); }));
     el.appendChild(chips);
     var list = Q.filter(function (q) { return inBank(q, S.bank); });
@@ -694,7 +789,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     if (!auEl || !AU) return; var q = byId[AU.ids[AU.k]], st = AU.stage;
     var body = h('div', { class: 'pq in' }, [h('div', { class: 'qcard' }, [h('div', { class: 'qmeta' }, [h('span', { class: 'tag', text: q.c || '' }), h('span', { class: 'note', text: secName(q.s) })]), h('div', { class: 'qbig', text: q.q })])]);
     if (st === 'a' || st === 'e') body.appendChild(h('div', { class: 'ans' }, [h('span', { class: 'label', text: 'Правильный ответ' }), h('b', { text: q.a })]));
-    if (st === 'e' && q.e) body.appendChild(explBox(q));
+    if (st === 'e') body.appendChild(explBox(q));
     var foot = h('div', { class: 'pfoot' }, [h('div', { class: 'in', style: 'grid-template-columns:1fr' }, [h('div', { class: 'audio' }, [
       h('button', { class: 'btn ghost', type: 'button', onclick: function () { auFrom(AU.k - 1); } }, ['‹ Назад']),
       h('button', { class: 'btn teal', type: 'button', onclick: function () { if (AU.playing) { spStop(); AU.playing = false; drawAudio(); } else auFrom(AU.k); } }, [AU.playing ? 'Пауза' : '▶ Играть']),
@@ -887,16 +982,15 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     Q = bank.q; SEC = bank.sections; BANKS = bank.banks; GL = gl;
     Q.forEach(function (q) { byId[q.id] = q; });
     SEC.forEach(function (s) { secById[s.id] = s; });
-    Q.forEach(function (q) { if (q.t !== 'x') return; (ansBySec[q.s] = ansBySec[q.s] || []).push({ a: q.a, id: q.id, sec: 1 }); (ansByBank[q.b] = ansByBank[q.b] || []).push({ a: q.a, id: q.id, sec: 0 }); });
+    Q.forEach(function (q) { if (q.t !== 'x') return; ALLANS.push({ a: q.a, id: q.id, b: q.b }); (ansBySec[q.s] = ansBySec[q.s] || []).push({ a: q.a, id: q.id, sec: 1 }); (ansByBank[q.b] = ansByBank[q.b] || []).push({ a: q.a, id: q.id, sec: 0 }); });
     render();
   }
   render();
   Promise.all([fetch('data/bank.json').then(function (r) { return r.json(); }), fetch('data/gloss.json').then(function (r) { return r.json(); }), fetch('data/lectures.json').then(function (r) { return r.json(); })])
     .then(function (r) { init(r[0], r[1], r[2]); })
     .catch(function () { var app = document.getElementById('app'); app.appendChild(h('div', { class: 'in pad' }, [h('div', { class: 'card' }, [h('b', { text: 'Не удалось загрузить вопросы' }), h('p', { class: 'note', text: 'Обновите страницу. Если ошибка повторяется, откройте приложение заново по ссылке.' })])])); });
+  window.__gen = function (id) { var q = byId[id]; return q ? { q: q.q, a: q.a, o: genOptions(q).opts } : null; };
+  window.__Q = function () { return Q; };
 })();
 </script>
-
-<script>if("serviceWorker" in navigator)addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js")}catch(e){}});</script>
-</body>
-</html>
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js")}catch(e){}});</script></body></html>
