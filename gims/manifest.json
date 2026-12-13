@@ -1,6 +1,6 @@
 {
- "name": "Школа для сдачи в ГИМС · SDK Expeditions",
- "short_name": "Школа для сдачи в ГИМС",
+ "name": "Подготовка к сдаче в ГИМС · SDK Expeditions",
+ "short_name": "Подготовка к сдаче в ГИМС",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
