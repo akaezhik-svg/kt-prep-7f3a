@@ -159,6 +159,22 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
 .rd { padding-block: 14px; display: grid; gap: 12px; }
 .rd p { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; padding: 6px 8px; border-radius: 10px; margin: 0 -8px; }
 .rd p.cur { background: var(--surface2); box-shadow: inset 3px 0 0 var(--teal); }
+.rd p.k-part { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 17px; letter-spacing: .02em; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, #14306B, #1E4DB7); border-radius: 14px; padding: 14px 16px 14px 20px; margin: 14px 0 2px; box-shadow: inset 6px 0 0 var(--teal); }
+.rd p.k-rule { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); padding: 12px 0 0; margin-top: 14px; border-top: 2px solid var(--line); border-radius: 0; }
+.rd p.k-rule::before { content: ''; display: inline-block; width: 22px; height: 8px; border-radius: 4px; background: var(--teal); margin-right: 8px; }
+.rd p.k-sub { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 21px; line-height: 1.25; color: var(--fg); margin-top: -6px; }
+.rd p.k-h { font-family: 'Inter', system-ui, sans-serif; font-weight: 700; font-size: 16px; color: #1E4DB7; border-left: 4px solid var(--teal); padding-left: 10px; margin-top: 8px; border-radius: 0 10px 10px 0; }
+:root[data-theme="dark"] .rd p.k-h { color: #8FB4FF; }
+.rd p.k-n { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 0; }
+.rd p.k-n b { font-family: 'Inter', system-ui, sans-serif; display: grid; place-items: center; min-width: 34px; height: 28px; padding: 0 6px; border-radius: 9px; background: #1E4DB7; color: #fff; font-size: 14px; }
+.rd p.k-l { padding-left: 22px; border-left: 3px solid var(--line); margin-left: 8px; border-radius: 0; }
+.rd p.k-l b { font-family: 'Inter', system-ui, sans-serif; color: var(--teal); margin-right: 6px; }
+.lhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.lhead .chip { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #1E4DB7; border-radius: 999px; padding: 6px 12px; box-shadow: inset 0 -3px 0 var(--teal); }
+.lhead .num { font-family: 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 13px; color: var(--teal); }
+.lpts { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.lpts li { position: relative; padding: 10px 12px 10px 34px; background: var(--surface2); border-radius: 12px; font-size: 15.5px; line-height: 1.45; font-family: 'Lora','PT Serif',Georgia,serif; }
+.lpts li::before { content: ''; position: absolute; left: 12px; top: 17px; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px rgba(212,40,58,.18); }
 .rd img { max-width: 100%; border-radius: 12px; background: #fff; justify-self: center; }
 .audio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .audio .btn { min-height: 56px; }
@@ -754,11 +770,23 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     var ok = spStart(units, 0, function (u) { if (u.pi >= R.shown - 2 && R.shown < R.it.p.length) { R.shown = Math.min(R.it.p.length, R.shown + 100); drawReader(true); } markCur(u.pi); }, function () { R.playing = false; drawReader(true); });
     if (ok) { R.playing = true; drawReader(true); }
   }
+  /* оформление абзацев: заголовки, пункты, подпункты */
+  function pKind(p, prev, prevKind) {
+    var m, t = p.trim();
+    if (/^(Часть|Раздел|Глава)\s/.test(t) || /^Приложение\b.{0,60}$/.test(t) || (/^[IVX]+\.\s+\S/.test(t) && t.length < 90)) return { c: 'k-part' };
+    if (/^Правило\s+\d+\s*:?\s*$/.test(t)) return { c: 'k-rule' };
+    if (prevKind && prevKind.c === 'k-rule' && t.length <= 70 && /[.]$/.test(t) && t.split(' ').length <= 8) return { c: 'k-sub' };
+    if ((m = t.match(/^\(?([а-яa-eА-Я])\)\s*([\s\S]*)$/)) && m[2]) return { c: 'k-l', kids: [h('b', { text: '(' + m[1] + ')' }), m[2]] };
+    if ((m = t.match(/^(\d{1,2})\)\s*([\s\S]*)$/)) && m[2]) return { c: 'k-l', kids: [h('b', { text: m[1] + ')' }), m[2]] };
+    if ((m = t.match(/^(\d{1,3}(?:\.\d{1,2}){0,3})\.?\s+([\s\S]{25,})$/)) && t.length > 40) return { c: 'k-n', kids: [h('b', { text: m[1] }), h('span', { text: m[2] })] };
+    if (t.length < 70 && !/[.;,:]$/.test(t) && /^[А-ЯЁA-Z0-9«]/.test(t) && t.split(' ').length <= 9) return { c: 'k-h' };
+    return { c: '' };
+  }
   function drawReader(keep) {
     var it = R.it, sc = rdEl.scrollTop;
     var body = h('div', { class: 'rd in' }, []);
     if (it.i) body.appendChild(simg(it.i, it.t));
-    it.p.slice(0, R.shown).forEach(function (p, i) { var pe = h('p', { 'data-i': String(i), class: i === R.cur ? 'cur' : '', onclick: function () { R.cur = i; if (R.playing) { var units = []; R.it.p.forEach(function (t, k) { if (k >= i) chunkText(t, k).forEach(function (u) { units.push(u); }); }); spStart(units, 0, function (u) { markCur(u.pi); }, function () { R.playing = false; drawReader(true); }); } else markCur(i); } , text: p }); body.appendChild(pe); });
+    it.p.slice(0, R.shown).forEach(function (p, i) { var kind = pKind(p, i > 0 ? it.p[i - 1] : '', i > 0 ? pKind(it.p[i - 1], '', null) : null); var pe = h('p', { 'data-i': String(i), class: (kind.c + (i === R.cur ? ' cur' : '')).trim(), onclick: function () { R.cur = i; if (R.playing) { var units = []; R.it.p.forEach(function (t, k) { if (k >= i) chunkText(t, k).forEach(function (u) { units.push(u); }); }); spStart(units, 0, function (u) { markCur(u.pi); }, function () { R.playing = false; drawReader(true); }); } else markCur(i); } }, kind.kids || [p]); body.appendChild(pe); });
     if (R.shown < it.p.length) body.appendChild(h('button', { class: 'btn ghost block', type: 'button', onclick: function () { R.shown = Math.min(it.p.length, R.shown + 150); drawReader(true); } }, ['Показать дальше (' + (it.p.length - R.shown) + ')']));
     var wrap = h('div', { class: 'wrap' }, [
       h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeReader }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: it.t.length > 36 ? it.t.slice(0, 35) + '…' : it.t })])])])]),
@@ -854,8 +882,8 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     var x0 = null;
     box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     box.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go2(dx < 0 ? 1 : -1); });
-    var body = h('div', { class: 'pq in' }, [box]);
-    if (p.t) body.appendChild(h('details', { class: 'card' }, [h('summary', { class: 'label', text: 'Текст слайда', style: 'cursor:pointer;min-height:28px' }), h('p', { text: p.t, style: 'font-size:15px;margin-top:8px' })]));
+    var body = h('div', { class: 'pq in' }, [h('div', { class: 'lhead' }, [h('span', { class: 'chip', text: c.name }), h('span', { class: 'num', text: 'Слайд ' + (L.i + 1) + ' из ' + tot })]), box]);
+    if (p.t) { var pts = p.t.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«])/).filter(function (x) { return x.trim(); }); body.appendChild(h('details', { class: 'card', open: pts.length > 1 ? true : null }, [h('summary', { class: 'label', text: 'Главное на слайде', style: 'cursor:pointer;min-height:28px' }), h('ul', { class: 'lpts' }, pts.map(function (x) { return h('li', { text: x }); }))])); }
     var rel = c.sec.length ? h('button', { class: 'btn ghost block', type: 'button', onclick: function () { var ids = Q.filter(function (q) { return c.sec.indexOf(q.s) >= 0; }).map(function (q) { return q.id; }); var t = c.name; closeLecture(); startSession({ mode: 'test', title: t, ids: shuffle(ids).slice(0, 20) }); } }, ['Проверить себя: 20 вопросов по теме']) : null;
     var wrap = h('div', { class: 'wrap' }, [
       h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeLecture }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: c.name.length > 30 ? c.name.slice(0, 29) + '…' : c.name }), h('span', { text: (L.i + 1) + ' / ' + tot })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round((L.i + 1) / tot * 100) + '%' })])])])]),
