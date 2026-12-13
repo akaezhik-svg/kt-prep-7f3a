@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050E1D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Школа для сдачи в ГИМС">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Школа для сдачи в ГИМС</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Идея: пульт экспедиции SDK. Тёмно-синий корпус, бирюзовый индикатор, фото экспедиций, крупные плитки под большой палец. */
+:root {
+  --bg: #F3F7FC; --surface: #FFFFFF; --surface2: #E6EEF9; --line: #C6D5EA;
+  --fg: #07182F; --muted: #455C80; --accent: #0B4FC9; --teal: #D4283A; --on-teal: #FFFFFF;
+  --btn: #07182F; --btn-fg: #FFFFFF; --warn: #9A5B00; --warn-bg: #FFF1D6; --good: #0F7B4B; --good-bg: #DDF4E8; --bad: #B3261E; --bad-bg: #FDE3E0;
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --gl: max(16px, env(safe-area-inset-left, 0px)); --gr: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #061A44; --surface: #0C2A66; --surface2: #133887; --line: #2A54A8;
+    --fg: #EAF2FF; --muted: #8FA6C6; --accent: #8DB8FF; --teal: #F0394C; --on-teal: #FFFFFF;
+    --btn: #FFFFFF; --btn-fg: #06142A; --warn: #F5B14C; --warn-bg: #3A2A0A; --good: #5FD3A0; --good-bg: #0E2E22; --bad: #FF8A80; --bad-bg: #3A1512; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #061A44; --surface: #0C2A66; --surface2: #133887; --line: #2A54A8;
+  --fg: #EAF2FF; --muted: #8FA6C6; --accent: #8DB8FF; --teal: #F0394C; --on-teal: #FFFFFF;
+  --btn: #FFFFFF; --btn-fg: #06142A; --warn: #F5B14C; --warn-bg: #3A2A0A; --good: #5FD3A0; --good-bg: #0E2E22; --bad: #FF8A80; --bad-bg: #3A1512; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45; margin: 0; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 40; }
+h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.18; text-wrap: balance; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.app { max-width: 560px; margin: 0 auto; min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.in { padding-left: var(--gl); padding-right: var(--gr); }
+.mono { font-family: var(--font-mono); }
+.label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.note { font-size: 13px; color: var(--muted); }
+svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .in { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 38px; height: 38px; border-radius: 11px; background: var(--teal); color: var(--on-teal); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+.brand b { font-size: 15px; line-height: 1.15; display: block; font-family: var(--font-display); font-size: 14px; line-height: 1.1; letter-spacing: .03em; }
+.brand span { display: block; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .18em; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+.ib { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: transparent; display: grid; place-items: center; flex: 0 0 auto; }
+.pad { padding-block: 14px; display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--btn); background: var(--btn); color: var(--btn-fg); font-weight: 600; text-decoration: none; text-align: center; }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.teal { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.grid2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; text-align: left; min-height: 104px; align-content: space-between; }
+.tile svg { color: var(--accent); }
+.tile b { font-weight: 600; font-size: 15px; display: block; } .tile span { font-size: 12.5px; color: var(--muted); display: block; font-weight: 400; margin-top: 2px; }
+.tile .cnt { font-family: var(--font-display); font-size: 20px; color: var(--teal); }
+.kpis { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.kpi { background: var(--surface2); border-radius: 14px; padding: 12px; }
+.kpi span { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.kpi b { display: block; font-family: var(--font-display); font-size: 19px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 14px; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--btn); color: var(--btn-fg); border-color: var(--btn); }
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tag.good { color: var(--good); border-color: var(--good); } .tag.warn { color: var(--warn); border-color: var(--warn); } .tag.bad { color: var(--bad); border-color: var(--bad); }
+.ph { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.sec { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 6px; }
+.menuitem { display: grid; grid-template-columns: 1fr 20px; gap: 12px; align-items: center; width: 100%; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; text-align: left; }
+.menuitem b { display: block; font-weight: 600; font-size: 15px; } .menuitem .s { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.bar { height: 6px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; background: var(--teal); border-radius: 99px; }
+.hero { position: relative; border-radius: 20px; overflow: hidden; min-height: 340px; display: flex; align-items: flex-end; background: #07182F; color: #EAF2FF; border: 1px solid #1B3558; }
+.hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; opacity: .9; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,14,29,.15) 10%, rgba(5,14,29,.92) 82%); }
+.hero .body { position: relative; z-index: 1; padding: 16px; display: grid; gap: 10px; width: 100%; }
+.hero .label { color: #5FE0DA; } .hero p { color: #C9D8EE; font-size: 14.5px; }
+.hero h1 { font-size: 21px; }
+.hero .sdk { position: absolute; z-index: 1; top: 14px; left: 16px; height: 22px; width: auto; }
+.ring { display: flex; align-items: center; gap: 14px; }
+.ring svg { width: 78px; height: 78px; flex: 0 0 auto; transform: rotate(-90deg); }
+.ring .pct { font-family: var(--font-display); font-size: 30px; line-height: 1; }
+.ring .pct small { font-size: 15px; }
+.photo-card { position: relative; border-radius: 18px; overflow: hidden; min-height: 130px; display: flex; align-items: flex-end; border: 1px solid var(--line); text-align: left; padding: 0; background: #07182F; color: #EAF2FF; width: 100%; }
+.photo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,14,29,.05) 20%, rgba(5,14,29,.88)); }
+.photo-card .t { position: relative; z-index: 1; padding: 12px 14px; width: 100%; }
+.photo-card b { font-family: var(--font-display); font-size: 16px; display: block; }
+.photo-card span { font-size: 12.5px; color: #C9D8EE; display: block; margin-top: 2px; }
+.photo-card .bar { background: rgba(255,255,255,.2); }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
+.step i { font-style: normal; width: 34px; height: 34px; border-radius: 10px; background: var(--surface2); display: grid; place-items: center; font-family: var(--font-mono); color: var(--accent); }
+.field { display: grid; gap: 6px; min-width: 0; } .field label { font-size: 13px; font-weight: 600; }
+.field input, .search { width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 16px; }
+.bul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.nav > div { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px var(--gr) 6px var(--gl); }
+.nb { min-height: 54px; border: 0; background: transparent; color: var(--muted); display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 11.5px; border-radius: 12px; }
+.nb[aria-current="page"] { color: var(--fg); background: var(--surface2); }
+.nb[aria-current="page"] svg { color: var(--accent); }
+
+.sheet { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center; background: rgba(2, 8, 18, .62); }
+.panel { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px 20px 0 0; padding: 18px var(--gr) calc(18px + env(safe-area-inset-bottom, 0px)) var(--gl); display: grid; gap: 14px; }
+.panel h2 { font-size: 17px; }
+.gp { display: grid; gap: 10px; } .gp p { color: var(--fg); font-size: 15px; white-space: pre-line; } .gp img { border-radius: 12px; border: 1px solid var(--line); max-height: 320px; object-fit: contain; background: #fff; width: auto; max-width: 100%; justify-self: start; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 90; background: var(--btn); color: var(--btn-fg); padding: 12px 18px; border-radius: 12px; font-size: 14px; max-width: calc(100% - 32px); }
+
+/* practice overlay */
+.prac { position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow-y: auto; padding-top: env(safe-area-inset-top, 0px); }
+.prac .wrap { max-width: 560px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.pbar { position: sticky; top: 0; background: var(--bg); z-index: 2; border-bottom: 1px solid var(--line); }
+.pbar .in { display: flex; align-items: center; gap: 12px; padding-block: 10px; }
+.pbar .prog { flex: 1; min-width: 0; }
+.pbar .prog b { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 500; display: flex; justify-content: space-between; }
+.pq { padding-block: 14px; display: grid; gap: 14px; flex: 1; align-content: start; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+.qmeta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.qimgs { display: grid; gap: 8px; }
+.qimgs img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 12px; background: #000; }
+.qt { font-size: 18px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; }
+.opts { display: grid; gap: 10px; }
+.opt { text-align: left; min-height: 54px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; font-size: 16px; overflow-wrap: anywhere; }
+.opt i { font-style: normal; font-family: var(--font-mono); color: var(--muted); font-size: 13px; padding-top: 2px; }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: var(--surface2); }
+.opt.ok { border-color: var(--good); background: var(--good-bg); } .opt.no { border-color: var(--bad); background: var(--bad-bg); }
+.letters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.letters .opt { grid-template-columns: 1fr; justify-items: center; align-items: center; min-height: 64px; font-family: var(--font-display); font-size: 22px; padding: 8px; }
+.expl { background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; }
+.expl p { font-size: 14.5px; white-space: pre-line; overflow-wrap: anywhere; }
+.ans { background: var(--good-bg); border: 1px solid var(--good); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; }
+.ans .label { color: var(--good); } .ans b { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+.pfoot { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.pfoot .in { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; } .pfoot .in .full { grid-column: 1 / -1; }
+.btn.good { background: var(--good); border-color: var(--good); color: #04122A; } .btn.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
+.big { font-family: var(--font-display); font-size: 40px; line-height: 1; }
+.rev { display: grid; gap: 8px; } .rev > div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; background: var(--surface); }
+.rev small { display: block; color: var(--good); margin-top: 4px; font-size: 13px; }
+.simwrap { position: fixed; inset: 0; z-index: 70; background: #050E1D; }
+.simwrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.slidebox { background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; touch-action: pan-y; }
+.slide { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pfoot .in .full { grid-column: 1 / -1; }
+.rd { padding-block: 14px; display: grid; gap: 12px; }
+.rd p { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; padding: 6px 8px; border-radius: 10px; margin: 0 -8px; }
+.rd p.cur { background: var(--surface2); box-shadow: inset 3px 0 0 var(--teal); }
+.rd img { max-width: 100%; border-radius: 12px; background: #fff; justify-self: center; }
+.audio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.audio .btn { min-height: 56px; }
+.qbig { font-size: 20px; line-height: 1.4; font-weight: 500; }
+.skel { height: 120px; border-radius: 18px; background: var(--surface2); }
+@media (prefers-reduced-motion: no-preference) { .panel { animation: up .18s ease-out; } @keyframes up { from { transform: translateY(18px); opacity: .6; } } }
+/* триколор: синий / красный / белый / чёрный */
+.top { border-bottom: 0; }
+.top::after { content: ''; display: block; height: 5px; background: linear-gradient(90deg,#fff 0 25%,#0b3a8a 25% 60%,#d4283a 60% 90%,#111 90%); }
+.tile { border-top: 4px solid #0b3a8a; }
+.tile:nth-child(2) { border-top-color: #d4283a; }
+.tile:nth-child(3) { border-top-color: #111; }
+.tile:nth-child(4) { border-top-color: #0b3a8a; }
+.tile:nth-child(2) svg { color: #d4283a; } .tile:nth-child(3) svg { color: #111; } :root[data-theme="dark"] .tile:nth-child(3) svg { color: #fff; }
+.hero .label { color: #fff; }
+.photo-card { border-bottom: 4px solid #d4283a; }
+.photo-card:nth-of-type(2n) { border-bottom-color: #0b3a8a; }
+.photo-card:nth-of-type(3n) { border-bottom-color: #111; }
+.nav { border-top: 4px solid transparent; border-image: linear-gradient(90deg,#fff 0 25%,#0b3a8a 25% 60%,#d4283a 60% 90%,#111 90%) 1; }
+</style>
+</head>
+<body>
+
+
+<div id="app" class="app"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg', DAY = 86400000;
+  var Q = [], SEC = [], BANKS = {}, GL = [], byId = {}, secById = {}, ansBySec = {}, ansByBank = {};
+  var PHOTO = { mt: 'img/p37.jpg', m: 'img/p23.jpg', g: 'img/p41.jpg', v: 'img/p40.jpg', p: 'img/p25.jpg', ok: 'img/p30.jpg' };
+  var PPOS = { mt: '60%', m: '38%', g: '66%', v: '40%', p: '42%', ok: '60%' };
+  var HERO = [31, 23, 24, 30, 32, 50, 29, 25, 40, 52];
+  function heroPic(off) { return 'img/p' + HERO[(Math.floor(Date.now() / 864e5) + (off || 0)) % HERO.length] + '.jpg'; }
+  var BK = ['mt', 'm', 'g', 'p', 'v', 'ok'];
+  function inBank(q, b) { return q.b === b || (q.x && q.x.indexOf(b) >= 0); }
+  var BDESC = { mt: 'Правила, сигналы, радио, навигация, погода', m: 'Устройство, спасение, швартовка, аварии', g: 'Устройство, обслуживание, правила, первая помощь', v: 'Знаки и огни на реках, шлюзы, радиосвязь', p: 'Парусные яхты: ветер, паруса, якорь, безопасность', ok: 'Суда особой конструкции' };
+  var LEC = [], lecById = {};
+
+  /* ---------- Хранилище (только это устройство) ---------- */
+  var KEY = 'gims-school-v1', mem = null;
+  function load() { try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return mem || { c: {}, h: [], sim: { n: 0, ok: 0, by: {} }, cfg: {} }; }
+  var ST = load();
+  function save() { mem = ST; try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
+
+  /* ---------- Картинки (пакеты) ---------- */
+  var IMG = {}, PACKP = {};
+  function packOf(p) { return p.split('/')[0]; }
+  function loadPack(k) { return PACKP[k] || (PACKP[k] = fetch('pack/' + k + '.json').then(function (r) { return r.json(); }).then(function (m) { Object.keys(m).forEach(function (p) { IMG[p] = m[p]; }); }).catch(function () { delete PACKP[k]; })); }
+  function simg(path, alt) { var im = document.createElement('img'); im.alt = alt || ''; if (IMG[path]) im.src = IMG[path]; else loadPack(packOf(path)).then(function () { if (IMG[path]) im.src = IMG[path]; }); return im; }
+
+  /* ---------- Помощники ---------- */
+  var IC = {
+    home: ['M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+    book: ['M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', 'M5 17a3 3 0 0 1 3-3h11'],
+    wheel: ['o12,12,9', 'o12,12,2', 'M12 3v7', 'M4 15l6-3', 'M20 15l-6-3'],
+    abc: ['M4 18l4-12 4 12', 'M5.5 14h5', 'M14 6v12', 'M14 6h3a3 3 0 0 1 0 6h-3'],
+    chart: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M22 20H2'],
+    theme: ['o12,12,8', 'M12 4a8 8 0 0 1 0 16z'], close: ['M6 6l12 12', 'M18 6L6 18'], chev: ['M9 5l7 7-7 7'],
+    cards: ['M4 7h12v12H4z', 'M8 4h12v12'], check: ['M4 12l5 5L20 6'], alert: ['M12 3l10 18H2z', 'M12 10v5', 'M12 18v.5'],
+    clock: ['o12,12,9', 'M12 7v5l3 2'], play: ['M7 4l13 8-13 8z'], target: ['o12,12,9', 'o12,12,5', 'o12,12,1'], list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01']
+  };
+  function ic(name) {
+    var s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    (IC[name] || []).forEach(function (d) {
+      if (d.charAt(0) === 'o') { var a = d.slice(1).split(','); var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', a[0]); c.setAttribute('cy', a[1]); c.setAttribute('r', a[2]); s.appendChild(c); }
+      else { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (name === 'theme' && d.indexOf('a8 8') > 0) p.setAttribute('fill', 'currentColor'); s.appendChild(p); }
+    });
+    return s;
+  }
+  function h(tag, a, kids) {
+    var n = document.createElement(tag);
+    if (a) Object.keys(a).forEach(function (k) {
+      var v = a[k]; if (v === null || v === undefined || v === false) return;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c === null || c === undefined || c === false) return; n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function num(n) { return Number(n || 0).toLocaleString('ru-RU'); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function plural(n, a, b, c) { var m = n % 100, k = n % 10; if (m > 10 && m < 20) return c; if (k === 1) return a; if (k > 1 && k < 5) return b; return c; }
+  var toastT = null;
+  function toast(t) { var n = document.getElementById('toast'); n.textContent = t; n.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { n.hidden = true; }, 2600); }
+  var root = document.documentElement;
+  try { var th = localStorage.getItem('gims-theme'); if (th === 'light' || th === 'dark') root.setAttribute('data-theme', th); } catch (e) {}
+  function toggleTheme() {
+    var a = root.getAttribute('data-theme'); var dark = a ? a === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var nx = dark ? 'light' : 'dark'; root.setAttribute('data-theme', nx); try { localStorage.setItem('gims-theme', nx); } catch (e) {}
+  }
+
+  /* ---------- Повторение (интервалы) ---------- */
+  var BASE = [0, 1, 3, 7, 14], MAST = [.12, .4, .65, .9, 1];
+  function daysLeft() { var d = ST.cfg.date; if (!d) return null; var t = new Date(d + 'T00:00:00').getTime() - Date.now(); return Math.max(0, Math.ceil(t / DAY)); }
+  function factor() { var d = daysLeft(); if (d === null) return 1; return Math.max(.2, Math.min(1, d / 10)); }
+  function grade(id, ok) {
+    var c = ST.c[id] || (ST.c[id] = { b: 0, d: 0, n: 0, w: 0 });
+    c.n++;
+    if (ok) { c.b = Math.min(4, c.b + 1); c.d = Date.now() + (c.b > 0 ? Math.max(.15, BASE[c.b] * factor()) : 0) * DAY; c.w = 0; }
+    else { c.b = 0; c.d = Date.now(); c.w = 1; }
+    save();
+  }
+  function mastery(id) { var c = ST.c[id]; return c ? MAST[c.b] : 0; }
+  function ready(list) { if (!list.length) return 0; var s = 0; list.forEach(function (q) { s += mastery(q.id); }); return s / list.length; }
+  function dueIds() { var n = Date.now(), out = []; Q.forEach(function (q) { var c = ST.c[q.id]; if (c && c.d <= n) out.push(q.id); }); return out; }
+  function newIds() { return Q.filter(function (q) { return !ST.c[q.id]; }).map(function (q) { return q.id; }); }
+  function wrongIds() { return Q.filter(function (q) { var c = ST.c[q.id]; return c && c.w; }).map(function (q) { return q.id; }); }
+  function learnedCount(list) { return list.filter(function (q) { var c = ST.c[q.id]; return c && c.b >= 3; }).length; }
+  function perDayNew() { var d = daysLeft(), un = newIds().length; if (d === null) return Math.min(20, un); return Math.min(un, Math.max(5, Math.ceil(un / Math.max(1, d - 1)))); }
+
+  /* ---------- Варианты ответов ---------- */
+  function norm(s) { return s.toLowerCase().replace(/[^а-яa-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+  function words(s) { return norm(s).split(' ').filter(function (w) { return w.length > 3; }); }
+  function jac(a, b) { var A = {}, B = {}, ia = 0, ib = 0, i = 0; words(a).forEach(function (w) { if (!A[w]) { A[w] = 1; ia++; } }); words(b).forEach(function (w) { if (!B[w]) { B[w] = 1; ib++; } }); if (!ia || !ib) return 0; Object.keys(A).forEach(function (w) { if (B[w]) i++; }); return i / (ia + ib - i); }
+  function genOptions(q) {
+    if (q.t === 'l') return { kind: 'l', opts: ['А', 'Б', 'В', 'Г'], key: q.k };
+    if (q.t === 'n') { var mx = 4; q.k.forEach(function (d) { mx = Math.max(mx, +d); }); var o = []; for (var i = 1; i <= mx; i++) o.push(String(i)); return { kind: 'l', opts: o, key: q.k }; }
+    if (q.d && q.d.length) {
+      var dd = shuffle(q.d).slice(0, 3);
+      if (dd.length >= 2) return { kind: 'x', opts: shuffle(dd.concat([q.a])), key: [q.a] };
+    }
+    var qn = norm(q.q), seen = {}; seen[norm(q.a)] = 1;
+    var pool = (ansBySec[q.s] || []).concat(ansByBank[q.b] || []), cand = [];
+    pool.forEach(function (c) {
+      if (c.id === q.id) return; var n = norm(c.a); if (seen[n]) return;
+      if (norm(byId[c.id].q) === qn) return;
+      var r = c.a.length / Math.max(1, q.a.length); if (r < .35 || r > 3) return;
+      if (jac(c.a, q.a) > .55) return; seen[n] = 1;
+      cand.push({ a: c.a, s: (c.sec ? 2 : 0) + Math.random() - Math.abs(Math.log(r)) });
+    });
+    cand.sort(function (x, y) { return y.s - x.s; });
+    var picks = cand.slice(0, 3).map(function (c) { return c.a; });
+    var all = shuffle(picks.concat([q.a]));
+    return { kind: 'x', opts: all, key: [q.a] };
+  }
+
+  /* ---------- Состояние экранов ---------- */
+  var TABS = ['home', 'theory', 'drive', 'gloss', 'progress'];
+  var S = { tv: 'q', lq: '', tab: 'home', bank: 'mt', gq: '', gcat: 'Все', sim: null };
+  function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+  var sheetEl = null;
+  function openSheet(title, body) {
+    closeSheet();
+    var panel = h('div', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [
+      h('div', { class: 'ph' }, [h('h2', { text: title }), h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeSheet }, [ic('close')])])
+    ].concat(body));
+    sheetEl = h('div', { class: 'sheet', onclick: function (e) { if (e.target === sheetEl) closeSheet(); } }, [panel]);
+    document.body.appendChild(sheetEl); document.body.style.overflow = 'hidden';
+  }
+  function closeSheet() { if (sheetEl) { sheetEl.remove(); sheetEl = null; if (!pracEl) document.body.style.overflow = ''; } }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+  /* ---------- Тренировка (оверлей) ---------- */
+  var pracEl = null, P = null, timerT = null;
+  function startSession(o) {
+    var ids = o.ids.filter(function (id) { return byId[id] && byId[id].a; }); /* вопросы без известного ответа в занятия не попадают */
+    if (!ids.length) { toast('Нет вопросов для этого режима'); return; }
+    closeSheet();
+    var skey = o.mode + '|' + o.title, S0 = ST.sess, startI = 0, startRes = [];
+    if (o.mode !== 'exam' && !o.fresh && S0 && S0.key === skey && S0.ids && S0.i > 0 && S0.i < S0.ids.length && Date.now() - S0.at < 3 * 864e5) {
+      ids = S0.ids.filter(function (id) { return byId[id] && byId[id].a; }); startI = Math.min(S0.i, ids.length - 1); startRes = S0.res || [];
+      toast('Продолжаем с вопроса ' + (startI + 1) + ' из ' + ids.length);
+    }
+    P = { mode: o.mode, title: o.title, ids: ids, i: startI, res: startRes, opts: {}, sel: [], show: false, checked: false, t0: Date.now(), pass: o.pass || null, from: o.from || null, key: skey };
+    if (pracEl) pracEl.remove();
+    pracEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title });
+    document.body.appendChild(pracEl); document.body.style.overflow = 'hidden';
+    clearInterval(timerT); if (o.mode === 'exam') timerT = setInterval(tick, 1000);
+    drawQ();
+  }
+  function tick() { var t = document.getElementById('ptimer'); if (!t || !P) return; var s = Math.floor((Date.now() - P.t0) / 1000); t.textContent = ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2); }
+  function endPractice() {
+    clearInterval(timerT); if (pracEl) { pracEl.remove(); pracEl = null; } P = null; document.body.style.overflow = sheetEl ? 'hidden' : ''; render();
+  }
+  function secName(id) { return secById[id] ? secById[id].name : ''; }
+  function drawQ() {
+    var q = byId[P.ids[P.i]], mode = P.mode, total = P.ids.length;
+    var o = P.opts[q.id] || (P.opts[q.id] = (mode === 'cards' ? null : genOptions(q)));
+    var wrap = h('div', { class: 'wrap' });
+    var bar = h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [
+      h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: confirmExit }, [ic('close')]),
+      h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: P.title }), h('span', { id: 'ptimer', text: mode === 'exam' ? '00:00' : (P.i + 1) + ' / ' + total })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(P.i / total * 100) + '%' })])])
+    ])]);
+    var imgs = q.i.length ? h('div', { class: 'qimgs' }, q.i.map(function (f) { return simg(f, 'Иллюстрация к вопросу'); })) : null;
+    var card = h('div', { class: 'qcard' }, [
+      h('div', { class: 'qmeta' }, [h('span', { class: 'tag', text: q.c }), h('span', { class: 'note', text: secName(q.s) }), mode === 'exam' ? h('span', { class: 'tag', text: (P.i + 1) + ' / ' + total }) : null]),
+      imgs, h('div', { class: 'qt', text: q.q })
+    ]);
+    var body = h('div', { class: 'pq in' }, [card]);
+    var foot = h('div', { class: 'pfoot' }, [h('div', { class: 'in' }, [])]);
+    var fin = foot.firstChild;
+    if (mode === 'cards') {
+      if (!P.show) fin.appendChild(h('button', { class: 'btn teal full', type: 'button', onclick: function () { P.show = true; drawQ(); } }, ['Показать ответ']));
+      else {
+        body.appendChild(h('div', { class: 'ans' }, [h('span', { class: 'label', text: 'Правильный ответ' }), h('b', { text: q.a })]));
+        if (q.e) body.appendChild(explBox(q));
+        fin.appendChild(h('button', { class: 'btn bad', type: 'button', onclick: function () { answerCard(q, false); } }, ['Не знал']));
+        fin.appendChild(h('button', { class: 'btn good', type: 'button', onclick: function () { answerCard(q, true); } }, ['Знал']));
+      }
+    } else {
+      var multi = o.key.length > 1, letters = o.kind === 'l';
+      var list = h('div', { class: letters ? 'letters' : 'opts' }, []);
+      o.opts.forEach(function (v, k) {
+        var on = P.sel.indexOf(v) >= 0, cls = 'opt';
+        if (P.checked) { if (o.key.indexOf(v) >= 0) cls += ' ok'; else if (on) cls += ' no'; }
+        var b = h('button', { class: cls, type: 'button', 'aria-pressed': String(on), disabled: P.checked, onclick: function () { pick(q, o, v); } },
+          letters ? [v] : [h('i', { text: String.fromCharCode(1040 + k) }), h('span', { text: v })]);
+        list.appendChild(b);
+      });
+      if (letters && q.i.length === 0) body.insertBefore(h('p', { class: 'note', text: 'Выберите вариант по рисунку или по условию.' }), card.nextSibling);
+      body.appendChild(list);
+      if (multi && !P.checked) body.appendChild(h('p', { class: 'note', text: 'В вопросе несколько верных ответов. Отметьте все и нажмите «Ответить».' }));
+      if (P.checked && mode === 'test') {
+        var okq = isRight(o, P.sel);
+        body.appendChild(h('div', { class: okq ? 'ans' : 'ans', style: okq ? '' : 'background:var(--bad-bg);border-color:var(--bad)' }, [h('span', { class: 'label', style: okq ? '' : 'color:var(--bad)', text: okq ? 'Верно' : 'Верный ответ' }), okq ? null : h('b', { text: q.a })]));
+      }
+      if (P.checked && mode === 'test' && q.e) body.appendChild(explBox(q));
+      if (mode === 'exam') {
+        fin.appendChild(h('button', { class: 'btn teal full', type: 'button', disabled: !P.sel.length, onclick: function () { submit(q, o); } }, [P.i + 1 < total ? 'Ответить и дальше' : 'Ответить и завершить']));
+      } else if (!P.checked) {
+        fin.appendChild(h('button', { class: 'btn teal full', type: 'button', disabled: !P.sel.length, onclick: function () { submit(q, o); } }, ['Ответить']));
+      } else fin.appendChild(h('button', { class: 'btn teal full', type: 'button', onclick: nextQ }, [P.i + 1 < total ? 'Дальше' : 'Результат']));
+    }
+    wrap.appendChild(bar); wrap.appendChild(body); wrap.appendChild(foot);
+    var sc = pracEl.scrollTop; pracEl.textContent = ''; pracEl.appendChild(wrap); pracEl.scrollTop = P.keepScroll ? sc : 0; P.keepScroll = false;
+  }
+  function explBox(q) { return h('div', { class: 'expl' }, [h('span', { class: 'label', text: 'Пояснение' }), h('p', { text: q.e })]); }
+  function isRight(o, sel) { if (sel.length !== o.key.length) return false; return sel.every(function (v) { return o.key.indexOf(v) >= 0; }); }
+  function pick(q, o, v) {
+    if (P.checked) return;
+    if (o.key.length > 1) { var i = P.sel.indexOf(v); if (i >= 0) P.sel.splice(i, 1); else P.sel.push(v); }
+    else P.sel = [v];
+    P.keepScroll = true; drawQ();
+  }
+  function submit(q, o) {
+    var ok = isRight(o, P.sel);
+    P.res.push({ id: q.id, ok: ok, sel: P.sel.slice() });
+    grade(q.id, ok);
+    if (P.mode === 'exam') { nextQ(); return; }
+    P.checked = true; P.keepScroll = true; drawQ();
+  }
+  function answerCard(q, ok) { P.res.push({ id: q.id, ok: ok }); grade(q.id, ok); nextQ(); }
+  function nextQ() {
+    P.sel = []; P.show = false; P.checked = false; P.i++;
+    if (P.mode !== 'exam') { if (P.i >= P.ids.length) ST.sess = null; else ST.sess = { key: P.key, ids: P.ids, i: P.i, res: P.res, at: Date.now() }; save(); }
+    if (P.i >= P.ids.length) return finish();
+    drawQ();
+  }
+  function confirmExit() {
+    var ok = P.res.filter(function (r) { return r.ok; }).length;
+    var left = P.ids.length - P.i;
+    var body = [h('p', { text: 'Пройдено ' + P.res.length + ' из ' + P.ids.length + '. Ответы уже учтены в прогрессе.' }),
+      h('button', { class: 'btn block', type: 'button', onclick: function () { closeSheet(); } }, ['Продолжить']),
+      h('button', { class: 'btn ghost block', type: 'button', onclick: function () { closeSheet(); endPractice(); } }, ['Выйти (прогресс сохранится)'])];
+    if (P.mode === 'exam' && left > 0) body[0] = h('p', { text: 'Экзамен не закончен: без ответа ' + left + ' ' + plural(left, 'вопрос', 'вопроса', 'вопросов') + '. Результат не будет записан.' });
+    openSheet('Выйти из занятия?', body);
+  }
+  function finish() {
+    clearInterval(timerT);
+    var n = P.res.length, ok = P.res.filter(function (r) { return r.ok; }).length, pct = n ? Math.round(ok / n * 100) : 0;
+    var secs = Math.round((Date.now() - P.t0) / 1000);
+    if (P.mode !== 'cards') { ST.h.unshift({ t: Date.now(), m: P.mode, ok: ok, n: n, title: P.title }); ST.h = ST.h.slice(0, 40); save(); }
+    var passed = P.pass ? pct >= P.pass : null;
+    var wrong = P.res.filter(function (r) { return !r.ok; });
+    var wrap = h('div', { class: 'wrap' }), body = h('div', { class: 'pq in' }, []);
+    var head = h('div', { class: 'card' }, [
+      h('span', { class: 'label', text: P.title }),
+      h('div', { class: 'big', text: ok + ' / ' + n }),
+      h('div', {}, [h('span', { class: 'tag ' + (passed === null ? '' : (passed ? 'good' : 'bad')), text: passed === null ? pct + '% верно' : (passed ? 'Зачёт · ' + pct + '%' : 'Не зачтено · ' + pct + '%') })]),
+      P.pass ? h('p', { class: 'note', text: 'Условный порог ' + P.pass + '%. Настоящие требования уточните в своей инспекции ГИМС.' }) : null,
+      h('p', { class: 'note', text: 'Время: ' + Math.floor(secs / 60) + ' мин ' + (secs % 60) + ' с' })
+    ]);
+    body.appendChild(head);
+    if (wrong.length) {
+      body.appendChild(h('div', { class: 'sec', text: 'Разбор ошибок' }));
+      body.appendChild(h('div', { class: 'rev' }, wrong.map(function (r) { var q = byId[r.id]; return h('div', {}, [h('span', { class: 'tag', text: q.c }), h('div', { text: q.q, style: 'margin-top:6px' }), h('small', { text: 'Ответ: ' + q.a }), q.e ? h('p', { class: 'note', style: 'margin-top:6px;white-space:pre-line', text: q.e.length > 260 ? q.e.slice(0, 258) + '…' : q.e }) : null]); })));
+    } else if (n) body.appendChild(h('p', { class: 'note', text: 'Без ошибок. Так держать.' }));
+    var foot = h('div', { class: 'pfoot' }, [h('div', { class: 'in' }, [])]), fi = foot.firstChild;
+    if (wrong.length) fi.appendChild(h('button', { class: 'btn teal full', type: 'button', onclick: function () { var ids = wrong.map(function (r) { return r.id; }); startSession({ mode: 'test', title: 'Разбор ошибок', ids: ids }); } }, ['Повторить ошибки']));
+    fi.appendChild(h('button', { class: 'btn ghost full', type: 'button', onclick: endPractice }, ['Закрыть']));
+    wrap.appendChild(body); wrap.appendChild(foot); pracEl.textContent = ''; pracEl.appendChild(wrap); pracEl.scrollTop = 0;
+  }
+
+  /* ---------- Запуск занятий ---------- */
+  function todayIds() {
+    var due = dueIds(), nw = newIds(), per = perDayNew();
+    var a = shuffle(due).slice(0, 40), b = nw.slice(0, per), out = [], i = 0, j = 0;
+    while (i < a.length || j < b.length) { if (i < a.length) out.push(a[i++]); if (i < a.length) out.push(a[i++]); if (j < b.length) out.push(b[j++]); }
+    return out;
+  }
+  function examSheet() {
+    var AQ = [['all', 'Все акватории', []], ['sea', 'Море', ['mt']], ['vvp', 'ВВП и внутренние воды', ['v']]];
+    var BT = [['all', 'Все суда', []], ['m', 'Моторное', ['m']], ['p', 'Парусное', ['p']], ['g', 'Гидроцикл', ['g']], ['ok', 'Особой конструкции', ['ok']]];
+    var N = [20, 40];
+    var c = ST.cfg.ex || (ST.cfg.ex = { a: 'all', b: 'all', n: 20 });
+    function pool() {
+      var a = AQ.filter(function (x) { return x[0] === c.a; })[0][2], b = BT.filter(function (x) { return x[0] === c.b; })[0][2];
+      var banks = a.concat(b);
+      return Q.filter(function (q) { return q.a && (!banks.length || banks.some(function (k) { return inBank(q, k); })); });
+    }
+    function draw() {
+      var p = pool();
+      var panel = sheetEl.querySelector('.panel'); var keep = panel.querySelector('.ph'); panel.textContent = ''; panel.appendChild(keep);
+      panel.appendChild(h('p', { class: 'note', text: 'Ответы показываются только в конце. Условный порог зачёта 90%. Если выбрать и акваторию, и судно, вопросы берутся из обеих тем.' }));
+      function row(title, list, key) {
+        panel.appendChild(h('div', { class: 'sec', text: title }));
+        panel.appendChild(h('div', { class: 'chips', style: 'flex-wrap:wrap' }, list.map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c[key] === x[0]), text: x[1], onclick: function () { c[key] = x[0]; save(); draw(); } }); })));
+      }
+      row('Акватория', AQ, 'a'); row('Судно', BT, 'b');
+      panel.appendChild(h('div', { class: 'sec', text: 'Число вопросов' }));
+      panel.appendChild(h('div', { class: 'chips' }, N.map(function (n) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c.n === n), text: String(n), onclick: function () { c.n = n; save(); draw(); } }); })));
+      panel.appendChild(h('p', { class: 'note', text: 'В выбранном наборе ' + p.length + ' ' + plural(p.length, 'вопрос', 'вопроса', 'вопросов') + '.' }));
+      panel.appendChild(h('button', { class: 'btn teal block', type: 'button', disabled: !p.length, onclick: function () { startSession({ mode: 'exam', title: 'Пробный экзамен', ids: shuffle(p.map(function (q) { return q.id; })).slice(0, c.n), pass: 90 }); } }, ['Начать экзамен']));
+    }
+    openSheet('Пробный экзамен', []); draw();
+  }
+  function sectionSheet(sec, bank) {
+    var ids = Q.filter(function (q) { return q.s === sec.id && (!bank || inBank(q, bank)); }).map(function (q) { return q.id; });
+    var wr = ids.filter(function (id) { return ST.c[id] && ST.c[id].w; });
+    var nw = ids.filter(function (id) { return !ST.c[id]; });
+    var body = [h('p', { class: 'note', text: ids.length + ' ' + plural(ids.length, 'вопрос', 'вопроса', 'вопросов') + ' · новых ' + nw.length + ' · ошибок ' + wr.length })];
+    body.push(act('Карточки: учить', 'Показываете ответ, отмечаете «знал / не знал»', 'cards', function () { startSession({ mode: 'cards', title: sec.name, ids: nw.length ? nw.concat(shuffle(ids.filter(function (i) { return nw.indexOf(i) < 0; }))) : shuffle(ids) }); }));
+    body.push(act('Тест: выбрать ответ', 'Как на экзамене, сразу видно правильный ответ', 'check', function () { startSession({ mode: 'test', title: sec.name, ids: shuffle(ids) }); }));
+    if (wr.length) body.push(act('Только ошибки раздела', wr.length + ' ' + plural(wr.length, 'вопрос', 'вопроса', 'вопросов'), 'alert', function () { startSession({ mode: 'test', title: sec.name + ' · ошибки', ids: shuffle(wr) }); }));
+    body.push(act('Слушать вслух', 'вопрос, ответ и пояснение голосом', 'play', function () { audioSession(shuffle(ids), sec.name); }));
+    var lc = chapterFor(sec.id);
+    if (lc) body.push(act('Лекция по теме', lc.name + ' · слайды ' + lc.a + '–' + lc.b, 'book', function () { closeSheet(); openLecture(lc.id, 0); }));
+    openSheet(sec.name, body);
+  }
+  function chapterFor(sid) { for (var i = 0; i < LEC.length; i++) if (LEC[i].sec.indexOf(sid) >= 0) return LEC[i]; return null; }
+  function act(t, s, icon, fn) { return h('button', { class: 'menuitem', type: 'button', onclick: fn }, [h('span', {}, [h('b', { text: t }), h('span', { class: 's', text: s })]), ic('chev')]); }
+
+  /* ---------- Экраны ---------- */
+  function ringSvg(p) {
+    var r = 32, c = 2 * Math.PI * r, s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 78 78');
+    var a = document.createElementNS(NS, 'circle'); a.setAttribute('cx', 39); a.setAttribute('cy', 39); a.setAttribute('r', r); a.setAttribute('fill', 'none'); a.setAttribute('stroke', 'rgba(255,255,255,.18)'); a.setAttribute('stroke-width', 8); s.appendChild(a);
+    var b = document.createElementNS(NS, 'circle'); b.setAttribute('cx', 39); b.setAttribute('cy', 39); b.setAttribute('r', r); b.setAttribute('fill', 'none'); b.setAttribute('stroke', '#F0394C'); b.setAttribute('stroke-width', 8); b.setAttribute('stroke-linecap', 'round');
+    b.setAttribute('stroke-dasharray', (c * p).toFixed(1) + ' ' + c.toFixed(1)); s.appendChild(b); return s;
+  }
+  function tile(icon, t, s, fn, cnt) { return h('button', { class: 'tile', type: 'button', onclick: fn }, [ic(icon), h('div', {}, [cnt !== undefined ? h('div', { class: 'cnt', text: String(cnt) }) : null, h('b', { text: t }), h('span', { text: s })])]); }
+
+  function homeScreen() {
+    var pc = Math.round(ready(Q) * 100), dl = daysLeft(), due = dueIds().length, nw = newIds().length, per = perDayNew(), wr = wrongIds().length, today = todayIds().length;
+    var el = h('div', { class: 'pad in' }, []);
+    var next = pc >= 85 ? 'Вы почти готовы. Пройдите пробный экзамен.' : (due ? 'Сегодня ждут повторения: ' + due + '.' : (nw ? 'Возьмите новые вопросы на сегодня: ' + per + '.' : 'Все вопросы пройдены хотя бы раз.'));
+    el.appendChild(h('div', { class: 'hero' }, [
+      h('img', { class: 'bg', src: heroPic(0), alt: '' }), h('img', { class: 'sdk', src: 'img/sdk_w.png', alt: 'SDK Expeditions' }),
+      h('div', { class: 'body' }, [
+        h('span', { class: 'label', text: 'Подготовка к аттестации ГИМС' }),
+        h('div', { class: 'ring' }, [ringSvg(pc / 100), h('div', {}, [h('div', { class: 'pct' }, [String(pc), h('small', { text: '%' })]), h('p', { text: 'готовность по ' + num(Q.length) + ' вопросам' })])]),
+        h('p', { text: next }),
+        h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { startSession({ mode: 'cards', title: 'Занятие на сегодня', ids: todayIds() }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
+      ])
+    ]));
+    // plan
+    var date = h('input', { id: 'exam-date', type: 'date', value: ST.cfg.date || '', onchange: function () { ST.cfg.date = this.value || null; save(); render(); } });
+    el.appendChild(h('div', { class: 'card' }, [
+      h('div', { class: 'ph' }, [h('b', { text: 'План до экзамена' }), h('span', { class: 'tag ' + (dl === null ? '' : (dl <= 3 ? 'warn' : 'good')), text: dl === null ? 'дата не задана' : (dl === 0 ? 'сегодня' : 'осталось ' + dl + ' ' + plural(dl, 'день', 'дня', 'дней')) })]),
+      h('div', { class: 'field' }, [h('label', { for: 'exam-date', text: 'Дата экзамена' }), date]),
+      h('div', { class: 'kpis' }, [kpi('Новых в день', String(per)), kpi('Повторить сейчас', String(due)), kpi('Не начато', String(nw)), kpi('Выучено', learnedCount(Q) + ' из ' + Q.length)]),
+      h('p', { class: 'note', text: dl === null ? 'Укажите дату, и интервалы повторения сожмутся под срок. Без даты план рассчитан на 20 новых вопросов в день.' : 'Чем ближе экзамен, тем чаще возвращаются сложные вопросы.' })
+    ]));
+    el.appendChild(h('div', { class: 'grid2' }, [
+      tile('target', 'Пробный экзамен', 'акватория и судно на выбор', examSheet),
+      tile('alert', 'Работа над ошибками', 'вопросы, где ошиблись', function () { var ids = wrongIds(); if (!ids.length) { toast('Ошибок пока нет'); return; } startSession({ mode: 'test', title: 'Работа над ошибками', ids: shuffle(ids) }); }, wr),
+      tile('wheel', 'Симулятор', '3D-тренажёр: огни, знаки, суда', function () { go('drive'); }),
+      tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
+    ]));
+    el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
+    el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
+    BK.forEach(function (b) { el.appendChild(bankCard(b)); });
+    el.appendChild(h('div', { class: 'card' }, [
+      h('b', { text: 'Как готовиться быстро' }),
+      step('1', 'Каждый день возьмите «Занятие на сегодня»: новые вопросы вперемешку с повторением.'),
+      step('2', 'Ночные огни и знаки закрепляйте в симуляторе: там та же логика, что в вопросах с картинками.'),
+      step('3', 'За 2–3 дня до экзамена: пробный экзамен, затем «Работа над ошибками».')
+    ]));
+    return el;
+  }
+  function step(n, t) { return h('div', { class: 'step' }, [h('i', { text: n }), h('p', { text: t })]); }
+  function kpi(l, v) { return h('div', { class: 'kpi' }, [h('span', { text: l }), h('b', { text: v })]); }
+  function bankCard(b) {
+    var list = Q.filter(function (q) { return inBank(q, b); }), pc = Math.round(ready(list) * 100);
+    return h('button', { class: 'photo-card', type: 'button', onclick: function () { S.bank = b; go('theory'); } }, [
+      h('img', { src: PHOTO[b], alt: '', loading: 'lazy', style: 'object-position:50% ' + PPOS[b] }),
+      h('div', { class: 't' }, [h('b', { text: BANKS[b] }), h('span', { text: list.length + ' вопросов · ' + BDESC[b] }), h('div', { class: 'bar' }, [h('i', { style: 'width:' + pc + '%' })])])
+    ]);
+  }
+
+  function theoryScreen() {
+    var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Теория' }), h('span', { class: 'tag', text: num(Q.length) + ' вопросов' })])]);
+    el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Вид теории' }, [['q', 'Вопросы'], ['l', 'Лекции'], ['m', 'Материалы']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.tv === x[0]), text: x[1], onclick: function () { S.tv = x[0]; render(); } }); })));
+    if (S.tv === 'l') return lecScreen(el);
+    if (S.tv === 'm') return matScreen(el);
+    var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Банк вопросов' }, BK.map(function (b) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.bank === b), text: BANKS[b], onclick: function () { S.bank = b; render(); } }); }));
+    el.appendChild(chips);
+    var list = Q.filter(function (q) { return inBank(q, S.bank); });
+    var ids = list.map(function (q) { return q.id; });
+    el.appendChild(h('div', { class: 'grid2' }, [
+      h('button', { class: 'btn teal', type: 'button', onclick: function () { var nw = ids.filter(function (i) { return !ST.c[i]; }); startSession({ mode: 'cards', title: BANKS[S.bank], ids: nw.length ? nw : shuffle(ids) }); } }, ['Учить всё']),
+      h('button', { class: 'btn', type: 'button', onclick: function () { startSession({ mode: 'test', title: BANKS[S.bank], ids: shuffle(ids) }); } }, ['Тест'])
+    ]));
+    el.appendChild(h('div', { class: 'sec', text: 'Разделы' }));
+    SEC.filter(function (s) { return s.b === S.bank || Q.some(function (q) { return q.s === s.id && q.x && q.x.indexOf(S.bank) >= 0; }); }).forEach(function (sec) {
+      var l = Q.filter(function (q) { return q.s === sec.id && inBank(q, S.bank); }), pc = Math.round(ready(l) * 100), wr = l.filter(function (q) { return ST.c[q.id] && ST.c[q.id].w; }).length;
+      el.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { sectionSheet(sec, S.bank); } }, [
+        h('span', {}, [h('b', { text: sec.name + (sec.b !== S.bank ? ' · общие вопросы' : '') }), h('span', { class: 's', text: l.length + ' ' + plural(l.length, 'вопрос', 'вопроса', 'вопросов') + ' · выучено ' + pc + '%' + (wr ? ' · ошибок ' + wr : '') }), h('div', { class: 'bar' }, [h('i', { style: 'width:' + pc + '%' })])]), ic('chev')]));
+    });
+    el.appendChild(h('p', { class: 'note', text: 'Названия разделов даны по кодам вопросов (например МТ.1.2) и могут не совпадать с названиями в вашей инспекции. Верный ответ везде взят из ваших документов. Неверные варианты: у вопросов с несколькими версиями это настоящие ответы из документов, у остальных их подобрала программа из других вопросов.' }));
+    return el;
+  }
+
+
+  /* ---------- Озвучка ---------- */
+  var SP = { units: [], i: 0, on: false, rate: 1, onUnit: null, onDone: null, tm: null };
+  function spOK() { return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window; }
+  function spVoice() { try { var v = speechSynthesis.getVoices(); for (var i = 0; i < v.length; i++) if (/^ru/i.test(v[i].lang)) return v[i]; } catch (e) {} return null; }
+  function chunkText(t, pi, qi) {
+    var out = [], parts = t.replace(/\s+/g, ' ').match(/[^.!?;:]+[.!?;:]?\s*/g) || [t], cur = '';
+    parts.forEach(function (p) { if ((cur + p).length > 190 && cur) { out.push({ t: cur, pi: pi, qi: qi }); cur = p; } else cur += p; });
+    if (cur.trim()) out.push({ t: cur, pi: pi, qi: qi });
+    var res = []; out.forEach(function (u) { while (u.t.length > 230) { var k = u.t.lastIndexOf(' ', 200); if (k < 50) k = 200; res.push({ t: u.t.slice(0, k), pi: u.pi, qi: u.qi }); u = { t: u.t.slice(k), pi: u.pi, qi: u.qi }; } res.push(u); });
+    return res;
+  }
+  function spStart(units, i, onUnit, onDone) {
+    if (!spOK()) { spHelp(); return false; }
+    spStop(); SP.started = false; SP.units = units; SP.i = i || 0; SP.onUnit = onUnit; SP.onDone = onDone; SP.on = true; spNext(); return true;
+  }
+  function spNext() {
+    if (!SP.on) return;
+    if (SP.i >= SP.units.length) { SP.on = false; if (SP.onDone) SP.onDone(); return; }
+    var u = SP.units[SP.i]; if (SP.onUnit) SP.onUnit(u, SP.i);
+    if (u.pause) { SP.tm = setTimeout(function () { SP.i++; spNext(); }, u.pause); return; }
+    var ut = new SpeechSynthesisUtterance(u.t); ut.lang = 'ru-RU'; ut.rate = SP.rate; var v = spVoice(); if (v) ut.voice = v;
+    var my = SP.i, adv = function () { if (SP.on && SP.i === my) { SP.i++; spNext(); } };
+    ut.onend = adv; ut.onerror = function (e) { if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; adv(); };
+    ut.onstart = function () { SP.started = true; };
+    try { speechSynthesis.resume(); speechSynthesis.speak(ut); } catch (e) { SP.on = false; spHelp(); return; }
+    if (!SP.started) { clearTimeout(SP.wd); SP.wd = setTimeout(function () { if (SP.on && !SP.started) { spStop(); spHelp(); } }, 4000); }
+  }
+  function spHelp() {
+    openSheet('Озвучка не запустилась', [
+      h('p', { text: 'Озвучку делает сам телефон, поэтому ей нужен русский голос и обычный браузер.' }),
+      h('p', { text: 'Android: Настройки → Система → Язык → Синтез речи → «Службы Google» → установить русский голос. Откройте приложение в Chrome.' }),
+      h('p', { text: 'iPhone: Настройки → Универсальный доступ → Речь → Голоса → Русский (скачать). Откройте приложение в Safari.' }),
+      h('p', { class: 'note', text: 'Если приложение открыто внутри другого приложения (мессенджера, Claude), озвучка там часто заблокирована. Откройте его ссылкой в браузере.' }),
+      h('button', { class: 'btn block', type: 'button', onclick: closeSheet }, ['Понятно'])]);
+  }
+  function spStop() { SP.on = false; clearTimeout(SP.tm); try { speechSynthesis.cancel(); } catch (e) {} }
+  function spRestartHere() { if (SP.on) { clearTimeout(SP.tm); try { speechSynthesis.cancel(); } catch (e) {} setTimeout(spNext, 80); } }
+  if (spOK()) { try { speechSynthesis.getVoices(); } catch (e) {} }
+  var RATES = [0.85, 1, 1.15, 1.3, 1.5];
+  function rateLabel() { return '×' + SP.rate; }
+  function cycleRate() { var k = RATES.indexOf(SP.rate); SP.rate = RATES[(k + 1) % RATES.length]; if (ST) { ST.cfg.rate = SP.rate; save(); } }
+  ST.cfg.rate && (SP.rate = ST.cfg.rate);
+
+  /* ---------- Материалы ---------- */
+  var LIB = null, libP = null;
+  function loadLib() { return libP || (libP = fetch('data/library.json').then(function (r) { return r.json(); }).then(function (g) { LIB = g; }).catch(function () { libP = null; })); }
+  function matScreen(el) {
+    el.appendChild(h('p', { class: 'note', text: 'Учебные материалы из вашего архива: правила, знаки, документы об аттестации, узлы. У каждого есть кнопка «Слушать». Парусные материалы собраны в отдельной группе.' }));
+    var box = h('div', { style: 'display:grid;gap:12px' }, [h('div', { class: 'skel' })]); el.appendChild(box);
+    loadLib().then(function () {
+      box.textContent = ''; if (!LIB) { box.appendChild(h('p', { class: 'note', text: 'Не удалось загрузить материалы. Обновите страницу.' })); return; }
+      LIB.forEach(function (g) {
+        box.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { groupSheet(g); } }, [h('span', {}, [h('b', { text: g.name }), h('span', { class: 's', text: g.items.length + ' ' + plural(g.items.length, 'материал', 'материала', 'материалов') + (g.desc ? ' · ' + g.desc : '') })]), ic('chev')]));
+      });
+    });
+    return el;
+  }
+  function groupSheet(g) {
+    openSheet(g.name, g.items.map(function (it) {
+      var min = Math.max(1, Math.round(it.n / 900));
+      return h('button', { class: 'menuitem', type: 'button', onclick: function () { openReader(it); } }, [h('span', {}, [h('b', { text: it.t }), h('span', { class: 's', text: '≈ ' + min + ' мин чтения' })]), ic('chev')]);
+    }));
+  }
+  var rdEl = null, R = null;
+  function openReader(it) {
+    closeSheet(); if (rdEl) rdEl.remove(); spStop();
+    R = { it: it, shown: 120, cur: -1, playing: false };
+    rdEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': it.t }); document.body.appendChild(rdEl); document.body.style.overflow = 'hidden'; drawReader();
+  }
+  function closeReader() { spStop(); if (rdEl) { rdEl.remove(); rdEl = null; } R = null; document.body.style.overflow = ''; render(); }
+  function markCur(pi) {
+    R.cur = pi; var all = rdEl.querySelectorAll('.rd p'); all.forEach(function (p) { p.classList.remove('cur'); });
+    var el = rdEl.querySelector('.rd p[data-i="' + pi + '"]'); if (el) { el.classList.add('cur'); var r = el.getBoundingClientRect(); if (r.top < 120 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+  function readerToggle() {
+    if (R.playing) { spStop(); R.playing = false; drawReader(true); return; }
+    var units = []; R.it.p.forEach(function (p, i) { if (i >= Math.max(0, R.cur)) chunkText(p, i).forEach(function (u) { units.push(u); }); });
+    if (R.cur >= R.shown - 5) R.shown = Math.min(R.it.p.length, R.shown + 120);
+    var ok = spStart(units, 0, function (u) { if (u.pi >= R.shown - 2 && R.shown < R.it.p.length) { R.shown = Math.min(R.it.p.length, R.shown + 100); drawReader(true); } markCur(u.pi); }, function () { R.playing = false; drawReader(true); });
+    if (ok) { R.playing = true; drawReader(true); }
+  }
+  function drawReader(keep) {
+    var it = R.it, sc = rdEl.scrollTop;
+    var body = h('div', { class: 'rd in' }, []);
+    if (it.i) body.appendChild(simg(it.i, it.t));
+    it.p.slice(0, R.shown).forEach(function (p, i) { var pe = h('p', { 'data-i': String(i), class: i === R.cur ? 'cur' : '', onclick: function () { R.cur = i; if (R.playing) { var units = []; R.it.p.forEach(function (t, k) { if (k >= i) chunkText(t, k).forEach(function (u) { units.push(u); }); }); spStart(units, 0, function (u) { markCur(u.pi); }, function () { R.playing = false; drawReader(true); }); } else markCur(i); } , text: p }); body.appendChild(pe); });
+    if (R.shown < it.p.length) body.appendChild(h('button', { class: 'btn ghost block', type: 'button', onclick: function () { R.shown = Math.min(it.p.length, R.shown + 150); drawReader(true); } }, ['Показать дальше (' + (it.p.length - R.shown) + ')']));
+    var wrap = h('div', { class: 'wrap' }, [
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeReader }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: it.t.length > 36 ? it.t.slice(0, 35) + '…' : it.t })])])])]),
+      body,
+      h('div', { class: 'pfoot' }, [h('div', { class: 'in' }, [h('button', { class: 'btn teal', type: 'button', onclick: readerToggle }, [R.playing ? 'Пауза' : '▶ Слушать']), h('button', { class: 'btn ghost', type: 'button', onclick: function () { cycleRate(); if (R.playing) spRestartHere(); drawReader(true); } }, ['Скорость ' + rateLabel()]), h('p', { class: 'note full', text: 'Нажмите на абзац, чтобы слушать с него. Звук идёт и в наушники. При блокировке экрана озвучка может остановиться.' })])])
+    ]);
+    rdEl.textContent = ''; rdEl.appendChild(wrap); if (keep) rdEl.scrollTop = sc;
+  }
+
+  /* ---------- Аудио-режим вопросов ---------- */
+  var auEl = null, AU = null;
+  function audioIds(ids) { return ids.filter(function (id) { var q = byId[id]; return q && q.a && !(q.i && q.i.length) && !/рисунк|иллюстрац|изображ|показан|на схеме/i.test(q.q); }); }
+  function audioSession(ids, title) {
+    var a = audioIds(ids);
+    if (!a.length) { toast('Для этой темы нет вопросов без картинок'); return; }
+    closeSheet(); spStop(); if (auEl) auEl.remove();
+    var units = []; a.forEach(function (id, k) { var q = byId[id];
+      units.push({ t: 'Вопрос ' + (k + 1) + '. ' + q.q, qi: k }); units.push({ pause: 1800, qi: k, t: '' });
+      chunkText('Правильный ответ. ' + q.a, 0, k).forEach(function (u) { units.push(u); });
+      if (q.e) { units.push({ pause: 500, qi: k, t: '' }); chunkText('Пояснение. ' + q.e.slice(0, 520), 0, k).forEach(function (u) { units.push(u); }); }
+      units.push({ pause: 1500, qi: k, t: '' }); });
+    AU = { ids: a, title: title, units: units, k: 0, playing: false, stage: '' };
+    auEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Аудио-режим' }); document.body.appendChild(auEl); document.body.style.overflow = 'hidden'; drawAudio();
+  }
+  function auFrom(k) { AU.k = Math.max(0, Math.min(AU.ids.length - 1, k)); var i = 0; for (; i < AU.units.length; i++) if (AU.units[i].qi === AU.k) break; AU.playing = true; spStart(AU.units, i, function (u) { if (u.qi !== AU.k) AU.k = u.qi; AU.stage = u.t && /^Правильный/.test(u.t) ? 'a' : (u.t && /^Пояснение/.test(u.t) ? 'e' : AU.stage === 'a' || AU.stage === 'e' ? AU.stage : 'q'); if (/^Вопрос \d+\./.test(u.t || '')) AU.stage = 'q'; drawAudio(); }, function () { AU.playing = false; drawAudio(); }); drawAudio(); }
+  function closeAudio() { spStop(); if (auEl) { auEl.remove(); auEl = null; } AU = null; document.body.style.overflow = ''; }
+  function drawAudio() {
+    if (!auEl || !AU) return; var q = byId[AU.ids[AU.k]], st = AU.stage;
+    var body = h('div', { class: 'pq in' }, [h('div', { class: 'qcard' }, [h('div', { class: 'qmeta' }, [h('span', { class: 'tag', text: q.c || '' }), h('span', { class: 'note', text: secName(q.s) })]), h('div', { class: 'qbig', text: q.q })])]);
+    if (st === 'a' || st === 'e') body.appendChild(h('div', { class: 'ans' }, [h('span', { class: 'label', text: 'Правильный ответ' }), h('b', { text: q.a })]));
+    if (st === 'e' && q.e) body.appendChild(explBox(q));
+    var foot = h('div', { class: 'pfoot' }, [h('div', { class: 'in', style: 'grid-template-columns:1fr' }, [h('div', { class: 'audio' }, [
+      h('button', { class: 'btn ghost', type: 'button', onclick: function () { auFrom(AU.k - 1); } }, ['‹ Назад']),
+      h('button', { class: 'btn teal', type: 'button', onclick: function () { if (AU.playing) { spStop(); AU.playing = false; drawAudio(); } else auFrom(AU.k); } }, [AU.playing ? 'Пауза' : '▶ Играть']),
+      h('button', { class: 'btn ghost', type: 'button', onclick: function () { auFrom(AU.k + 1); } }, ['Вперёд ›'])]),
+      h('button', { class: 'btn ghost', type: 'button', onclick: function () { cycleRate(); if (AU.playing) spRestartHere(); drawAudio(); } }, ['Скорость ' + rateLabel()])])]);
+    auEl.textContent = ''; auEl.appendChild(h('div', { class: 'wrap' }, [
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeAudio }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: AU.title }), h('span', { text: (AU.k + 1) + ' / ' + AU.ids.length })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(AU.k / AU.ids.length * 100) + '%' })])])])]), body, foot]));
+  }
+  function audioSheet() {
+    var due = dueIds(), wr = wrongIds(), body = [h('p', { class: 'note', text: 'Приложение читает вслух вопрос, правильный ответ и пояснение. Можно слушать в наушниках, не глядя в экран. Вопросы с картинками пропускаются.' })];
+    body.push(act('Занятие на сегодня', 'новые вопросы и повторение', 'play', function () { audioSession(todayIds(), 'Слушать: сегодня'); }));
+    if (wr.length) body.push(act('Мои ошибки', wr.length + ' ' + plural(wr.length, 'вопрос', 'вопроса', 'вопросов'), 'alert', function () { audioSession(shuffle(wr), 'Слушать: ошибки'); }));
+    BK.forEach(function (b) { body.push(act(BANKS[b], 'вопросы этой темы', 'book', function () { audioSession(shuffle(Q.filter(function (q) { return inBank(q, b); }).map(function (q) { return q.id; })).slice(0, 60), 'Слушать: ' + BANKS[b]); })); });
+    openSheet('Слушать в наушниках', body);
+  }
+
+  /* ---------- Лекции ---------- */
+  function lecScreen(el) {
+    var q = h('input', { class: 'search', type: 'search', value: S.lq, placeholder: 'Поиск по лекциям: правило 15, якорь, EPIRB…', 'aria-label': 'Поиск по лекциям', oninput: function () { S.lq = q.value; fill(); } });
+    var list = h('div', { style: 'display:grid;gap:12px' }, []);
+    var YT = [['Классификация и устройство яхт', 'rig'], ['Управление парусной яхтой', 'sail'], ['Судовые работы, такелаж, узлы', null], ['Правила парусных гонок', null], ['Правила плавания по ВВП', 'rules'], ['Двигатели и электрооборудование', 'eng'], ['Метеорология', 'wx'], ['Безопасность на яхтах', 'safe'], ['Основы кораблевождения', 'nav'], ['Композитные яхты и обслуживание', null]];
+    var yc = h('details', { class: 'card' }, [h('summary', { class: 'label', style: 'cursor:pointer;min-height:28px', text: 'Темы яхтенного экзамена (10 тем)' }),
+      h('p', { class: 'note', text: 'Темы взяты из билетов яхтенной школы (15 билетов по 10 вопросов). Вопросов с проверенными ответами по яхтам в материалах пока нет, поэтому тестов по ним нет. Темы со ссылкой открывают подходящую лекцию, у остальных лекций в материалах нет.' })]
+      .concat(YT.map(function (t) { return t[1] ? h('button', { class: 'menuitem', type: 'button', onclick: function () { openLecture(t[1], 0); } }, [h('span', {}, [h('b', { text: t[0] }), h('span', { class: 's', text: 'лекция: ' + lecById[t[1]].name })]), ic('chev')]) : h('div', { class: 'menuitem', style: 'grid-template-columns:1fr' }, [h('span', {}, [h('b', { text: t[0] }), h('span', { class: 's', text: 'лекции нет, ответы неизвестны' })])]); })));
+    el.appendChild(yc);
+    el.appendChild(q); el.appendChild(list);
+    el.appendChild(h('p', { class: 'note', text: 'Слайды базового курса Poseidon School. Главы названы по темам слайдов. Подготовка к экзамену строится по вопросам, лекции помогают понять ответы.' }));
+    function fill() {
+      list.textContent = ''; var ql = S.lq.trim().toLowerCase();
+      if (ql.length >= 2) {
+        var n = 0;
+        LEC.forEach(function (c) { c.pages.forEach(function (p, i) {
+          if (n >= 30 || p.t.toLowerCase().indexOf(ql) < 0) return; n++;
+          var at = p.t.toLowerCase().indexOf(ql), sn = p.t.slice(Math.max(0, at - 40), at + 90);
+          list.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { openLecture(c.id, i); } }, [h('span', {}, [h('b', { text: c.name }), h('span', { class: 's', text: 'слайд ' + p.n + ': …' + sn + '…' })]), ic('chev')]));
+        }); });
+        if (!n) list.appendChild(h('p', { class: 'note', text: 'Ничего не найдено. Текст есть не на всех слайдах, часть слайдов состоит из рисунков.' }));
+        return;
+      }
+      LEC.forEach(function (c) {
+        var seen = (ST.lec && ST.lec[c.id]) || 0, tot = c.pages.length;
+        list.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { openLecture(c.id, Math.min(seen, tot - 1)); } }, [h('span', {}, [h('b', { text: c.name }), h('span', { class: 's', text: tot + ' ' + plural(tot, 'слайд', 'слайда', 'слайдов') + (seen ? ' · просмотрено ' + Math.min(seen, tot) : '') }), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(Math.min(seen, tot) / tot * 100) + '%' })])]), ic('chev')]));
+      });
+    }
+    fill(); return el;
+  }
+  var lecEl = null, L = null;
+  function openLecture(id, i) {
+    var c = lecById[id]; if (!c) return; closeSheet();
+    L = { c: c, i: i || 0 };
+    if (lecEl) lecEl.remove();
+    lecEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': c.name });
+    document.body.appendChild(lecEl); document.body.style.overflow = 'hidden'; drawLec();
+  }
+  function closeLecture() { if (lecEl) { lecEl.remove(); lecEl = null; } L = null; document.body.style.overflow = ''; render(); }
+  function drawLec() {
+    var c = L.c, p = c.pages[L.i], tot = c.pages.length;
+    ST.lec = ST.lec || {}; if ((ST.lec[c.id] || 0) < L.i + 1) { ST.lec[c.id] = L.i + 1; save(); }
+    var im = simg(p.i, 'Слайд ' + p.n); im.className = 'slide';
+    var go2 = function (d) { var n = L.i + d; if (n < 0 || n >= tot) return; L.i = n; drawLec(); lecEl.scrollTop = 0; };
+    var box = h('div', { class: 'slidebox' }, [im]);
+    var x0 = null;
+    box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go2(dx < 0 ? 1 : -1); });
+    var body = h('div', { class: 'pq in' }, [box]);
+    if (p.t) body.appendChild(h('details', { class: 'card' }, [h('summary', { class: 'label', text: 'Текст слайда', style: 'cursor:pointer;min-height:28px' }), h('p', { text: p.t, style: 'font-size:15px;margin-top:8px' })]));
+    var rel = c.sec.length ? h('button', { class: 'btn ghost block', type: 'button', onclick: function () { var ids = Q.filter(function (q) { return c.sec.indexOf(q.s) >= 0; }).map(function (q) { return q.id; }); var t = c.name; closeLecture(); startSession({ mode: 'test', title: t, ids: shuffle(ids).slice(0, 20) }); } }, ['Проверить себя: 20 вопросов по теме']) : null;
+    var wrap = h('div', { class: 'wrap' }, [
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeLecture }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: c.name.length > 30 ? c.name.slice(0, 29) + '…' : c.name }), h('span', { text: (L.i + 1) + ' / ' + tot })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round((L.i + 1) / tot * 100) + '%' })])])])]),
+      body,
+      h('div', { class: 'pfoot' }, [h('div', { class: 'in' }, [h('button', { class: 'btn ghost', type: 'button', disabled: L.i === 0, onclick: function () { go2(-1); } }, ['Назад']), h('button', { class: 'btn teal', type: 'button', disabled: L.i === tot - 1, onclick: function () { go2(1); } }, ['Дальше']), rel ? h('div', { class: 'full' }, [rel]) : null])])
+    ]);
+    lecEl.textContent = ''; lecEl.appendChild(wrap);
+    if (L.i + 1 < tot) { var nx = c.pages[L.i + 1].i; if (!IMG[nx]) loadPack(packOf(nx)); }
+  }
+
+  /* ---------- Симулятор ---------- */
+  var simEl = null;
+  function openSim() {
+    if (simEl) return; simEl = h('div', { class: 'simwrap' }, [h('iframe', { src: 'sim.html', title: 'Симулятор ГИМС', allow: 'fullscreen; autoplay' })]);
+    document.body.appendChild(simEl); document.body.style.overflow = 'hidden';
+  }
+  function closeSim() { if (simEl) { simEl.remove(); simEl = null; document.body.style.overflow = ''; render(); } }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || typeof d !== 'object') return;
+    if (d.type === 'gims-sim-close') closeSim();
+    if (d.type === 'gims-sim') {
+      var s = ST.sim; s.n++; if (d.ok) s.ok++; var k = d.cat || 'Прочее', b = s.by[k] || (s.by[k] = { n: 0, ok: 0 }); b.n++; if (d.ok) b.ok++; save();
+    }
+    if (d.type === 'gims-sim-exam') { ST.h.unshift({ t: Date.now(), m: 'sim', ok: d.ok, n: d.total, title: 'Симулятор: экзамен' }); ST.h = ST.h.slice(0, 40); save(); }
+  });
+  function driveScreen() {
+    var s = ST.sim, pc = s.n ? Math.round(s.ok / s.n * 100) : 0;
+    var el = h('div', { class: 'pad in' }, [
+      h('div', { class: 'ph' }, [h('h2', { text: 'Симулятор' }), h('span', { class: 'tag good', text: '3D' })]),
+      h('div', { class: 'hero', style: 'min-height:300px' }, [
+        h('img', { class: 'bg', src: heroPic(4), alt: '' }),
+        h('div', { class: 'body' }, [
+          h('span', { class: 'label', text: 'Симулятор на курсе' }),
+          h('h1', { text: 'Реакция на опасность' }),
+          h('p', { text: 'Впереди знак, огни или другое судно. Выберите манёвр: вправо, влево, сбавить ход или держать курс. Гидроцикл, катер, парусник, море и реки, день, сумерки и ночь, штиль и шторм.' }),
+          h('button', { class: 'btn teal block', type: 'button', onclick: openSim }, [ic('play'), 'Запустить симулятор'])
+        ])
+      ]),
+      h('div', { class: 'card' }, [
+        h('b', { text: 'Что здесь тренируется' }),
+        h('ul', { class: 'bul' }, ['Расхождение: встречное судно, пересечение, обгон', 'Правый и левый знаки, кардинальные знаки, отдельная опасность', 'Огни судов: топовые, бортовые, кормовые, круговые', 'Ограниченная видимость: туман, дождь, ночь и шторм']
+          .map(function (t) { return h('li', { text: t }); })),
+        h('p', { class: 'note', text: 'В симуляторе есть кнопка «Удобное управление» с крупными кнопками руля и газа для телефона. Выйти в программу можно через «Меню» → «Выйти в программу».' })
+      ]),
+      h('div', { class: 'card' }, [h('b', { text: 'Теория к симулятору' }), h('p', { class: 'note', text: 'Если в симуляторе ошибаетесь, откройте лекцию и вопросы по этой теме.' }),
+        act('МППСС: расхождение и огни', 'лекция и вопросы про правила', 'book', function () { openLecture('rules', 0); }),
+        act('Знаки МАМС и знаки на реках', 'вопросы с картинками', 'abc', function () { var ids = Q.filter(function (q) { return q.s === 'mt-buoy' || q.s === 'v-signs'; }).map(function (q) { return q.id; }); startSession({ mode: 'test', title: 'Знаки', ids: shuffle(ids).slice(0, 20) }); })]),
+      h('div', { class: 'card' }, [h('b', { text: 'Ваши результаты' }), h('div', { class: 'kpis' }, [kpi('Задач решено', String(s.n)), kpi('Верно', s.n ? pc + '%' : '—')])])
+    ]);
+    return el;
+  }
+
+  /* ---------- Глоссарий ---------- */
+  function glossScreen() {
+    var cats = ['Все'], seen = {};
+    GL.forEach(function (t) { if (!seen[t.c]) { seen[t.c] = 1; cats.push(t.c); } });
+    var q = h('input', { class: 'search', type: 'search', id: 'gq', value: S.gq, placeholder: 'Поиск: EPIRB, бриз, Mayday…', 'aria-label': 'Поиск по глоссарию', oninput: function () { S.gq = q.value; fill(); } });
+    var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Категории' }, cats.map(function (c) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.gcat === c), text: c, onclick: function () { S.gcat = c; render(); } }); }));
+    var list = h('div', { class: 'pad', style: 'padding:0' }, []);
+    function fill() {
+      list.textContent = ''; var ql = S.gq.trim().toLowerCase();
+      var shown = GL.filter(function (t) { return (S.gcat === 'Все' || t.c === S.gcat) && (!ql || t.t.toLowerCase().indexOf(ql) >= 0 || t.b.some(function (b) { return b.p && b.p.toLowerCase().indexOf(ql) >= 0; })); });
+      if (!shown.length) list.appendChild(h('p', { class: 'note', text: 'Ничего не найдено.' }));
+      shown.forEach(function (t) {
+        var first = ''; t.b.some(function (b) { if (b.p) { first = b.p; return true; } return false; });
+        list.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { termSheet(t); } }, [h('span', {}, [h('b', { text: t.t }), h('span', { class: 's', text: first.length > 110 ? first.slice(0, 108) + '…' : first })]), ic('chev')]));
+      });
+    }
+    var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Глоссарий' }), h('span', { class: 'tag', text: GL.length + ' терминов' })]), q, chips, list]);
+    fill(); return el;
+  }
+  function termSheet(t) {
+    var body = h('div', { class: 'gp' }, t.b.map(function (b) { return b.i ? simg(b.i, '') : h('p', { text: b.p }); }));
+    openSheet(t.t, [h('span', { class: 'tag', text: t.c }), body]);
+  }
+
+  /* ---------- Прогресс ---------- */
+  function progressScreen() {
+    var pc = Math.round(ready(Q) * 100), seen = Q.filter(function (q) { return ST.c[q.id]; }).length;
+    var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Прогресс' }), h('span', { class: 'tag ' + (pc >= 85 ? 'good' : ''), text: pc + '% готовность' })])]);
+    el.appendChild(h('div', { class: 'kpis' }, [kpi('Пройдено', seen + ' из ' + Q.length), kpi('Выучено', String(learnedCount(Q))), kpi('Ошибок', String(wrongIds().length)), kpi('Повторить', String(dueIds().length))]));
+    var weak = SEC.map(function (s) { var l = Q.filter(function (q) { return q.s === s.id; }); return { s: s, p: ready(l), n: l.length }; }).sort(function (a, b) { return a.p - b.p; });
+    el.appendChild(h('div', { class: 'sec', text: 'Что подтянуть в первую очередь' }));
+    weak.slice(0, 3).forEach(function (w) { el.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { sectionSheet(w.s); } }, [h('span', {}, [h('b', { text: w.s.name }), h('span', { class: 's', text: BANKS[w.s.b] + ' · ' + Math.round(w.p * 100) + '%' }), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(w.p * 100) + '%' })])]), ic('chev')])); });
+    el.appendChild(h('div', { class: 'sec', text: 'Все разделы' }));
+    var all = h('div', { class: 'card' }, []);
+    SEC.forEach(function (s) { var l = Q.filter(function (q) { return q.s === s.id; }), p = Math.round(ready(l) * 100); all.appendChild(h('div', {}, [h('div', { class: 'ph' }, [h('span', { text: s.name, style: 'font-size:14px' }), h('span', { class: 'mono note', text: p + '%' })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + p + '%' })])])); });
+    el.appendChild(all);
+    el.appendChild(h('div', { class: 'sec', text: 'Последние попытки' }));
+    if (!ST.h.length) el.appendChild(h('p', { class: 'note', text: 'Пока пусто. Пройдите тест или пробный экзамен.' }));
+    ST.h.slice(0, 8).forEach(function (r) {
+      var d = new Date(r.t), pcx = r.n ? Math.round(r.ok / r.n * 100) : 0;
+      el.appendChild(h('div', { class: 'card', style: 'padding:12px 14px;gap:4px' }, [h('div', { class: 'ph' }, [h('b', { text: r.title, style: 'font-size:14px' }), h('span', { class: 'tag ' + (r.m === 'exam' ? (pcx >= 90 ? 'good' : 'bad') : ''), text: r.ok + ' / ' + r.n })]), h('span', { class: 'note', text: d.toLocaleDateString('ru-RU') + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + ' · ' + ({ exam: 'экзамен', test: 'тест', sim: 'симулятор' }[r.m] || r.m) })]));
+    });
+    el.appendChild(h('div', { class: 'card' }, [
+      h('p', { class: 'note', text: 'Прогресс хранится только в этом браузере на этом устройстве. Если очистить данные сайта, он пропадёт.' }),
+      h('button', { class: 'btn ghost sm', type: 'button', onclick: function () {
+        openSheet('Сбросить прогресс?', [h('p', { text: 'Все отметки «знал», ошибки и история будут удалены на этом устройстве.' }),
+          h('button', { class: 'btn bad block', type: 'button', onclick: function () { var d = ST.cfg.date; ST = { c: {}, h: [], sim: { n: 0, ok: 0, by: {} }, cfg: { date: d } }; save(); closeSheet(); render(); toast('Прогресс сброшен'); } }, ['Да, сбросить']),
+          h('button', { class: 'btn ghost block', type: 'button', onclick: closeSheet }, ['Отмена'])]);
+      } }, ['Сбросить прогресс'])
+    ]));
+    return el;
+  }
+
+  /* ---------- Каркас ---------- */
+  var TITLES = { home: 'Школа для сдачи в ГИМС', theory: 'Теория', drive: 'Симулятор', gloss: 'Глоссарий', progress: 'Прогресс' };
+  function render() {
+    var app = document.getElementById('app'); app.textContent = '';
+    app.appendChild(h('header', { class: 'top' }, [h('div', { class: 'in' }, [
+      h('div', { class: 'brand' }, [h('div', { class: 'logo', text: 'SDK' }), h('div', {}, [h('b', { text: 'Школа для сдачи в ГИМС' }), h('span', { text: 'SDK EXPEDITIONS' })])]),
+      h('button', { class: 'ib', type: 'button', 'aria-label': 'Сменить тему', onclick: toggleTheme }, [ic('theme')])
+    ])]));
+    var main = h('main', {});
+    if (!Q.length) main.appendChild(h('div', { class: 'pad in' }, [h('div', { class: 'skel' }), h('div', { class: 'skel' })]));
+    else main.appendChild(({ home: homeScreen, theory: theoryScreen, drive: driveScreen, gloss: glossScreen, progress: progressScreen })[S.tab]());
+    app.appendChild(main);
+    var nav = [['home', 'home', 'Главная'], ['theory', 'book', 'Теория'], ['drive', 'wheel', 'Симулятор'], ['gloss', 'abc', 'Глоссарий'], ['progress', 'chart', 'Прогресс']];
+    app.appendChild(h('nav', { class: 'nav', 'aria-label': 'Разделы' }, [h('div', {}, nav.map(function (n) { return h('button', { class: 'nb', type: 'button', 'aria-current': S.tab === n[0] ? 'page' : null, onclick: function () { go(n[0]); } }, [ic(n[1]), n[2]]); }))]));
+  }
+
+  function init(bank, gl, lec) {
+    LEC = lec; LEC.forEach(function (c) { lecById[c.id] = c; });
+    Q = bank.q; SEC = bank.sections; BANKS = bank.banks; GL = gl;
+    Q.forEach(function (q) { byId[q.id] = q; });
+    SEC.forEach(function (s) { secById[s.id] = s; });
+    Q.forEach(function (q) { if (q.t !== 'x') return; (ansBySec[q.s] = ansBySec[q.s] || []).push({ a: q.a, id: q.id, sec: 1 }); (ansByBank[q.b] = ansByBank[q.b] || []).push({ a: q.a, id: q.id, sec: 0 }); });
+    render();
+  }
+  render();
+  Promise.all([fetch('data/bank.json').then(function (r) { return r.json(); }), fetch('data/gloss.json').then(function (r) { return r.json(); }), fetch('data/lectures.json').then(function (r) { return r.json(); })])
+    .then(function (r) { init(r[0], r[1], r[2]); })
+    .catch(function () { var app = document.getElementById('app'); app.appendChild(h('div', { class: 'in pad' }, [h('div', { class: 'card' }, [h('b', { text: 'Не удалось загрузить вопросы' }), h('p', { class: 'note', text: 'Обновите страницу. Если ошибка повторяется, откройте приложение заново по ссылке.' })])])); });
+})();
+</script>
+
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){try{navigator.serviceWorker.register("sw.js")}catch(e){}});</script>
+</body>
+</html>

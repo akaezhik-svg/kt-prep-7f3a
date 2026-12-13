@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Симулятор · Школа для сдачи в ГИМС</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: full-bleed 3D cockpit view, HUD along the top, controls along the bottom, sheets slide over the middle. */
+:root{
+  --bg:#050E1D; --panel:rgba(10,26,51,.88); --panel-solid:#0A1A33; --line:#1B3558;
+  --text:#EAF2FF; --mute:#8FA6C6; --amber:#2DD4CC; --amber-ink:#04122A;
+  --good:#5FD3A0; --bad:#FF6A6A; --btn:rgba(14,34,67,.78);
+  --font-d:'Unbounded','Arial Black',system-ui,sans-serif; --font-b:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif; --font-m:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:15px/1.4 var(--font-b);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(16px,env(safe-area-inset-right,0px))}
+.ui > *{pointer-events:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.hud{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-family:var(--font-d);letter-spacing:.04em;font-size:15px;white-space:nowrap}
+.chip small{font-family:var(--font-b);color:var(--mute);letter-spacing:0;font-size:12px;display:block;white-space:normal}
+.compass{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px 2px;text-align:center;min-width:0;flex:1 1 auto;max-width:260px}
+.compass b{font-family:var(--font-d);font-weight:600;font-size:20px;color:var(--amber);letter-spacing:.06em}
+#tape{width:100%;height:26px;display:block}
+.hudr{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.pill{background:rgba(20,50,100,.7);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.row2{display:flex;gap:8px;align-items:stretch;margin-top:6px}
+.banner{flex:1;min-width:0;background:rgba(10,26,51,.6);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;display:flex;align-items:center}
+.cmfbtn{white-space:normal;line-height:1.15;max-width:120px;text-align:center;padding:6px 10px;border-radius:12px;margin-left:auto}
+.banner b{color:var(--amber)}
+.mid{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:0;pointer-events:none;padding-bottom:8px}
+.mid > *{pointer-events:auto}
+.hintbar{background:#0b2a66;border:1px solid #f0b429;border-radius:10px;padding:7px 10px;margin-bottom:6px;font-size:13px;line-height:1.3;color:#fff}
+#btnHint{display:none!important}
+.hinting{border-color:var(--amber)!important;font-size:12.5px!important;line-height:1.3}
+.toast{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:10px 14px;max-width:min(520px,100%);font-size:14px}
+.gauges{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.gauge{background:rgba(10,26,51,.6);border:1px solid var(--line);border-radius:10px;padding:3px 8px;font-family:var(--font-d);font-size:18px;letter-spacing:.04em;min-width:66px;text-align:center}
+.gauge small{display:block;font:11px var(--font-b);color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
+.horns{display:flex;gap:5px}
+.horn{width:34px;height:34px;flex:none;border-radius:50%;background:var(--btn);border:1px solid var(--line);font-family:var(--font-d);font-size:15px;line-height:1}
+.horn small{display:block;font:9px var(--font-b);color:var(--mute)}
+.horn:active{background:var(--amber);color:var(--amber-ink)}
+.hintbtn{min-width:0;padding:7px 9px;font-size:12px}
+.horns{gap:4px}
+.gauge{min-width:0;padding:3px 7px;font-size:16px}
+#reticle{position:fixed;z-index:6;transform:translate(-50%,-100%);pointer-events:none;border:2px solid #fff;border-radius:10px;padding:3px 8px;font:700 12px var(--font-b);color:#fff;background:rgba(200,30,45,.75);text-shadow:0 1px 2px #000}
+/* standard controls */
+.std{display:grid;grid-template-columns:1fr 64px;gap:14px;align-items:end}
+.track{position:relative;background:var(--btn);border:1px solid var(--line);border-radius:999px;touch-action:none}
+.track.h{height:52px}
+.track{background:rgba(10,26,51,.45)}
+.track.v{height:110px;width:56px}
+.track .thumb{position:absolute;width:58px;height:58px;border-radius:50%;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.track.h .thumb{top:2px;left:50%;transform:translateX(-50%)}
+.track.v .thumb{left:2px;bottom:0;transform:translateY(50%)}
+.track .ticks{position:absolute;left:50%;top:10px;bottom:10px;width:2px;background:var(--line);transform:translateX(-50%)}
+.tlabel{font-size:11px;color:var(--mute);text-align:center;margin-top:4px;letter-spacing:.05em;text-transform:uppercase}
+/* comfort controls */
+.cmf{display:grid;grid-template-columns:1fr minmax(120px,170px) 1fr;gap:12px;align-items:stretch}
+.pad{height:min(17vh,96px);min-height:64px;border-radius:18px;background:rgba(10,26,51,.42);border:2px solid rgba(160,190,230,.5);display:grid;place-items:center;font-size:38px;touch-action:none;color:var(--text)}
+.pad.on{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.pad span{font:600 12px var(--font-b);letter-spacing:.08em;display:block;text-transform:uppercase;margin-top:-6px;text-align:center}
+.thr{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:center}
+.thr .val{grid-column:1/3}
+.thr .val{font-family:var(--font-d);font-size:20px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.thr .val small{display:block;font:11px var(--font-b);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.thr button{height:38px;background:rgba(10,26,51,.5);border-radius:14px;background:var(--btn);border:2px solid var(--line);font-size:26px;font-weight:600}
+.thr button:active{background:var(--amber);color:var(--amber-ink)}
+.whl{display:grid;grid-template-columns:1fr minmax(110px,150px);gap:12px;align-items:center}
+.wheelbox{display:grid;place-items:center;touch-action:none}
+#wheel{width:min(25vh,132px);height:min(25vh,132px);touch-action:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+/* sheets */
+.sheet{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,10,16,.55);padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-right,0px));z-index:5;touch-action:pan-y}
+.card{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(560px,100%);max-height:100%;overflow:auto;box-sizing:border-box;touch-action:pan-y}
+.card h1,.card h2{font-family:var(--font-d);font-weight:600;margin:0 0 6px;letter-spacing:.03em}
+.card h1{font-size:30px}.card h2{font-size:26px}
+.kicker{color:var(--amber);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.lead{color:var(--mute);margin:0 0 12px}
+.group{margin:10px 0}
+.group > label{display:block;font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:0;background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:10px 8px;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.seg small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.go{width:100%;margin-top:12px;background:var(--amber);color:var(--amber-ink);border:0;border-radius:12px;padding:14px;font-family:var(--font-d);font-size:20px;letter-spacing:.06em}
+.go.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-size:16px;margin-top:8px;padding:10px}
+.note{font-size:12px;color:var(--mute);margin-top:10px}
+.verdict{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.verdict .dot{width:14px;height:14px;border-radius:50%}
+.good .dot{background:var(--good)}.bad .dot{background:var(--bad)}
+.good h2{color:var(--good)}.bad h2{color:var(--bad)}
+.card p{margin:6px 0}
+.rule{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.list{margin:6px 0 0;padding-left:18px}
+.list li{margin:3px 0}
+.stat{font-family:var(--font-d);font-size:44px;color:var(--amber);line-height:1}
+@media (max-width:420px){.chip{font-size:13px}.compass b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.chip{font-family:var(--font-m);font-size:13px;letter-spacing:.04em}
+.chip small{font-family:var(--font-b)}
+.compass b{font-family:var(--font-m);font-weight:500;font-size:19px}
+.gauge{font-family:var(--font-m);font-size:17px}
+.horn{font-family:var(--font-m);font-size:14px}
+.thr .val{font-family:var(--font-m);font-size:22px}
+.card h1{font-family:var(--font-d);font-size:23px;line-height:1.15}
+.card h2{font-family:var(--font-d);font-size:19px}
+.kicker{font-family:var(--font-m);letter-spacing:.14em;font-size:11px}
+.go{font-family:var(--font-d);font-size:15px;letter-spacing:.04em}
+.stat{font-family:var(--font-d);font-size:36px}
+.seg button{font-family:var(--font-b)}
+.pill{font-family:var(--font-b)}
+.mh{display:block;width:100%;height:118px;object-fit:cover;border-radius:12px;margin:0 0 12px;background:var(--panel-solid)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr)}
+.sdkmark{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sdkmark img{height:22px;width:auto}
+</style>
+
+<canvas id="gl"></canvas>
+
+<div class="ui" id="ui">
+  <div>
+    <div class="hud">
+      <div class="chip" id="hudTask">Тренажёр<small id="hudSub">&nbsp;</small></div>
+      <div class="compass"><b id="hdg">000°</b><canvas id="tape" width="240" height="40"></canvas></div>
+      <div class="hudr">
+        <button class="pill" id="btnMenu" type="button">Меню</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="banner" id="banner" hidden></div>
+      <button class="pill cmfbtn" id="btnComfort" type="button" aria-pressed="false">Управление: Кнопки</button>
+    </div>
+  </div>
+
+  <div class="mid"><div class="toast" id="toast" hidden></div></div>
+  <div id="reticle" hidden></div>
+
+  <div>
+    <div class="hintbar" id="hintbar" hidden></div>
+    <div class="gauges">
+      <div class="gauge"><small>Скорость</small><span id="spd">0.0</span> <span style="font-size:13px">уз</span></div>
+      <button class="pill hintbtn" id="btnHint" type="button">Подсказка</button>
+      <button class="pill hintbtn" id="btnSnd" type="button" aria-pressed="true">Звук ●●●</button>
+      <div class="horns" id="horns" aria-label="Звуковые сигналы">
+        <button class="horn" type="button" data-n="1">1<small>кор.</small></button>
+        <button class="horn" type="button" data-n="2">2<small>кор.</small></button>
+        <button class="horn" type="button" data-n="3">3<small>кор.</small></button>
+        <button class="horn" type="button" data-n="5">5<small>кор.</small></button>
+      </div>
+    </div>
+    <div class="std" id="std">
+      <div>
+        <div class="track h" id="steerTrack"><div class="ticks"></div><div class="thumb">РУЛЬ</div></div>
+        <div class="tlabel">Рулевое колесо: влево или вправо</div>
+      </div>
+      <div>
+        <div class="track v" id="thrTrack"><div class="thumb">ХОД</div></div>
+        <div class="tlabel">Газ</div>
+      </div>
+    </div>
+    <div class="whl" id="whl" hidden>
+      <div class="wheelbox"><svg id="wheel" viewBox="-100 -100 200 200" aria-label="Штурвал: поверните влево или вправо"><g id="wheelg">
+        <circle r="86" fill="rgba(10,26,51,.35)" stroke="#fff" stroke-width="10"/><circle r="86" fill="none" stroke="#0b3a8a" stroke-width="4"/>
+        <g stroke="#fff" stroke-width="8" stroke-linecap="round"><line x1="0" y1="-80" x2="0" y2="80"/><line x1="-80" y1="0" x2="80" y2="0"/><line x1="-56" y1="-56" x2="56" y2="56"/><line x1="56" y1="-56" x2="-56" y2="56"/></g>
+        <circle r="22" fill="#d4283a" stroke="#fff" stroke-width="4"/><rect x="-7" y="-98" width="14" height="22" rx="4" fill="#d4283a"/></g></svg></div>
+      <div class="thr"><div class="val"><small>Ход</small><span id="thrVal2">60</span>%</div><button id="thrUp2" type="button" aria-label="Прибавить ход">+</button><button id="thrDn2" type="button" aria-label="Убавить ход">−</button></div>
+    </div>
+    <div class="cmf" id="cmf" hidden>
+      <button class="pad" id="padL" type="button" aria-label="Руль влево"><div>◀<span>Влево</span></div></button>
+      <div class="thr">
+        <div class="val"><small>Ход</small><span id="thrVal">60</span>%</div>
+        <button id="thrUp" type="button" aria-label="Прибавить ход">+</button>
+        <button id="thrDn" type="button" aria-label="Убавить ход">−</button>
+      </div>
+      <button class="pad" id="padR" type="button" aria-label="Руль вправо"><div>▶<span>Вправо</span></div></button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="menu">
+  <div class="card">
+    <img class="mh" src="img/jet31.jpg" alt="" onerror="this.remove()">
+    <div class="kicker">SDK Expeditions · школа · симулятор</div>
+    <h1>Симулятор ГИМС</h1>
+    <p class="lead">На курсе появляется знак, огни или другое судно. Выберите манёвр и пройдите опасность. Тренажёр сразу скажет, какое правило сработало.</p>
+    <div class="group"><label>Акватория</label>
+      <div class="seg" data-key="waters">
+        <button type="button" data-v="sea" aria-pressed="true">Море<small>МППСС-72, IALA A</small></button>
+        <button type="button" data-v="inland" aria-pressed="false">Реки и озёра<small>ППВВП</small></button>
+        <button type="button" data-v="mix" aria-pressed="false">Все вместе<small>море и реки вперемешку</small></button>
+      </div></div>
+    <div class="group"><label>Ваше судно</label>
+      <div class="seg" data-key="boat">
+        <button type="button" data-v="pwc" aria-pressed="false">Гидроцикл</button>
+        <button type="button" data-v="motor" aria-pressed="true">Катер</button>
+        <button type="button" data-v="sail" aria-pressed="false">Парусник</button>
+        <button type="button" data-v="mix" aria-pressed="false">Все вместе</button>
+      </div></div>
+    <div class="group"><label>Время суток</label>
+      <div class="seg" data-key="time">
+        <button type="button" data-v="day" aria-pressed="false">День</button>
+        <button type="button" data-v="dusk" aria-pressed="false">Сумерки</button>
+        <button type="button" data-v="night" aria-pressed="false">Ночь</button>
+        <button type="button" data-v="mix" aria-pressed="true">Вперемешку</button>
+      </div></div>
+    <div class="group"><label>Погода и море</label>
+      <div class="seg seg3" data-key="weather">
+        <button type="button" data-v="mix" aria-pressed="true">Вперемешку</button>
+        <button type="button" data-v="clear" aria-pressed="false">Штиль</button>
+        <button type="button" data-v="breeze" aria-pressed="false">Ветер, волна</button>
+        <button type="button" data-v="rain" aria-pressed="false">Дождь</button>
+        <button type="button" data-v="fog" aria-pressed="false">Туман</button>
+        <button type="button" data-v="storm" aria-pressed="false">Шторм</button>
+      </div></div>
+    <div class="group"><label>Режим</label>
+      <div class="seg" data-key="mode">
+        <button type="button" data-v="learn" aria-pressed="true">Обучение<small>подсказки и разбор</small></button>
+        <button type="button" data-v="exam" aria-pressed="false">Экзамен<small>10 задач, без подсказок</small></button>
+      </div></div>
+    <button class="go" id="btnStart" type="button">Начать</button>
+    <button class="go ghost" id="btnResume" type="button" hidden>Вернуться к заданию</button>
+    <button class="go ghost" id="btnExit" type="button" hidden>Выйти в программу</button>
+    <div class="note">Правила и пороги проходного балла нужно сверить с актуальными МППСС-72, ППВВП и билетами вашей инспекции ГИМС. Тренажёр не заменяет занятия с инструктором.</div>
+  </div>
+</div>
+
+<div class="sheet" id="result" hidden>
+  <div class="card" id="resCard"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const D2R=Math.PI/180, R2D=180/Math.PI;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const wrap360=a=>((a%360)+360)%360;
+const sdiff=(from,to)=>{const d=wrap360(to-from);return d>180?d-360:d;};
+const fwd=h=>({x:Math.sin(h*D2R),z:-Math.cos(h*D2R)});
+const rgt=h=>({x:Math.cos(h*D2R),z:Math.sin(h*D2R)});
+const $=id=>document.getElementById(id);
+
+/* ============================================================ settings & state */
+const CFG={waters:'sea',boat:'motor',time:'mix',weather:'mix',mode:'learn'};
+try{const s=JSON.parse(localStorage.getItem('gims-cfg')||'{}');for(const k in CFG)if(s[k])CFG[k]=s[k];}catch(e){}
+const EFF={waters:CFG.waters==='mix'?'sea':CFG.waters,boat:CFG.boat==='mix'?'motor':CFG.boat};
+let builtBoat=null;
+function rollEff(){EFF.waters=CFG.waters==='mix'?(Math.random()<.5?'sea':'inland'):CFG.waters;EFF.boat=CFG.boat==='mix'?['pwc','motor','sail'][Math.floor(Math.random()*3)]:CFG.boat;}
+let comfort=false;
+try{const c=localStorage.getItem('gims-comfort');comfort=c===null?(window.matchMedia&&matchMedia('(pointer:coarse)').matches):c==='1';}catch(e){}
+
+const BOATS={
+  pwc:{name:'гидроцикл',vmax:11,turn:58,acc:4.0,eye:1.1,rule:'power'},
+  motor:{name:'катер',vmax:9,turn:30,acc:2.0,eye:1.9,rule:'power'},
+  sail:{name:'парусник',vmax:4.6,turn:16,acc:0.7,eye:1.7,rule:'sail'}
+};
+const own={x:0,z:0,h:0,v:0,thr:.6,steer:0,steerCmd:0,padDir:0};
+const S={state:'idle',sc:null,n:0,ok:0,total:0,fails:[],time:'day',t:0,keys:{},river:null,hornLog:[]};
+
+/* ============================================================ three.js setup */
+const canvas=$('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(70,1,0.3,3500);
+camera.rotation.order='YXZ';
+scene.add(camera);
+scene.fog=new THREE.Fog(0xcde4f1,150,900);
+const hemi=new THREE.HemisphereLight(0xffffff,0x4a6a80,.95);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d6,1.1);sun.position.set(-300,400,-200);scene.add(sun);
+
+function glowTex(){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.85)');gr.addColorStop(.5,'rgba(255,255,255,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(c);return t;
+}
+const GLOW=glowTex();
+const glowMats={};
+function glowMat(col){return glowMats[col]||(glowMats[col]=new THREE.SpriteMaterial({map:GLOW,color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));}
+
+// sky
+const skyU={top:{value:new THREE.Color(0x3f86cc)},bot:{value:new THREE.Color(0xcde4f1)}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,20,12),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:'varying float vH;void main(){vH=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform vec3 top;uniform vec3 bot;varying float vH;void main(){float t=smoothstep(0.0,0.55,vH);gl_FragColor=vec4(mix(bot,top,t),1.0);}'}));
+scene.add(sky);
+const starGeo=new THREE.BufferGeometry();
+{const n=500,a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2*Math.PI,v=Math.acos(rnd(.05,1));a[i*3]=2400*Math.sin(v)*Math.cos(u);a[i*3+1]=2400*Math.cos(v);a[i*3+2]=2400*Math.sin(v)*Math.sin(u);}
+ starGeo.setAttribute('position',new THREE.BufferAttribute(a,3));}
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:.9}));
+scene.add(stars);
+const orb=new THREE.Sprite(glowMat(0xfff3c4));orb.scale.set(420,420,1);scene.add(orb);
+
+// water
+const WN=130,WS=1800,CELL=WS/WN;
+const wgeo=new THREE.PlaneGeometry(WS,WS,WN,WN);wgeo.rotateX(-Math.PI/2);
+const wpos=wgeo.attributes.position;
+const wmat=new THREE.MeshPhongMaterial({color:0x1d6b96,specular:0x446677,shininess:70,flatShading:true});
+const water=new THREE.Mesh(wgeo,wmat);scene.add(water);
+const WX={
+ clear:{n:'Штиль',wave:.45,sp:.8,wind:2,rain:0,fog:0,dark:0,h:'волна до 0,3 м'},
+ breeze:{n:'Ветер и волна',wave:1.5,sp:1.1,wind:9,rain:0,fog:0,dark:.05,h:'волна около 1 м'},
+ rain:{n:'Дождь',wave:1.1,sp:1.0,wind:7,rain:1,fog:.35,dark:.35,h:'волна до 0,8 м'},
+ fog:{n:'Туман',wave:.5,sp:.8,wind:2,rain:0,fog:1,dark:.2,h:'видимость мала'},
+ storm:{n:'Шторм',wave:3.2,sp:1.4,wind:17,rain:1.4,fog:.5,dark:.6,h:'волна 2–3 м'}
+};
+let WXC=WX.clear;
+function waveH(x,z,t){const a=WXC.wave,u=t*WXC.sp;return a*(.28*Math.sin(.08*x+.9*u)+.2*Math.sin(.11*z+1.3*u+1)+.1*Math.sin(.21*(x+z)+2*u));}
+function updateWater(t){
+  const gx=Math.round(own.x/CELL)*CELL,gz=Math.round(own.z/CELL)*CELL;water.position.set(gx,0,gz);
+  const a=wpos.array;
+  for(let i=0;i<=WN;i++)for(let j=0;j<=WN;j++){const k=(i*(WN+1)+j)*3;a[k+1]=waveH(gx+a[k],gz+a[k+2],t);}
+  wpos.needsUpdate=true;
+}
+// distant hills
+const hills=new THREE.Group();scene.add(hills);
+const hillMat=new THREE.MeshLambertMaterial({color:0x2f4a4f,flatShading:true,fog:false});
+for(let i=0;i<18;i++){const a=i/18*Math.PI*2+rnd(-.1,.1),r=rnd(1700,2100),h=rnd(120,320);
+  const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(220,380),h,5),hillMat);m.position.set(Math.cos(a)*r,h/2-6,Math.sin(a)*r);hills.add(m);}
+
+// cartoon forest shore + clouds
+const shore=new THREE.Group();hills.add(shore);
+const TREEC=[0x3a9a3c,0x6fbf3a,0xe3b52e,0x2c7a3a,0xd9892b];const treeMats=TREEC.map(c=>new THREE.MeshLambertMaterial({color:c,flatShading:true}));
+const slopeMat=new THREE.MeshLambertMaterial({color:0x6aa24a,flatShading:true});
+const rockMat=new THREE.MeshLambertMaterial({color:0x9aa89a,flatShading:true});
+for(let i=0;i<16;i++){const a=i/16*Math.PI*2+rnd(-.12,.12),r=rnd(520,760),H=rnd(60,130),R=rnd(180,300);
+  const cx=Math.cos(a)*r,cz=Math.sin(a)*r;
+  const m=new THREE.Mesh(new THREE.ConeGeometry(R,H,7),i%3===0?rockMat:slopeMat);m.position.set(cx,H/2-4,cz);shore.add(m);
+  for(let k=0;k<16;k++){const u=rnd(0,Math.PI*2),f=rnd(.15,.85),th=rnd(14,26);
+    const t=new THREE.Mesh(new THREE.ConeGeometry(th*.36,th,6),treeMats[Math.floor(Math.random()*treeMats.length)]);
+    t.position.set(cx+Math.cos(u)*R*f,H*(1-f)+th/2-4,cz+Math.sin(u)*R*f);shore.add(t);}}
+function cloudTex(){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#fff';
+  [[60,60,34],[100,46,40],[150,50,38],[195,60,30],[128,66,40]].forEach(b=>{g.beginPath();g.arc(b[0],b[1],b[2],0,7);g.fill();});g.fillRect(40,62,180,26);return new THREE.CanvasTexture(c);}
+const cloudMat=new THREE.SpriteMaterial({map:cloudTex(),transparent:true,depthWrite:false,fog:false,opacity:.95});
+const clouds=new THREE.Group();scene.add(clouds);
+for(let i=0;i<16;i++){const a=i/16*Math.PI*2+rnd(-.2,.2),r=rnd(1300,2000),sp=new THREE.Sprite(cloudMat);const w=rnd(380,720);sp.scale.set(w,w*.36,1);sp.position.set(Math.cos(a)*r,rnd(280,520),Math.sin(a)*r);clouds.add(sp);}
+
+// rain
+const RN=1000,rainArr=new Float32Array(RN*6),rainGeo=new THREE.BufferGeometry();
+rainGeo.setAttribute('position',new THREE.BufferAttribute(rainArr,3));
+const rainLines=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0xb9d3e6,transparent:true,opacity:.42,fog:false}));
+rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
+const rainPos=[];for(let i=0;i<RN;i++)rainPos.push([rnd(-45,45),rnd(0,30),rnd(-45,45)]);
+function updateRain(dt,cx,cy,cz){
+  if(WXC.rain<=0){rainLines.visible=false;return;}
+  rainLines.visible=true;const act=Math.min(RN,Math.floor(RN*Math.min(1,WXC.rain)));
+  for(let i=0;i<act;i++){const p=rainPos[i];p[1]-=26*dt;if(p[1]<-3){p[0]=rnd(-45,45);p[1]=rnd(18,32);p[2]=rnd(-45,45);}
+    const x=cx+p[0],y=cy+p[1],z=cz+p[2],k=i*6;rainArr[k]=x;rainArr[k+1]=y;rainArr[k+2]=z;rainArr[k+3]=x-.12;rainArr[k+4]=y+.9;rainArr[k+5]=z;}
+  rainGeo.setDrawRange(0,act*2);rainGeo.attributes.position.needsUpdate=true;
+}
+const TOD={
+ day:{top:0x6ec6f2,bot:0xe3f5fc,fog:0xcfeaf3,fn:260,ff:1700,hemi:[0xffffff,0x6f9a8c,1.05],sun:[0xfff6df,1.0],water:0x2a9a92,stars:false,orb:0xfff3c4,orbS:300,hill:0x9fb5b8},
+ dusk:{top:0x24386a,bot:0xf2a276,fog:0xd49479,fn:80,ff:850,hemi:[0xb8a8c8,0x3a3550,.62],sun:[0xffb07a,.7],water:0x2b4f73,stars:false,orb:0xffc890,orbS:380,hill:0x2a2438},
+ night:{top:0x010409,bot:0x0b1b2e,fog:0x08162a,fn:30,ff:700,hemi:[0x4a6a9a,0x0a1420,.4],sun:[0x8fa8d8,.4],water:0x0b2d49,stars:true,orb:0xdfe8ff,orbS:150,hill:0x0b1822}
+};
+function applyTOD(name,wxName){
+  S.time=name;const c=TOD[name];WXC=WX[wxName||S.wx||'clear'];S.wx=wxName||S.wx||'clear';
+  const f=WXC.fog,d=WXC.dark,grey=new THREE.Color(0x3a4350);
+  const tint=h=>{const k=new THREE.Color(h);k.lerp(grey,d*.7);return k;};
+  skyU.top.value.copy(tint(c.top));skyU.bot.value.copy(tint(c.bot));
+  scene.fog.color.copy(tint(c.fog));scene.fog.near=c.fn+(12-c.fn)*f;scene.fog.far=c.ff+(360-c.ff)*f;
+  hemi.color.setHex(c.hemi[0]);hemi.groundColor.setHex(c.hemi[1]);hemi.intensity=c.hemi[2]*(1-d*.45);
+  sun.color.setHex(c.sun[0]);sun.intensity=c.sun[1]*(1-d*.75);
+  wmat.color.copy(tint(c.water));stars.visible=c.stars&&d<.5;orb.material=glowMat(c.orb);orb.scale.set(c.orbS,c.orbS,1);orb.visible=d<.5&&f<.8;
+  hillMat.color.copy(tint(c.hill));cloudMat.color.copy(tint(name==='dusk'?0xffc9a8:0xffffff));clouds.visible=name!=='night';
+}
+
+
+/* ============================================================ own boat (cockpit overlay) */
+const cockpit=new THREE.Group();cockpit.scale.set(.42,.42,.42);cockpit.position.y=-.55;camera.add(cockpit);
+function hullGeo(L,W,H){
+  const s=new THREE.Shape();s.moveTo(0,-L/2);s.quadraticCurveTo(W*.55,-L*.22,W/2,-L*.1);s.lineTo(W/2,L/2);s.lineTo(-W/2,L/2);s.lineTo(-W/2,-L*.1);s.quadraticCurveTo(-W*.55,-L*.22,0,-L/2);
+  const g=new THREE.ExtrudeGeometry(s,{depth:H,bevelEnabled:false});g.rotateX(Math.PI/2);g.translate(0,H,0);return g;
+}
+function mat(c){return new THREE.MeshLambertMaterial({color:c,flatShading:true,side:THREE.DoubleSide});}
+function buildCockpit(type){
+  while(cockpit.children.length)cockpit.remove(cockpit.children[0]);
+  const add=(geo,c,x,y,z,rx,rz)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(rz)m.rotation.z=rz;cockpit.add(m);return m;};
+  const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cy=(r,h)=>new THREE.CylinderGeometry(r,r,h,10);
+  if(type==='pwc'){ // гидроцикл: нос, руль, приборная панель, зеркала
+    add(hullGeo(3.4,1.5,.5),0xf4f6f8,0,-.95,-2.7);
+    add(bx(.5,.07,2.4),0xd4283a,0,-.42,-2.5);
+    add(bx(.2,.06,2.3),0x0b3a8a,0,-.40,-2.5);                // синяя вставка
+    add(bx(.9,.22,.5),0x1a1f26,0,-.36,-1.25,-.35);           // приборная панель
+    add(cy(.03,1.05),0x151515,0,-.18,-1.0,0,Math.PI/2);      // руль
+    for(const sx of[-1,1]){add(cy(.05,.2),0x000000,sx*.55,-.18,-1.0,0,Math.PI/2);}
+    add(cy(.03,.45),0x222222,0,-.45,-1.0);
+  }else if(type==='sail'){ // яхта: палуба, леера, штаг и кромка стакселя
+    add(hullGeo(7,2.8,.35),0xe9e3cf,0,-1.4,-4.4);
+    add(bx(3.0,.06,.06),0xdfe5ea,0,-.78,-6.6);
+    for(const sx of[-1,1]){add(bx(.05,.05,4.2),0xdfe5ea,sx*1.25,-.8,-4.8);add(bx(.05,.45,.05),0xdfe5ea,sx*1.25,-1.0,-6.8);}
+    add(bx(.5,.1,.7),0xd4283a,0,-.95,-5.0);                  // люк
+    add(bx(.35,.08,.35),0x0b3a8a,0,-.96,-4.0);
+  }else{ // катер: капот, стойки и рамка лобового стекла
+    add(hullGeo(5.6,2.8,.4),0xf4f6f7,0,-1.35,-3.8);
+    add(bx(2.6,.08,2.2),0x0b3a8a,0,-.78,-3.2);               // синий капот
+    add(bx(.08,.08,1.6),0xd4283a,0,-.72,-4.4);               // красная линия
+    add(cy(.02,.9),0x888888,0,-.35,-6.2);add(bx(.3,.06,.04),0xd4283a,.15,.05,-6.2);
+  }
+}
+
+/* ============================================================ lights & flashing patterns */
+function patOn(p,t){ // p: [on,off,on,off,...] seconds
+  let T=0;for(const x of p)T+=x;let m=t%T,a=0;
+  for(let i=0;i<p.length;i++){a+=p[i];if(m<a)return i%2===0;}return false;
+}
+function inSector(rel,s){if(!s)return true;const a=s[0],b=s[1];return a<=b?(rel>=a&&rel<=b):(rel>=a||rel<=b);}
+const SEC={mast:[247.5,112.5],green:[0,112.5],red:[247.5,360],stern:[112.5,247.5]};
+const COL={red:0xff2a2a,green:0x22ff66,white:0xfff6dd,yellow:0xffc400};
+function mkLight(parent,x,y,z,col,sector,pat){
+  const spr=new THREE.Sprite(glowMat(col));spr.position.set(x,y,z);spr.scale.set(2,2,1);parent.add(spr);
+  const hs=new THREE.Mesh(new THREE.BoxGeometry(.5,.45,.5),new THREE.MeshBasicMaterial({color:col}));hs.position.set(x,y,z);parent.add(hs);
+  return {spr,hs,sector,pat:pat||null,x,y,z};
+}
+
+/* ============================================================ marks */
+const YEL=0xf2c200,BLK=0x141414,RED=0xd42a2a,GRN=0x1aa84a,WHT=0xeeeeee;
+function cyl(r1,r2,h,c,y){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,14),mat(c));m.position.y=y;return m;}
+function cone(r,h,c,y,flip){const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mat(c));m.position.y=y;if(flip)m.rotation.z=Math.PI;return m;}
+function ball(r,c,y){const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat(c));m.position.y=y;return m;}
+const MARKS={
+ latP:{label:'Левый латеральный знак (красный, цилиндр)',light:{c:COL.red,p:[.5,3.5],txt:'проблесковый красный Fl R'},
+  build(g){g.add(cyl(1.1,1.3,.9,RED,.3));g.add(cyl(.9,.9,2.4,RED,1.9));g.add(cyl(.12,.12,1.2,BLK,3.6));g.add(cyl(.5,.5,.8,RED,4.4));return 5.2;}},
+ latS:{label:'Правый латеральный знак (зелёный, конус)',light:{c:COL.green,p:[.5,3.5],txt:'проблесковый зелёный Fl G'},
+  build(g){g.add(cyl(1.1,1.3,.9,GRN,.3));g.add(cone(1.1,2.4,GRN,1.9));g.add(cyl(.12,.12,1.2,BLK,3.6));g.add(cone(.55,.9,GRN,4.4));return 5.2;}},
+ N:{label:'Северный кардинальный знак',light:{c:COL.white,p:[.25,.75],txt:'частые белые проблески Q (непрерывно)'},
+  build(g){g.add(cyl(1.2,1.4,.9,YEL,.3));g.add(cyl(.45,.45,1.9,YEL,1.7));g.add(cyl(.45,.45,1.9,BLK,3.6));g.add(cone(.55,.75,BLK,5.1));g.add(cone(.55,.75,BLK,5.85));return 6.4;}},
+ S:{label:'Южный кардинальный знак',light:{c:COL.white,p:[.25,.75,.25,.75,.25,.75,.25,.75,.25,.75,.25,.75,2,7],txt:'шесть проблесков и один длинный, Q(6)+LFl 15 с'},
+  build(g){g.add(cyl(1.2,1.4,.9,YEL,.3));g.add(cyl(.45,.45,1.9,BLK,1.7));g.add(cyl(.45,.45,1.9,YEL,3.6));g.add(cone(.55,.75,BLK,5.1,true));g.add(cone(.55,.75,BLK,5.85,true));return 6.4;}},
+ E:{label:'Восточный кардинальный знак',light:{c:COL.white,p:[.25,.75,.25,.75,.25,.75,7],txt:'три проблеска Q(3) 10 с'},
+  build(g){g.add(cyl(1.2,1.4,.9,BLK,.3));g.add(cyl(.45,.45,1.2,BLK,1.4));g.add(cyl(.45,.45,1.2,YEL,2.6));g.add(cyl(.45,.45,1.2,BLK,3.8));g.add(cone(.55,.75,BLK,5.1,true));g.add(cone(.55,.75,BLK,5.85));return 6.4;}},
+ W:{label:'Западный кардинальный знак',light:{c:COL.white,p:[.25,.75,.25,.75,.25,.75,.25,.75,.25,.75,.25,.75,.25,.75,.25,.75,.25,.75,6],txt:'девять проблесков Q(9) 15 с'},
+  build(g){g.add(cyl(1.2,1.4,.9,YEL,.3));g.add(cyl(.45,.45,1.2,YEL,1.4));g.add(cyl(.45,.45,1.2,BLK,2.6));g.add(cyl(.45,.45,1.2,YEL,3.8));g.add(cone(.55,.75,BLK,5.1));g.add(cone(.55,.75,BLK,5.85,true));return 6.4;}},
+ iso:{label:'Знак отдельной опасности',light:{c:COL.white,p:[.5,1,.5,3],txt:'группа из двух белых проблесков Fl(2) 5 с'},
+  build(g){g.add(cyl(1.2,1.4,.9,RED,.3));g.add(cyl(.45,.45,1.2,BLK,1.4));g.add(cyl(.45,.45,1.2,RED,2.6));g.add(cyl(.45,.45,1.2,BLK,3.8));g.add(ball(.5,BLK,5.0));g.add(ball(.5,BLK,6.0));return 6.8;}},
+ spec:{label:'Специальный знак (жёлтый)',light:{c:COL.yellow,p:[.5,5.5],txt:'жёлтый проблесковый Fl Y'},
+  build(g){g.add(cyl(1.1,1.3,.9,YEL,.3));g.add(cyl(.8,.8,2.2,YEL,1.8));g.add(cyl(.12,.12,1.2,BLK,3.5));
+   const a=new THREE.Mesh(new THREE.BoxGeometry(.2,1.4,.2),mat(YEL));a.position.y=4.5;a.rotation.z=Math.PI/4;g.add(a);
+   const b=new THREE.Mesh(new THREE.BoxGeometry(.2,1.4,.2),mat(YEL));b.position.y=4.5;b.rotation.z=-Math.PI/4;g.add(b);return 5.4;}}
+};
+function makeMark(key){
+  const d=MARKS[key],g=new THREE.Group(),top=d.build(g);
+  const l=mkLight(g,0,top+.4,0,d.light.c,null,d.light.p);
+  const body=g;return {g,lights:[l],kind:'mark',key};
+}
+
+/* ============================================================ vessels */
+function makeVessel(type){
+  const g=new THREE.Group(),lights=[];let day=[];
+  if(type==='power'){
+    const hull=new THREE.Mesh(hullGeo(10,3.2,1.3),mat(0xf4f6f7));g.add(hull);
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,3.6),mat(0xdfe6ea));cab.position.set(0,1.9,.8);g.add(cab);
+    const mast=cyl(.07,.07,2.2,0x333333,3.2);mast.position.z=-.6;g.add(mast);
+    lights.push(mkLight(g,0,4.5,-.6,COL.white,SEC.mast));
+    lights.push(mkLight(g,-1.3,1.9,-2.4,COL.red,SEC.red));lights.push(mkLight(g,1.3,1.9,-2.4,COL.green,SEC.green));
+    lights.push(mkLight(g,0,1.8,4.9,COL.white,SEC.stern));
+  }else if(type==='sail'){
+    g.add(new THREE.Mesh(hullGeo(9,2.8,1.1),mat(0x2a4a8a)));
+    const mast=cyl(.08,.08,11,0xdddddd,6.4);mast.position.z=-1;g.add(mast);
+    const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(0,9.5);s.lineTo(4,0);const sail=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshLambertMaterial({color:0xfafafa,side:THREE.DoubleSide}));
+    sail.rotation.y=Math.PI/2;sail.position.set(0,1.3,.3);g.add(sail);
+    lights.push(mkLight(g,-1.1,1.1,-3.4,COL.red,SEC.red));lights.push(mkLight(g,1.1,1.1,-3.4,COL.green,SEC.green));
+    lights.push(mkLight(g,0,1.0,4.4,COL.white,SEC.stern));
+  }else if(type==='fish'){
+    g.add(new THREE.Mesh(hullGeo(24,6,2.6),mat(0x9b2d20)));
+    const wh=new THREE.Mesh(new THREE.BoxGeometry(4.2,2.6,5),mat(0xe6e6e6));wh.position.set(0,3.9,3);g.add(wh);
+    const mast=cyl(.12,.12,8,0x333333,7);mast.position.z=-2;g.add(mast);
+    lights.push(mkLight(g,0,11.2,-2,COL.green,null));lights.push(mkLight(g,0,10.2,-2,COL.white,null));
+    lights.push(mkLight(g,-2.8,3.2,-8,COL.red,SEC.red));lights.push(mkLight(g,2.8,3.2,-8,COL.green,SEC.green));
+    lights.push(mkLight(g,0,3.2,12,COL.white,SEC.stern));
+    const c1=cone(.7,1.2,BLK,11.2),c2=cone(.7,1.2,BLK,9.9,true);c1.position.z=c2.position.z=-2;c1.rotation.z=Math.PI;c2.rotation.z=0;g.add(c1,c2);day=[c1,c2];
+  }else if(type==='nuc'){
+    g.add(new THREE.Mesh(hullGeo(26,6.5,3),mat(0x4c5a63)));
+    const wh=new THREE.Mesh(new THREE.BoxGeometry(5,3.2,6),mat(0xd8d8d8));wh.position.set(0,4.6,5);g.add(wh);
+    const mast=cyl(.12,.12,9,0x333333,7.5);mast.position.z=-1;g.add(mast);
+    lights.push(mkLight(g,0,12.2,-1,COL.red,null));lights.push(mkLight(g,0,10.9,-1,COL.red,null));
+    const b1=ball(.7,BLK,12.2),b2=ball(.7,BLK,10.8);b1.position.z=b2.position.z=-1;g.add(b1,b2);day=[b1,b2];
+  }else if(type==='anchor'){
+    g.add(new THREE.Mesh(hullGeo(12,3.6,1.4),mat(0xd8d2c0)));
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.3,4),mat(0xf0f0f0));cab.position.set(0,2.1,1.2);g.add(cab);
+    const mast=cyl(.06,.06,3.4,0x333333,3.3);mast.position.z=-3;g.add(mast);
+    lights.push(mkLight(g,0,5.1,-3,COL.white,null));
+    const b=ball(.4,BLK,4.4);b.position.z=-3;g.add(b);day=[b];
+  }
+  const D={power:[10,3.2,1.3],sail:[9,2.8,1.1],fish:[24,6,2.6],nuc:[26,6.5,3],anchor:[12,3.6,1.4]}[type];
+  if(D){const L=D[0],W=D[1],H=D[2];
+    const band=new THREE.Mesh(hullGeo(L*1.02,W*1.03,Math.max(.3,H*.22)),mat(0xd4283a));g.add(band);          // красный подводный поясок
+    const rim=new THREE.Mesh(hullGeo(L*1.01,W*1.01,.18),mat(0x0b3a8a));rim.position.y=H-.18;g.add(rim);          // синий планширь
+    const sp=new THREE.Mesh(new THREE.BoxGeometry(.08,H*.3,L*.55),mat(0xd4283a));sp.position.set(-W/2-.02,H*.58,.5);g.add(sp);   // левый борт красный
+    const sg=new THREE.Mesh(new THREE.BoxGeometry(.08,H*.3,L*.55),mat(0x1fbf5a));sg.position.set(W/2+.02,H*.58,.5);g.add(sg);   // правый борт зелёный
+    const tr=new THREE.Mesh(new THREE.BoxGeometry(W*.92,H*.9,.35),mat(0x222a33));tr.position.set(0,H*.5,L/2);g.add(tr);               // транец (корма)
+    const bw=new THREE.Mesh(new THREE.ConeGeometry(W*.3,W*.7,6),mat(0xd4283a));bw.rotation.x=-Math.PI/2;bw.position.set(0,H*.7,-L/2-W*.2);g.add(bw);  // красный форштевень (нос)
+  }
+  return {g,lights,day,kind:'vessel',type};
+}
+
+/* ============================================================ scenery: river banks */
+const bankGroup=new THREE.Group();scene.add(bankGroup);
+function clearBanks(){while(bankGroup.children.length){bankGroup.remove(bankGroup.children[0]);}}
+function buildBanks(axisH){
+  clearBanks();
+  const f=fwd(axisH),r=rgt(axisH),landMat=new THREE.MeshLambertMaterial({color:0x2c4a2e,flatShading:true});
+  const treeMat=new THREE.MeshLambertMaterial({color:0x1d3a22,flatShading:true});
+  for(const sd of[-1,1]){
+    const p=new THREE.Mesh(new THREE.BoxGeometry(900,3,5200),landMat);
+    p.position.set(r.x*sd*(210+450),0,r.z*sd*(210+450));p.rotation.y=-axisH*D2R;p.position.y=-.2;
+    // box is long along local z = along axis
+    bankGroup.add(p);
+    for(let i=0;i<150;i++){
+      const along=rnd(-2500,2500),side=210+rnd(8,90),h=rnd(8,18);
+      const t=new THREE.Mesh(new THREE.ConeGeometry(rnd(2.5,4.5),h,6),treeMat);
+      t.position.set(f.x*along+r.x*sd*side,h/2,f.z*along+r.z*sd*side);bankGroup.add(t);
+    }
+  }
+  S.river={h:axisH,half:195};
+}
+
+/* ============================================================ scenarios */
+const scGroup=new THREE.Group();scene.add(scGroup);
+function clearScenario(){
+  while(scGroup.children.length){scGroup.remove(scGroup.children[0]);}
+  S.sc=null;
+}
+function dayLabel(){return S.time==='night'?'ночью':'днём';}
+
+// helpers to place things relative to own boat
+function placeAhead(dist,lat){const f=fwd(own.h),r=rgt(own.h);return{x:own.x+f.x*dist+r.x*lat,z:own.z+f.z*dist+r.z*lat};}
+function intercept(courseAbs,vt,T,miss){
+  const f=fwd(own.h),r=rgt(own.h),tv=fwd(courseAbs);
+  const mx=own.x+f.x*own.v*T+r.x*miss,mz=own.z+f.z*own.v*T+r.z*miss;
+  return {x:mx-tv.x*vt*T,z:mz-tv.z*vt*T,vx:tv.x*vt,vz:tv.z*vt};
+}
+function leadK(){return Math.max(1,6.5/Math.max(own.v,1));}
+function pickIntercept(relCourse,vt,miss){
+  let best=null,bs=1e9;
+  const r=S.river?rgt(S.river.h):null;
+  for(let i=0;i<18;i++){
+    const T=rnd(9,12)*Math.max(1,3.5/Math.max(own.v,1))*(S.river?.8:1),c=wrap360(own.h+relCourse),p=intercept(c,vt,T,miss),d=Math.hypot(p.x-own.x,p.z-own.z);
+    let sc=Math.abs(d-105);
+    if(r){const lat=Math.abs(p.x*r.x+p.z*r.z);if(lat>120)sc+=(lat-120)*4;}
+    if(sc<bs){bs=sc;best={...p,c};}
+  }
+  return best;
+}
+
+/* scenario catalogue. each returns a spec:
+   {cat,title,kind:'mark'|'vessel', obj, accept(ctx)->{ok,why}, hint, rule, explainOK, explainBad, giveWay, pass:'mark'|'cpa', watchSide} */
+const keepCourse=c=>!c.turn&&!c.slow&&!c.collision;
+const anySide=(c,min)=>!c.collision&&c.cpa>=min&&!!c.turn;
+const RULE={
+  cross:'МППСС-72, правила 15–17: при пересечении курсов уступает судно, у которого другое судно справа.',
+  head:'МППСС-72, правило 14: при встречных курсах оба судна уклоняются вправо и расходятся левыми бортами.',
+  over:'МППСС-72, правило 13: обгоняющее судно уступает дорогу обгоняемому.',
+  power:'МППСС-72, правило 18: моторное судно уступает дорогу парусному, судну с ограниченной способностью к маневрированию и судну, занятому ловом.',
+  sail:'МППСС-72, правило 18: моторное судно уступает дорогу парусному.',
+  fish:'МППСС-72, правила 18 и 26: моторное судно уступает дорогу судну, занятому ловом (огни: зелёный над белым).',
+  nuc:'МППСС-72, правила 18 и 27: два красных круговых огня (днём два чёрных шара) — судно, лишённое возможности управляться. Держитесь от него в стороне.',
+  anchor:'МППСС-72, правило 30: белый круговой огонь (днём чёрный шар) — судно на якоре. Обойдите на безопасном расстоянии.',
+  lat:'IALA, район A (Россия): входя в порт, оставляйте красные знаки по левому борту, зелёные по правому. При выходе наоборот.',
+  card:'IALA: кардинальный знак показывает, с какой стороны света от него безопасная вода. Проходите именно с этой стороны.',
+  iso:'IALA: знак отдельной опасности стоит над опасностью. Обходите с любой стороны, но на безопасном расстоянии.',
+  spec:'IALA: жёлтый специальный знак не обозначает фарватер (трубопровод, полигон, зона отдыха). Обходите на расстоянии и сверяйтесь с картой.',
+  vvpMeet:'ППВВП: при встречном расхождении суда отворачивают вправо и расходятся левыми бортами.',
+  vvpCross:'ППВВП: при пересечении курсов уступает судно, которое видит другое у себя по правому борту.',
+  vvpSail:'ППВВП: моторное маломерное судно обязано уступить парусному.',
+  vvpOver:'ППВВП: маломерное судно обгоняет другое маломерное по левому борту обгоняемого.',
+  vvpEdge:'ППВВП: на правой кромке судового хода (по течению) стоят красные знаки и огни, на левой белые или зелёные. Держитесь между ними.'
+};
+function vesselSpec(o){
+  // o: {cat,title,type,rel:[a,b],vt:[a,b],miss,giveWay,accept,hint,rule,okTxt,badTxt,stationary,sideWatch}
+  const rel=rnd(o.rel[0],o.rel[1]),vt=o.stationary?0:rnd(o.vt[0],o.vt[1]);
+  let p;
+  if(o.stationary){
+    const d=own.v*rnd(10,13)*Math.max(1,3.5/Math.max(own.v,1));p=placeAhead(d,rnd(-7,7));p.vx=0;p.vz=0;p.c=rnd(0,360);
+  }else p=pickIntercept(rel,vt,rnd(-3,3));
+  const obj=makeVessel(o.type);
+  return {cat:o.cat,title:o.title,kind:'vessel',obj,x:p.x,z:p.z,vx:p.vx,vz:p.vz,h:p.c!==undefined?p.c:0,vt,
+    accept:o.accept,hint:o.hint,rule:o.rule,okTxt:o.okTxt,badTxt:o.badTxt,giveWay:!!o.giveWay,collR:o.type==='fish'||o.type==='nuc'?16:12,pass:'cpa'};
+}
+function markSpec(key,need,o){
+  const obj=makeMark(key),d=own.v*rnd(10,13)*Math.max(1,3.5/Math.max(own.v,1)),p=placeAhead(d,o.lat!==undefined?o.lat:rnd(-3,3));
+  return {cat:o.cat||'Знаки',title:o.title||MARKS[key].label,kind:'mark',obj,x:p.x,z:p.z,vx:0,vz:0,h:0,vt:0,
+    need,accept:o.accept,hint:o.hint,rule:o.rule,okTxt:o.okTxt,badTxt:o.badTxt,collR:8,pass:'mark'};
+}
+// own heading for a cardinal mark so that the required side is a clear turn
+function headingForDir(dirDeg){return wrap360(dirDeg+(Math.random()<.5?-1:1)*rnd(55,125));}
+
+const CAT={
+  // ---------- sea
+  latP(){const inb=Math.random()<.5;S.dirLabel=inb?'Вход в порт':'Выход в море';
+    const needLeft=inb; // red port-hand mark must be on the left when inbound
+    return markSpec('latP',{side:needLeft?'left':'right'},{title:'Красный знак левой стороны',hint:`Красный цилиндрический знак. ${inb?'Вы входите в порт':'Вы выходите в море'}.`,rule:RULE.lat,
+      accept:c=>!c.collision&&c.markSide===(needLeft?'left':'right')&&c.markDist>=9,
+      okTxt:`Красный знак оставлен ${needLeft?'слева':'справа'}. ${inb?'При входе в порт красные знаки по левому борту.':'При выходе в море красные знаки по правому борту.'}`,
+      badTxt:`Красный знак должен остаться ${needLeft?'слева':'справа'} (${inb?'вход в порт':'выход в море'}). Вы прошли с другой стороны или задели знак.`});},
+  latS(){const inb=Math.random()<.5;S.dirLabel=inb?'Вход в порт':'Выход в море';
+    const needLeft=!inb;
+    return markSpec('latS',{side:needLeft?'left':'right'},{title:'Зелёный знак правой стороны',hint:`Зелёный конический знак. ${inb?'Вы входите в порт':'Вы выходите в море'}.`,rule:RULE.lat,
+      accept:c=>!c.collision&&c.markSide===(needLeft?'left':'right')&&c.markDist>=9,
+      okTxt:`Зелёный знак оставлен ${needLeft?'слева':'справа'}. ${inb?'При входе в порт зелёные знаки по правому борту.':'При выходе в море зелёные знаки по левому борту.'}`,
+      badTxt:`Зелёный знак должен остаться ${needLeft?'слева':'справа'} (${inb?'вход в порт':'выход в море'}).`});},
+  card(key,name,dirDeg,dirTxt,shape){
+    own.h=headingForDir(dirDeg);
+    return ()=>markSpec(key,{dir:dirDeg},{title:name,hint:`${name}. ${shape} Безопасная вода: ${dirTxt}.`,rule:RULE.card,
+      accept:c=>!c.collision&&c.markDirOk&&c.markDist>=5,
+      okTxt:`Вы прошли ${dirTxt} от знака. Верно.`,badTxt:`Безопасная вода у этого знака ${dirTxt}. Проходить нужно именно с этой стороны.`});
+  },
+  iso(){return markSpec('iso',{any:1},{title:'Знак отдельной опасности',hint:'Чёрный знак с красными поясами и двумя чёрными шарами.',rule:RULE.iso,
+    accept:c=>anySide(c,22),okTxt:'Опасность обойдена на безопасном расстоянии.',badTxt:'Вы подошли слишком близко к знаку отдельной опасности (держитесь дальше 25 м) или задели его.'});},
+  spec(){return markSpec('spec',{any:1},{title:'Специальный знак',hint:'Жёлтый знак с крестом сверху.',rule:RULE.spec,
+    accept:c=>anySide(c,20),okTxt:'Специальный знак обойдён на расстоянии.',badTxt:'Жёлтый знак нельзя использовать как ориентир фарватера. Нужно было обойти его на расстоянии.'});},
+  // vessels
+  crossStbd(){
+    const sail=BOATS[EFF.boat].rule==='sail';
+    return vesselSpec({cat:'Расхождение',title:'Судно справа',type:'power',rel:[235,285],vt:[5,8],giveWay:sail,
+      accept:sail?keepCourse:(c=>!c.collision&&c.turn!=='L'&&(c.turn==='R'||c.slow)),
+      hint:'Моторное судно пересекает ваш курс справа.',rule:sail?RULE.sail:RULE.cross,
+      okTxt:sail?'Вы парусное судно, моторное уступает вам. Курс и скорость сохранены.':'Судно было справа. Вы уступили: отвернули вправо или сбавили ход и не пересекли его курс впереди.',
+      badTxt:sail?'Моторное судно обязано уступить парусному, ваша задача сохранять курс и скорость.':'Судно справа, значит уступить должны вы. Нельзя поворачивать влево, пересекая курс впереди него. Верно: вправо или сбавить ход.'});},
+  crossPort(){
+    return vesselSpec({cat:'Расхождение',title:'Судно слева',type:'power',rel:[75,125],vt:[5,8],giveWay:true,
+      accept:keepCourse,hint:'Моторное судно пересекает ваш курс слева.',rule:RULE.cross,
+      okTxt:'Судно слева уступает вам. Вы сохранили курс и скорость.',
+      badTxt:'Судно слева должно уступить вам. Вы идёте с преимуществом: сохраняйте курс и скорость, не меняйте их без необходимости.'});},
+  head(){
+    const sail=BOATS[EFF.boat].rule==='sail';
+    return vesselSpec({cat:'Расхождение',title:'Встречное судно',type:'power',rel:[176,184],vt:[4,7],giveWay:false,
+      accept:sail?(c=>!c.collision&&c.cpa>=14):(c=>!c.collision&&c.turn==='R'),
+      hint:'Моторное судно идёт навстречу.',rule:sail?RULE.sail:RULE.head,
+      okTxt:sail?'Разошлись без опасного сближения. Моторное судно уступает парусному.':'Расхождение левыми бортами. Верно: оба отворачивают вправо.',
+      badTxt:sail?'Столкновение или опасное сближение. При опасности сближения действуйте заблаговременно.':'При встречных курсах нужно заблаговременно отвернуть вправо и разойтись левыми бортами.'});},
+  overtake(){
+    return vesselSpec({cat:'Обгон',title:'Судно впереди медленнее вас',type:'power',rel:[-4,4],vt:[2,3.2],giveWay:false,
+      accept:c=>!c.collision&&c.cpa>=11&&(c.turn||c.slow),hint:'Впереди идёт более медленное судно на том же курсе.',rule:RULE.over,
+      okTxt:'Вы обгоняющее судно и не помешали обгоняемому: заранее изменили курс или скорость.',
+      badTxt:'Вы догоняете судно. Обгоняющий всегда уступает дорогу: обойдите заранее или сбавьте ход.'});},
+  sailTarget(){
+    const side=Math.random()<.5?'S':'P';
+    const relc=side==='S'?[235,285]:[75,125];
+    return vesselSpec({cat:'Расхождение',title:'Парусное судно',type:'sail',rel:relc,vt:[2.5,4],
+      accept:side==='S'?(c=>!c.collision&&c.turn!=='L'&&(c.turn==='R'||c.slow)):(c=>!c.collision&&c.turn!=='R'&&(c.turn==='L'||c.slow)),
+      hint:`Парусное судно пересекает курс ${side==='S'?'справа':'слева'}.`,rule:RULE.sail,
+      okTxt:'Вы моторное судно и уступили парусному, пройдя за его кормой или сбавив ход.',
+      badTxt:`Моторное судно уступает парусному. Проходить нужно за кормой парусного (${side==='S'?'отвернуть вправо':'отвернуть влево'}) или сбавить ход.`});},
+  fishing(){
+    const side=Math.random()<.5?'S':'P';
+    return vesselSpec({cat:'Расхождение',title:'Судно занято ловом',type:'fish',rel:side==='S'?[235,285]:[75,125],vt:[1.5,2.4],
+      accept:side==='S'?(c=>!c.collision&&c.turn!=='L'&&(c.turn==='R'||c.slow)):(c=>!c.collision&&c.turn!=='R'&&(c.turn==='L'||c.slow)),
+      hint:'Рыболовное судно с тралом. Днём два конуса вершинами друг к другу, ночью зелёный огонь над белым.',rule:RULE.fish,
+      okTxt:'Вы уступили судну, занятому ловом, и прошли за его кормой.',
+      badTxt:'Судно, занятое ловом, имеет преимущество перед моторным. Пройдите за кормой или сбавьте ход, не пересекая его курс впереди.'});},
+  nuc(){
+    return vesselSpec({cat:'Расхождение',title:'Судно, лишённое возможности управляться',type:'nuc',stationary:true,rel:[0,0],vt:[0,0],
+      accept:c=>anySide(c,28),hint:'Неподвижное судно: два красных круговых огня друг над другом, днём два чёрных шара.',rule:RULE.nuc,
+      okTxt:'Вы обошли судно без управления на безопасном расстоянии.',badTxt:'Судно не может уйти с вашего пути. Обойдите его заранее на расстоянии не менее 30 м.'});},
+  anchor(){
+    return vesselSpec({cat:'Расхождение',title:'Судно на якоре',type:'anchor',stationary:true,rel:[0,0],vt:[0,0],
+      accept:c=>anySide(c,20),hint:'Стоящее судно: один белый круговой огонь, днём чёрный шар.',rule:RULE.anchor,
+      okTxt:'Судно на якоре обойдено на безопасном расстоянии.',badTxt:'Судно на якоре нельзя пересекать вплотную. Обойдите его заранее с любой стороны.'});},
+  // ---------- inland (ППВВП)
+  vvpMeet(){return vesselSpec({cat:'Расхождение',title:'Встречное судно',type:'power',rel:[176,184],vt:[4,7],
+      accept:c=>!c.collision&&c.turn==='R',hint:'Встречное судно на реке.',rule:RULE.vvpMeet,
+      okTxt:'Разошлись левыми бортами. Верно.',badTxt:'На встречных курсах нужно заблаговременно отвернуть вправо и разойтись левыми бортами.'});},
+  vvpCross(){const s=BOATS[EFF.boat].rule==='sail';
+    return vesselSpec({cat:'Расхождение',title:'Судно справа',type:'power',rel:[235,285],vt:[5,8],giveWay:s,
+      accept:s?keepCourse:(c=>!c.collision&&c.turn!=='L'&&(c.turn==='R'||c.slow)),hint:'Моторное судно пересекает курс справа.',rule:s?RULE.vvpSail:RULE.vvpCross,
+      okTxt:s?'Моторное судно уступает парусному, вы сохранили курс.':'Судно справа, вы уступили и не пересекли его курс впереди.',
+      badTxt:s?'Моторное судно обязано уступить парусному. Сохраняйте курс и скорость.':'Судно справа, значит уступать должны вы: вправо за корму или сбавить ход.'});},
+  vvpCrossL(){return vesselSpec({cat:'Расхождение',title:'Судно слева',type:'power',rel:[75,125],vt:[5,8],giveWay:true,
+      accept:keepCourse,hint:'Моторное судно пересекает курс слева.',rule:RULE.vvpCross,
+      okTxt:'Судно слева уступает вам, курс и скорость сохранены.',badTxt:'Судно слева обязано уступить, вы идёте с преимуществом. Курс и скорость не меняйте.'});},
+  vvpSail(){const side=Math.random()<.5?'S':'P';
+    return vesselSpec({cat:'Расхождение',title:'Парусное судно',type:'sail',rel:side==='S'?[235,285]:[75,125],vt:[2.5,4],
+      accept:side==='S'?(c=>!c.collision&&c.turn!=='L'&&(c.turn==='R'||c.slow)):(c=>!c.collision&&c.turn!=='R'&&(c.turn==='L'||c.slow)),
+      hint:'Парусное судно пересекает курс.',rule:RULE.vvpSail,okTxt:'Вы уступили парусному судну.',
+      badTxt:'Моторное маломерное судно обязано уступить парусному в любом случае.'});},
+  vvpOver(){return vesselSpec({cat:'Обгон',title:'Обгон маломерного судна',type:'power',rel:[-3,3],vt:[2,3.2],
+      accept:c=>!c.collision&&c.cpa>=9&&c.turn!=='R'&&(c.turn==='L'||c.slow),hint:'Впереди идёт медленное маломерное судно. Вы его догоняете.',rule:RULE.vvpOver,
+      okTxt:'Вы обгоняете по левому борту обгоняемого. Верно.',badTxt:'Маломерное судно обгоняет другое маломерное по левому борту обгоняемого: нужно уходить влево, не вправо.'});},
+  vvpEdge(){
+    const down=S.riverDown, red=Math.random()<.5, k=red?'latP':'latS';
+    // red = right edge by the flow; downstream it is on our right, upstream on our left
+    const needSide=red?(down?'right':'left'):(down?'left':'right');
+    const sp=markSpec(k,{side:needSide},{cat:'Знаки',title:red?'Красный знак правой кромки':'Зелёный знак левой кромки',
+      hint:`${red?'Красный':'Зелёный'} плавучий знак. Вы идёте ${down?'вниз':'вверх'} по течению.`,rule:RULE.vvpEdge,
+      accept:c=>!c.collision&&c.markSide===needSide&&c.markDist>=9,
+      okTxt:`Знак оставлен ${needSide==='left'?'слева':'справа'}: вы остаётесь в границах судового хода.`,
+      badTxt:`Идя ${down?'вниз':'вверх'} по течению, ${red?'красный':'зелёный'} знак нужно оставить ${needSide==='left'?'слева':'справа'}, иначе выйдете за кромку судового хода.`});
+    return sp;
+  }
+};
+function cardFactory(key){
+  const m={N:['Северный кардинальный знак',0,'к северу','Два чёрных конуса вершинами вверх.'],
+    S:['Южный кардинальный знак',180,'к югу','Два чёрных конуса вершинами вниз.'],
+    E:['Восточный кардинальный знак',90,'к востоку','Два конуса основаниями друг к другу.'],
+    W:['Западный кардинальный знак',270,'к западу','Два конуса вершинами друг к другу.']}[key];
+  return CAT.card(key,m[0],m[1],m[2],m[3]);
+}
+const POOLS={
+  sea:()=>['latP','latS','N','E','S','W','iso','spec','crossStbd','crossPort','head','overtake','sailTarget','fishing','nuc','anchor'],
+  inland:()=>['vvpMeet','vvpCross','vvpCrossL','vvpSail','vvpOver','vvpEdge','vvpEdge','nuc','anchor']
+};
+function filterPool(list){
+  const sail=BOATS[EFF.boat].rule==='sail';
+  return list.filter(k=>!(sail&&['sailTarget','fishing','vvpSail'].includes(k)));
+}
+function build(key){
+  if(['N','E','S','W'].includes(key))return cardFactory(key)();
+  return CAT[key]();
+}
+const ACTIVE_ACCEPT_NOTE='';
+
+/* ============================================================ session flow */
+function pickTime(){if(CFG.time!=='mix')return CFG.time;const r=Math.random();return r<.45?'day':(r<.65?'dusk':'night');}
+function pickWx(){if(CFG.weather!=='mix')return CFG.weather;const r=Math.random();return r<.3?'clear':(r<.55?'breeze':(r<.72?'rain':(r<.88?'fog':'storm')));}
+function startSession(){
+  S.n=0;S.ok=0;S.total=CFG.mode==='exam'?10:0;S.fails=[];S.last=null;
+  hide('menu');hide('result');
+  nextScenario();
+}
+function nextScenario(){
+  hide('result');clearScenario();
+  rollEff();if(builtBoat!==EFF.boat){buildCockpit(EFF.boat);builtBoat=EFF.boat;}
+  const b=BOATS[EFF.boat];
+  applyTOD(pickTime(),pickWx());
+  own.x=0;own.z=0;own.v=b.vmax*.6;own.thr=.6;own.steer=0;own.steerCmd=0;
+  S.hornLog.length=0;
+  let key;
+  const pool=filterPool(POOLS[EFF.waters]());
+  do{key=pick(pool);}while(key===S.last&&pool.length>1);
+  S.last=key;
+  if(EFF.waters==='inland'){S.riverDown=Math.random()<.5;own.h=Math.random()*360;buildBanks(own.h);}
+  else{clearBanks();S.river=null;own.h=Math.random()*360;}
+  S.dirLabel=null;
+  const sp=build(key);
+  sp.key=key;sp.t=0;sp.h0=own.h;sp.v0=own.v;sp.maxR=0;sp.maxL=0;sp.minV=1;sp.cpa=1e9;sp.prev=1e9;sp.passed=false;sp.res=null;sp.hintShown=false;
+  sp.obj.g.position.set(sp.x,0,sp.z);scGroup.add(sp.obj.g);
+  S.sc=sp;S.n++;S.state='run';
+  const sub=EFF.waters==='inland'?`ППВВП · ${S.riverDown?'вниз по течению':'вверх по течению'}`:`МППСС-72 · IALA A${S.dirLabel?' · '+S.dirLabel.toLowerCase():''}`;
+  $('hudTask').firstChild.nodeValue=CFG.mode==='exam'?`Задача ${S.n} / ${S.total}`:`Задача ${S.n}`;
+  $('hudSub').textContent=CFG.mode==='exam'?`Верно: ${S.ok}`:`Верно ${S.ok} из ${S.n-1}`;
+  const bn=$('banner');bn.hidden=false;bn.innerHTML=`<span>${sub} · вы: <b>${BOATS[EFF.boat].name}</b> · ${{day:'день',dusk:'сумерки',night:'ночь'}[S.time]} · ${WXC.n.toLowerCase()}, ветер ${WXC.wind} м/с</span>`;
+  $('btnHint').hidden=CFG.mode==='exam';
+  showToast(null);autoHint();
+}
+function resolve(reason){
+  const sc=S.sc;if(!sc||sc.res)return;
+  const turn=sc.maxR>=15&&sc.maxR>=sc.maxL?'R':(sc.maxL>=15?'L':null);
+  const ctx={turn,slow:sc.minV<=.6,collision:reason==='collision'||sc.cpa<sc.collR,cpa:sc.cpa,markSide:sc.markSide,markDist:sc.markDist===undefined?99:sc.markDist,markDirOk:sc.markDirOk};
+  if(sc.kind==='mark'&&sc.need&&sc.need.dir!==undefined&&sc.markDirOk===undefined)ctx.markDirOk=false;
+  const ok=!!sc.accept(ctx);
+  // signal bonus
+  let sig='';
+  if(turn==='R')sig=S.hornLog.includes(1)?'Сигнал подан верно: один короткий при повороте вправо.':'При повороте вправо подаётся один короткий звуковой сигнал.';
+  else if(turn==='L')sig=S.hornLog.includes(2)?'Сигнал подан верно: два коротких при повороте влево.':'При повороте влево подаются два коротких звуковых сигнала.';
+  sc.res={ok,ctx,sig};
+  S.state='result';showToast(null);
+  if(ok){S.ok++;sfx('ok');}else{S.fails.push({title:sc.title,cat:sc.cat,why:sc.badTxt});sfx('bad');}
+  try{parent.postMessage({type:'gims-sim',ok:ok,cat:sc.cat,title:sc.title,key:sc.key,mode:CFG.mode,wx:S.wx,time:S.time},'*');}catch(e){}
+  showResult();
+}
+function showResult(){
+  const sc=S.sc,r=sc.res,exam=CFG.mode==='exam',last=exam&&S.n>=S.total;
+  const detail=(!exam||!r.ok)?`<p>${r.ok?sc.okTxt:sc.badTxt}</p>`:'';
+  const extra=!exam&&sc.rule?`<div class="rule">${sc.rule}</div>`:'';
+  const sig=(!exam&&r.sig)?`<div class="rule">${r.sig}</div>`:'';
+  $('resCard').innerHTML=`<div class="${r.ok?'good':'bad'}"><div class="verdict"><span class="dot"></span><h2>${r.ok?'Верно':'Ошибка'}</h2></div></div>
+   <div class="kicker">${sc.cat} · ${sc.title}</div>${detail}${extra}${sig}
+   <button class="go" id="btnNext" type="button">${last?'Итог экзамена':'Дальше'}</button>`;
+  $('btnNext').onclick=()=>{sfxUnlock();last?showSummary():nextScenario();};
+  $('result').hidden=false;
+}
+function showSummary(){
+  try{parent.postMessage({type:'gims-sim-exam',ok:S.ok,total:S.total},'*');}catch(e){}
+  const pct=Math.round(S.ok/S.total*100),pass=S.ok>=8;
+  $('resCard').innerHTML=`<div class="kicker">Экзамен завершён</div><div class="stat">${S.ok} / ${S.total}</div>
+   <h2 style="color:${pass?'var(--good)':'var(--bad)'}">${pass?'Зачтено':'Не зачтено'} · ${pct}%</h2>
+   <p class="lead">Условный порог: 8 из 10. Настоящие критерии определяет ваша инспекция ГИМС.</p>
+   ${S.fails.length?`<div class="kicker">Разбор ошибок</div><ul class="list">${S.fails.map(f=>`<li><b>${f.title}.</b> ${f.why}</li>`).join('')}</ul>`:'<p>Ошибок нет.</p>'}
+   <button class="go" id="btnAgain" type="button">Пройти заново</button>
+   <button class="go ghost" id="btnToMenu" type="button">В меню</button>`;
+  $('btnAgain').onclick=()=>startSession();
+  $('btnToMenu').onclick=()=>{hide('result');openMenu(false);};
+}
+
+/* ============================================================ per-frame simulation */
+function stepSim(dt){
+  const b=BOATS[EFF.boat];
+  // steering input blend
+  let target=own.steerCmd;
+  if(S.keys.ArrowLeft||S.keys.KeyA)target=-1;if(S.keys.ArrowRight||S.keys.KeyD)target=1;
+  if(own.padDir)target=own.padDir;
+  const rate=Math.abs(target)>Math.abs(own.steer)?3.2:4.5;
+  own.steer+=Math.max(-rate*dt,Math.min(rate*dt,target-own.steer));
+  if(S.keys.KeyW||S.keys.ArrowUp)own.thr=Math.min(1,own.thr+.6*dt);
+  if(S.keys.KeyS||S.keys.ArrowDown)own.thr=Math.max(0,own.thr-.6*dt);
+  const vt=b.vmax*own.thr;
+  own.v+=Math.max(-b.acc*dt,Math.min(b.acc*dt,vt-own.v));
+  const eff=Math.max(.25,Math.min(1,own.v/(b.vmax*.5)));
+  own.h=wrap360(own.h+own.steer*b.turn*eff*dt);
+  const f=fwd(own.h);own.x+=f.x*own.v*dt;own.z+=f.z*own.v*dt;
+  if(S.river){ // keep inside river
+    const r=rgt(S.river.h),lat=(own.x)*r.x+(own.z)*r.z;
+    if(Math.abs(lat)>S.river.half){const k=(Math.abs(lat)-S.river.half)*Math.sign(lat);own.x-=r.x*k;own.z-=r.z*k;}
+  }
+  const sc=S.sc;if(!sc||S.state!=='run')return;
+  sc.t+=dt;
+  const o=sc.obj;
+  // target motion
+  if(sc.kind==='vessel'&&(sc.vx||sc.vz)){
+    const d0=Math.hypot(own.x-sc.x,own.z-sc.z);
+    if(sc.giveWay&&d0<140){ // the give-way vessel slows down and lets you pass ahead
+      sc.slowF=Math.max(.12,(sc.slowF===undefined?1:sc.slowF)-.5*dt);
+      const tv=fwd(sc.h);sc.vx=tv.x*sc.vt*sc.slowF;sc.vz=tv.z*sc.vt*sc.slowF;
+    }
+    sc.x+=sc.vx*dt;sc.z+=sc.vz*dt;
+  }
+  // deviations
+  const dh=sdiff(sc.h0,own.h);sc.maxR=Math.max(sc.maxR,dh);sc.maxL=Math.max(sc.maxL,-dh);sc.minV=Math.min(sc.minV,own.v/sc.v0);
+  const dx=sc.x-own.x,dz=sc.z-own.z,dist=Math.hypot(dx,dz),ff=fwd(own.h),rr=rgt(own.h);
+  const ahead=dx*ff.x+dz*ff.z,rc=dx*rr.x+dz*rr.z;
+  if(dist<sc.cpa)sc.cpa=dist;
+  if(dist<sc.collR){resolve('collision');return;}
+  const diverging=sc.t>3&&dist>sc.cpa+(sc.kind==='mark'?30:25);
+  if(sc.kind==='mark'){
+    if(ahead<-2||diverging){
+      sc.markSide=rc<0?'left':'right';sc.markDist=Math.abs(rc);
+      if(sc.need&&sc.need.dir!==undefined){const d=fwd(sc.need.dir);sc.markDirOk=((own.x-sc.x)*d.x+(own.z-sc.z)*d.z)>=4;}
+      resolve('pass');return;
+    }
+  }else if(diverging||(sc.vx===0&&sc.vz===0&&ahead<-4)){resolve('cpa');return;}
+  if(sc.t>150)resolve('timeout');
+}
+
+/* ============================================================ lights & objects render update */
+function updateObjects(t){
+  const sc=S.sc;if(!sc)return;
+  const o=sc.obj,g=o.g,night=S.time!=='day';
+  g.position.x=sc.x;g.position.z=sc.z;g.position.y=(sc.kind==='mark'?.2:.1)+waveH(sc.x,sc.z,t)*.8;
+  if(sc.kind==='vessel'){g.rotation.y=-sc.h*D2R;g.rotation.z=Math.sin(t*1.1+sc.x)*.03;}
+  const dx=own.x-sc.x,dz=own.z-sc.z,dist=Math.hypot(dx,dz);
+  const brg=wrap360(Math.atan2(dx,-dz)*R2D),rel=wrap360(brg-(sc.kind==='vessel'?sc.h:0));
+  const gs=sc.kind==='mark'?Math.max(1,Math.min(5,dist/60)):Math.max(1,Math.min(4,dist/90));g.scale.set(gs,gs,gs);
+  for(const l of o.lights){
+    let vis=inSector(rel,l.sector),on=vis;
+    if(on&&l.pat)on=patOn(l.pat,t+(sc.t0||0));
+    l.hs.visible=l.pat?on:vis;
+    l.spr.visible=on;
+    if(on){const k=night?1:(S.time==='dusk'?.8:.55);const w=Math.max(1.6,dist*.04)*k*(1+WXC.fog*.3+WXC.rain*.15);const s=w/gs;l.spr.scale.set(s,s,1);}
+  }
+  const rt=$('reticle');if(rt)rt.hidden=true;if(false){
+    let v;try{v=new THREE.Vector3(g.position.x,g.position.y+3*gs,g.position.z);v.project(camera);}catch(e){v={x:9,y:0,z:2};}
+    if(v.z<1&&Math.abs(v.x)<1.1){rt.hidden=false;rt.style.left=((v.x+1)/2*100)+'%';rt.style.top=((1-v.y)/2*100)+'%';rt.textContent=(sc.kind==='mark'?'знак ':'судно ')+Math.round(dist)+' м';}else rt.hidden=true;
+  }else if(rt)rt.hidden=true;
+}
+
+/* ============================================================ HUD, controls, rendering */
+const tape=$('tape'),tctx=tape.getContext('2d');
+function drawTape(h){
+  const w=tape.width,hh=tape.height;tctx.clearRect(0,0,w,hh);
+  const span=80,pp=w/span;tctx.fillStyle='#8FA6C6';tctx.strokeStyle='#8FA6C6';tctx.lineWidth=2;tctx.font='600 15px Inter,sans-serif';tctx.textAlign='center';
+  for(let d=-span/2;d<=span/2;d+=1){
+    const a=Math.round(h+d),x=w/2+(a-h)*pp;if(a%5!==0)continue;
+    const A=wrap360(a),major=A%10===0;tctx.beginPath();tctx.moveTo(x,hh);tctx.lineTo(x,hh-(major?16:9));tctx.stroke();
+    if(A%30===0){const lab={0:'С',90:'В',180:'Ю',270:'З'}[A];tctx.fillStyle=lab?'#2DD4CC':'#8FA6C6';tctx.fillText(lab||String(A),x,hh-20);tctx.fillStyle='#8FA6C6';}
+  }
+  tctx.strokeStyle='#2DD4CC';tctx.beginPath();tctx.moveTo(w/2,0);tctx.lineTo(w/2,hh);tctx.stroke();
+}
+function resize(){
+  const w=window.innerWidth||800,h=window.innerHeight||600;renderer.setSize(w,h,false);
+  camera.aspect=w/h;camera.fov=w/h<1?88:66;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);
+
+let last=0,simT=0;
+function frame(ms){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(ms-last)/1000||0);last=ms;simT+=dt;
+  if((S.state==='run'&&$('menu').hidden)||S.state==='idle'){
+    if(S.state==='idle'){own.steer=0;const b=BOATS[EFF.boat];own.v=b.vmax*.5;const f=fwd(own.h);own.x+=f.x*own.v*dt;own.z+=f.z*own.v*dt;own.h=wrap360(own.h+.8*dt);}
+    else stepSim(dt);
+  }
+  updateWater(simT);updateObjects(simT);updateRain(dt,own.x,BOATS[EFF.boat].eye,own.z);
+  const b=BOATS[EFF.boat],wy=waveH(own.x,own.z,simT);
+  camera.position.set(own.x,b.eye+wy*.7,own.z);
+  camera.rotation.y=-own.h*D2R;const ws=.5+WXC.wave*.6;camera.rotation.x=Math.sin(simT*.9*WXC.sp)*.012*ws+(own.v/b.vmax)*.01;camera.rotation.z=-own.steer*.07*(own.v/b.vmax)+Math.sin(simT*.7*WXC.sp)*.008*ws;
+  sky.position.copy(camera.position);stars.position.copy(camera.position);
+  const od=S.time==='night'?[-.5,.35,-.8]:(S.time==='dusk'?[-.85,.1,-.55]:[-.55,.42,-.7]),ol=Math.hypot(od[0],od[1],od[2]);
+  orb.position.set(camera.position.x+od[0]/ol*2300,camera.position.y+od[1]/ol*2300,camera.position.z+od[2]/ol*2300);
+  hills.position.set(own.x,0,own.z);clouds.position.set(own.x,0,own.z);
+  renderer.render(scene,camera);
+  try{ambUpdate(simT);}catch(e){}
+  $('hdg').textContent=String(Math.round(own.h)%360).padStart(3,'0')+'°';
+  $('spd').textContent=(own.v*1.944).toFixed(1);
+  $('thrVal').textContent=Math.round(own.thr*100);
+  drawTape(own.h);syncSliders();window.__wheelStep&&window.__wheelStep();$('thrVal2').textContent=Math.round(own.thr*100);
+}
+
+/* sliders */
+function makeSlider(el,o){
+  const thumb=el.querySelector('.thumb');let drag=false;
+  const setf=e=>{const r=el.getBoundingClientRect();let f=o.vertical?1-(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;f=Math.max(0,Math.min(1,f));o.set(o.min+(o.max-o.min)*f);};
+  el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId);}catch(_){}setf(e);sfxUnlock();e.preventDefault();});
+  el.addEventListener('pointermove',e=>{if(drag)setf(e);});
+  const end=()=>{drag=false;if(o.spring)o.set(0);};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  return ()=>{const f=(o.get()-o.min)/(o.max-o.min);if(o.vertical)thumb.style.bottom=(f*100)+'%';else thumb.style.left=(f*100)+'%';};
+}
+const syncSteer=makeSlider($('steerTrack'),{min:-1,max:1,spring:true,get:()=>own.steerCmd,set:v=>{own.steerCmd=Math.abs(v)<.06?0:v;}});
+const syncThr=makeSlider($('thrTrack'),{min:0,max:1,vertical:true,get:()=>own.thr,set:v=>{own.thr=v;}});
+function syncSliders(){syncSteer();syncThr();}
+function holdPad(el,dir){
+  const on=e=>{own.padDir=dir;el.classList.add('on');sfxUnlock();try{el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();};
+  const off=()=>{if(own.padDir===dir)own.padDir=0;el.classList.remove('on');};
+  el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
+}
+holdPad($('padL'),-1);holdPad($('padR'),1);
+function stepThr(d){return e=>{own.thr=Math.max(0,Math.min(1,Math.round((own.thr+d)*100)/100));sfxUnlock();e.preventDefault();};}
+$('thrUp').addEventListener('pointerdown',stepThr(.2));$('thrDn').addEventListener('pointerdown',stepThr(-.2));
+
+const CTL=['btn','wheel','std'],CTLN={btn:'Кнопки',wheel:'Руль',std:'Ползунки'};
+let ctl=comfort?'btn':'std';try{const c=localStorage.getItem('gims-ctl');if(CTL.includes(c))ctl=c;}catch(e){}
+function setCtl(m){
+  ctl=m;comfort=m==='btn';$('std').hidden=m!=='std';$('cmf').hidden=m!=='btn';$('whl').hidden=m!=='wheel';
+  $('btnComfort').textContent='Управление: '+CTLN[m];
+  try{localStorage.setItem('gims-ctl',m);}catch(e){}
+  own.padDir=0;own.steerCmd=0;
+}
+function setComfort(v){setCtl(v?'btn':'std');}
+$('btnComfort').addEventListener('click',()=>setCtl(CTL[(CTL.indexOf(ctl)+1)%CTL.length]));
+// штурвал
+let wAng=0,wDrag=false;
+(function(){
+  const el=$('wheel'),g=$('wheelg');
+  const ang=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+  let a0=0,w0=0;
+  el.addEventListener('pointerdown',e=>{wDrag=true;a0=ang(e);w0=wAng;try{el.setPointerCapture(e.pointerId);}catch(_){}sfxUnlock();e.preventDefault();});
+  el.addEventListener('pointermove',e=>{if(!wDrag)return;let d=ang(e)-a0;if(d>180)d-=360;if(d<-180)d+=360;wAng=Math.max(-135,Math.min(135,w0+d));});
+  const end=()=>{wDrag=false;};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  window.__wheelStep=()=>{if(!wDrag)wAng*=.9;if(Math.abs(wAng)<1)wAng=0;g.style.transform='rotate('+wAng+'deg)';if(ctl==='wheel')own.steerCmd=Math.abs(wAng)<6?0:wAng/135;};
+})();
+$('thrUp2').addEventListener('pointerdown',stepThr(.2));$('thrDn2').addEventListener('pointerdown',stepThr(-.2));
+
+/* audio */
+let ac=null;
+function sfxUnlock(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();if(typeof ambInit==='function')ambInit();}catch(e){}}
+function tone(f,d,type,vol,start){if(!ac)return;vol=vol*Math.max(.001,sndVol);const t0=ac.currentTime+(start||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+.05);}
+function sfx(k){sfxUnlock();if(k==='ok'){tone(660,.14,'sine',.18);tone(990,.22,'sine',.18,.12);}else{tone(180,.4,'sawtooth',.16);tone(140,.4,'sawtooth',.16,.18);}}
+function horn(n){sfxUnlock();for(let i=0;i<n;i++){tone(175,.5,'sawtooth',.14,i*.8);tone(180,.5,'square',.05,i*.8);}
+  if(S.state==='run')S.hornLog.push(n);}
+document.querySelectorAll('.horn').forEach(b=>b.addEventListener('click',()=>horn(+b.dataset.n)));
+
+
+/* ambience */
+let amb=null,sndOn=true,sndVol=1,master=null;
+function ambInit(){
+  if(amb||!ac)return;
+  const n=ac.sampleRate*2,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  master=ac.createGain();master.gain.value=1;master.connect(ac.destination);
+  const mk=(type,f,q)=>{const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;const g=ac.createGain();g.gain.value=0;src.connect(fl);fl.connect(g);g.connect(master);src.start();return g;};
+  const eo=ac.createOscillator(),ef=ac.createBiquadFilter(),eg=ac.createGain();eo.type='sawtooth';eo.frequency.value=50;ef.type='lowpass';ef.frequency.value=260;eg.gain.value=0;eo.connect(ef);ef.connect(eg);eg.connect(master);eo.start();
+  amb={sea:mk('lowpass',500),rain:mk('highpass',2200),wind:mk('bandpass',600,.8),eng:eg,eo};
+}
+function ambUpdate(t){
+  if(!ac||!sndOn||!amb){if(amb)for(const k of ['sea','rain','wind','eng'])amb[k].gain.value=0;return;}
+  const b=BOATS[EFF.boat],sp=own.v/b.vmax,sw=.6+.4*Math.sin(t*(.5+.3*WXC.sp));
+  const T=ac.currentTime;master.gain.setTargetAtTime(sndVol,T,.1);
+  amb.sea.gain.setTargetAtTime((.025+.04*WXC.wave)*sw,T,.2);
+  amb.rain.gain.setTargetAtTime(Math.min(.22,WXC.rain*.14),T,.3);
+  amb.wind.gain.setTargetAtTime(Math.min(.2,WXC.wind/17*.18),T,.3);
+  amb.eng.gain.setTargetAtTime(S.state==='run'||S.state==='idle'?.035+.05*sp:0,T,.2);
+  amb.eo.frequency.setTargetAtTime(38+sp*55+own.thr*25,T,.2);
+}
+const VOLS=[[1,'Звук ●●●'],[.4,'Звук ●●○'],[.15,'Звук ●○○'],[0,'Звук ✕']];let vi=0;
+$('btnSnd').addEventListener('click',()=>{vi=(vi+1)%VOLS.length;sndVol=VOLS[vi][0];sndOn=sndVol>0;$('btnSnd').textContent=VOLS[vi][1];sfxUnlock();});
+
+document.addEventListener('pointerdown',()=>sfxUnlock(),{once:false});
+/* toast + hint */
+let toastTimer=0;
+function showToast(txt,ms){const hb=$('hintbar');clearTimeout(toastTimer);
+  if(!txt){hb.hidden=true;return;}hb.textContent='💡 '+txt;hb.hidden=false;
+  if(ms)toastTimer=setTimeout(()=>{hb.hidden=true;},ms);}
+function hintText(){
+  const sc=S.sc;if(!sc)return '';
+  let txt=sc.hint||'';
+  if(S.time!=='day'){
+    if(sc.kind==='mark')txt+=` Огонь: ${(MARKS[sc.obj.key]||{light:{txt:"по обстановке"}}).light.txt}.`;
+    else{const t={power:'белый топовый, красный и зелёный бортовые, белый кормовой',sail:'красный и зелёный бортовые, белый кормовой, топовых нет',fish:'зелёный над белым круговые, плюс бортовые и кормовой',nuc:'два красных круговых огня друг над другом',anchor:'один белый круговой огонь'}[sc.obj.type];if(t)txt+=` Огни: ${t}.`;}
+  }
+  return txt;
+}
+function autoHint(){if(CFG.mode==='exam')return;const t=hintText();if(t)showToast(t,0);}
+$('btnHint').addEventListener('click',()=>{if(S.sc&&S.state==='run')showToast(hintText(),0);});
+
+/* menu */
+function show(id){$(id).hidden=false;}function hide(id){$(id).hidden=true;}
+function openMenu(canResume){show('menu');$('btnResume').hidden=!canResume;}
+$('btnMenu').addEventListener('click',()=>openMenu(S.state==='run'||S.state==='result'));
+$('btnResume').addEventListener('click',()=>hide('menu'));
+if(window.parent&&window.parent!==window){$('btnExit').hidden=false;$('btnExit').addEventListener('click',()=>{try{parent.postMessage({type:'gims-sim-close'},'*');}catch(e){}});}
+$('btnStart').addEventListener('click',()=>{sfxUnlock();startSession();});
+document.querySelectorAll('.seg').forEach(seg=>{
+  const key=seg.dataset.key;
+  const paint=()=>seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===CFG[key])));
+  paint();
+  seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CFG[key]=b.dataset.v;paint();try{localStorage.setItem('gims-cfg',JSON.stringify(CFG));}catch(_){}});
+});
+window.addEventListener('keydown',e=>{S.keys[e.code]=true;if(e.code==='KeyH')horn(1);});
+window.addEventListener('keyup',e=>{S.keys[e.code]=false;});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* boot */
+setCtl(ctl);resize();applyTOD('day','clear');buildCockpit(EFF.boat);builtBoat=EFF.boat;own.h=40;
+window.__gims={S,own,CFG,startSession,stepSim,resolve,nextScenario,BOATS};
+requestAnimationFrame(frame);
+})();
+</script>
+</html>
