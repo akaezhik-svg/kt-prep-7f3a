@@ -798,7 +798,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     R = { it: it, shown: 120, cur: -1, playing: false };
     rdEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': it.t }); document.body.appendChild(rdEl); document.body.style.overflow = 'hidden'; drawReader();
   }
-  var KNOT3D = { 'Стопорный узел': 'over', 'Беседочный узел': 'bowline' };
+  var KNOT3D = { 'Стопорный узел': 'over', 'Беседочный узел': 'bowline', 'Прямой узел': 'reef', 'Рифовый узел': 'reef' };
   var knEl = null;
   function openKnot3d(id) { if (knEl) return; knEl = h('div', { class: 'simwrap' }, [h('iframe', { src: 'knots.html?k=' + id, title: 'Узлы 3D' })]); document.body.appendChild(knEl); }
   window.addEventListener('message', function (e) { if (e.data && e.data.type === 'gims-knots-close' && knEl) { knEl.remove(); knEl = null; } });
