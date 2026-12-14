@@ -239,7 +239,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     wheel: ['o12,12,9', 'o12,12,2', 'M12 3v7', 'M4 15l6-3', 'M20 15l-6-3'],
     abc: ['M4 18l4-12 4 12', 'M5.5 14h5', 'M14 6v12', 'M14 6h3a3 3 0 0 1 0 6h-3'],
     chart: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M22 20H2'],
-    theme: ['o12,12,8', 'M12 4a8 8 0 0 1 0 16z'], close: ['M6 6l12 12', 'M18 6L6 18'], chev: ['M9 5l7 7-7 7'],
+    search: ['o11,11,6', 'M20 20l-4.2-4.2'], theme: ['o12,12,8', 'M12 4a8 8 0 0 1 0 16z'], close: ['M6 6l12 12', 'M18 6L6 18'], chev: ['M9 5l7 7-7 7'],
     cards: ['M4 7h12v12H4z', 'M8 4h12v12'], check: ['M4 12l5 5L20 6'], alert: ['M12 3l10 18H2z', 'M12 10v5', 'M12 18v.5'],
     clock: ['o12,12,9', 'M12 7v5l3 2'], play: ['M7 4l13 8-13 8z'], target: ['o12,12,9', 'o12,12,5', 'o12,12,1'], list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01']
   };
@@ -507,16 +507,31 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     return shuffle(bySec[sec]).slice(0, 5);
   }
   function todayIds() {
+    /* занятие на час: из КАЖДОГО раздела берём вопросы по очереди (сначала на повторение, потом новые), разделы идут вперемешку */
     var due = dueIds(), nw = newIds(), per = perDayNew();
-    var a = mixBy(due, function (q) { return q.b; }).slice(0, 40);
-    var b = mixBy(nw, function (q) { return q.b; });
-    b = mixBy(b.slice(0, Math.max(per * 3, 30)), function (q) { return q.s; }).slice(0, per);
-    var out = [], i = 0, j = 0;
-    while (i < a.length || j < b.length) { if (i < a.length) out.push(a[i++]); if (i < a.length) out.push(a[i++]); if (j < b.length) out.push(b[j++]); }
-    out = mixBy(out, function (q) { return q.b; }).length === out.length ? spread(out) : out;
-    var kb = keyedBlock(out);
-    if (kb.length) { var at = Math.min(out.length, Math.max(2, Math.floor(out.length / 3))); out = out.slice(0, at).concat(kb, out.slice(at)); }
-    return out;
+    var secs = [], by = {};
+    Q.forEach(function (q) { if (!q.a) return; if (!by[q.s]) { by[q.s] = { due: [], nw: [], rest: [] }; secs.push(q.s); } });
+    due.forEach(function (id) { var q = byId[id]; if (q && q.a && by[q.s]) by[q.s].due.push(id); });
+    nw.forEach(function (id) { var q = byId[id]; if (q && q.a && by[q.s]) by[q.s].nw.push(id); });
+    Q.forEach(function (q) { if (q.a && by[q.s] && !ST.c[q.id] === false && by[q.s].due.indexOf(q.id) < 0) by[q.s].rest.push(q.id); });
+    secs.forEach(function (k) { by[k].due = shuffle(by[k].due); by[k].nw = shuffle(by[k].nw); by[k].rest = shuffle(by[k].rest); });
+    var T = Math.max(30, Math.min(72, secs.length * 2)), newBudget = Math.max(per, secs.length * 2), usedNew = 0, out = [];
+    for (var pass = 0; pass < 4 && out.length < T; pass++) {
+      shuffle(secs).forEach(function (k) {
+        if (out.length >= T) return; var g = by[k], id = null;
+        if (g.due.length) id = g.due.shift();
+        else if (g.nw.length && usedNew < newBudget) { id = g.nw.shift(); usedNew++; }
+        else if (pass >= 2 && g.rest.length) id = g.rest.shift();
+        if (id) out.push({ id: id, k: k, p: pass });
+      });
+    }
+    /* порядок: по кругу по разделам, внутри круга вперемешку; два вопроса подряд из одного раздела не ставим, если можно */
+    var seq = [], rest = out.slice();
+    while (rest.length) { var last = seq.length ? seq[seq.length - 1].k : null, j = 0; for (; j < rest.length; j++) if (rest[j].k !== last) break; if (j === rest.length) j = 0; seq.push(rest.splice(j, 1)[0]); }
+    var ids = seq.map(function (x) { return x.id; });
+    var kb = keyedBlock(ids);
+    if (kb.length) { var at = Math.min(ids.length, Math.max(2, Math.floor(ids.length / 3))); ids = ids.slice(0, at).concat(kb, ids.slice(at)); }
+    return ids;
   }
   function spread(ids) { /* не ставим подряд два вопроса одного блока, если можно */
     var out = [], rest = ids.slice();
@@ -561,6 +576,47 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     var lc = chapterFor(sec.id);
     if (lc) body.push(act('Лекция по теме', lc.name + ' · слайды ' + lc.a + '–' + lc.b, 'book', function () { closeSheet(); openLecture(lc.id, 0); }));
     openSheet(sec.name, body);
+  }
+  /* ---------- Поиск по всему приложению ---------- */
+  function norm(t) { return String(t || '').toLowerCase().replace(/ё/g, 'е'); }
+  function snip(text, words) {
+    var n = norm(text), pos = -1; for (var i = 0; i < words.length; i++) { var k = n.indexOf(words[i]); if (k >= 0 && (pos < 0 || k < pos)) pos = k; }
+    if (pos < 0) pos = 0; var a = Math.max(0, pos - 40), b = Math.min(text.length, pos + 110);
+    return (a > 0 ? '…' : '') + text.slice(a, b).replace(/\s+/g, ' ') + (b < text.length ? '…' : '');
+  }
+  function searchSheet() {
+    var box = h('div', { class: 'pad', style: 'padding:0' }, []);
+    var inp = h('input', { class: 'search', type: 'search', placeholder: 'Что найти: якорь, МППСС, EPIRB, булинь…', 'aria-label': 'Поиск по приложению', autocomplete: 'off', style: 'width:100%' });
+    openSheet('Поиск', [inp, box]);
+    loadLib();
+    var tm = null;
+    inp.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(run, 180); });
+    setTimeout(function () { inp.focus(); }, 80);
+    function group(title, arr, mk) {
+      if (!arr.length) return;
+      box.appendChild(h('div', { class: 'sec', text: title + ' · ' + arr.length }));
+      var more = arr.length > 6;
+      arr.slice(0, 6).forEach(function (x) { box.appendChild(mk(x)); });
+      if (more) { var b = h('button', { class: 'btn ghost block', type: 'button', text: 'Показать ещё ' + Math.min(14, arr.length - 6) }); b.onclick = function () { arr.slice(6, 20).forEach(function (x) { box.insertBefore(mk(x), b); }); b.remove(); }; box.appendChild(b); }
+    }
+    function row(title, sub, fn) { return h('button', { class: 'menuitem', type: 'button', onclick: fn }, [h('span', {}, [h('b', { text: title }), h('span', { class: 's', text: sub })]), ic('chev')]); }
+    function run() {
+      var qs = inp.value.trim(); box.textContent = '';
+      if (qs.length < 2) { box.appendChild(h('p', { class: 'note', text: 'Ищет по вопросам и ответам, глоссарию, материалам и слайдам лекций. Достаточно части слова.' })); return; }
+      var words = norm(qs).split(/\s+/).filter(Boolean);
+      var has = function (txt) { var n = norm(txt); return words.every(function (w) { return n.indexOf(w) >= 0; }); };
+      var rq = Q.filter(function (q) { return q.a && has(q.q + ' ' + q.a); });
+      var rg = GL.filter(function (t) { return has(t.t + ' ' + t.b.map(function (b) { return b.p || ''; }).join(' ')); });
+      var rl = []; LEC.forEach(function (c) { c.pages.forEach(function (pg, i) { if (pg.t && has(pg.t)) rl.push({ c: c, i: i, pg: pg }); }); });
+      var rm = []; if (LIB) LIB.forEach(function (g) { g.items.forEach(function (it) { var tx = (it.p || []).join(' '); if (has(it.t + ' ' + tx)) rm.push({ g: g, it: it, tx: tx }); }); });
+      if (!rq.length && !rg.length && !rl.length && !rm.length) { box.appendChild(h('p', { class: 'note', text: 'Ничего не найдено. Попробуйте другое слово или его часть.' })); return; }
+      group('Глоссарий', rg, function (t) { return row(t.t, snip((t.b.filter(function (b) { return b.p; })[0] || { p: '' }).p, words), function () { termSheet(t); }); });
+      group('Вопросы', rq, function (q) { return row(q.q.length > 90 ? q.q.slice(0, 89) + '…' : q.q, 'Ответ: ' + (q.a.length > 80 ? q.a.slice(0, 79) + '…' : q.a), function () { var ids = [q.id].concat(rq.filter(function (z) { return z.id !== q.id; }).slice(0, 30).map(function (z) { return z.id; })); startSession({ mode: 'cards', title: 'Поиск: ' + qs, ids: ids, fresh: true }); }); });
+      group('Материалы', rm, function (x) { return row(x.it.t, x.g.name + ' · ' + snip(x.tx, words), function () { closeSheet(); openReader(x.it); }); });
+      group('Лекции', rl, function (x) { return row(x.c.name + ' · слайд ' + x.pg.n, snip(x.pg.t, words), function () { closeSheet(); openLecture(x.c.id, x.i); }); });
+      if (!LIB) box.appendChild(h('p', { class: 'note', text: 'Материалы ещё загружаются, повторите поиск через секунду.' }));
+    }
+    run();
   }
   function chapterFor(sid) { for (var i = 0; i < LEC.length; i++) if (LEC[i].sec.indexOf(sid) >= 0) return LEC[i]; return null; }
   function act(t, s, icon, fn) { return h('button', { class: 'menuitem', type: 'button', onclick: fn }, [h('span', {}, [h('b', { text: t }), h('span', { class: 's', text: s })]), ic('chev')]); }
@@ -1071,7 +1127,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     var app = document.getElementById('app'); app.textContent = '';
     app.appendChild(h('header', { class: 'top' }, [h('div', { class: 'in' }, [
       h('div', { class: 'brand' }, [h('div', { class: 'logo', text: 'SDK' }), h('div', {}, [h('b', { text: 'Подготовка к сдаче в ГИМС' }), h('span', { text: 'SDK EXPEDITIONS' })])]),
-      h('button', { class: 'ib', type: 'button', 'aria-label': 'Сменить тему', onclick: toggleTheme }, [ic('theme')])
+      h('div', { class: 'brow', style: 'display:flex;gap:8px' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Поиск по приложению', onclick: searchSheet }, [ic('search')]), h('button', { class: 'ib', type: 'button', 'aria-label': 'Сменить тему', onclick: toggleTheme }, [ic('theme')])])
     ])]));
     var main = h('main', {});
     if (!Q.length) main.appendChild(h('div', { class: 'pad in' }, [h('div', { class: 'skel' }), h('div', { class: 'skel' })]));
