@@ -335,7 +335,8 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
 
   /* ---------- Состояние экранов ---------- */
   var TABS = ['home', 'theory', 'drive', 'gloss', 'progress'];
-  var S = { tv: 'q', lq: '', tab: 'home', bank: 'mt', gq: '', gcat: 'Все', sim: null };
+  var VER = 'core'; try { if (localStorage.getItem('gims-ver') === 'all') VER = 'all'; } catch (e) {}
+  var S = { tv: 'q', lv: 'b', lq: '', tab: 'home', bank: 'mt', gq: '', gcat: 'Все', sim: null };
   function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
   var sheetEl = null;
   function openSheet(title, body) {
@@ -601,6 +602,11 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
     ]));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
+    el.appendChild(h('div', { class: 'card' }, [
+      h('b', { text: 'Версия вопросов' }),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px' }, [['core', 'Основная · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
+      h('p', { class: 'note', text: VER === 'all' ? 'Показаны все вопросы, включая добавленные из дополнительных материалов. Прогресс сохраняется.' : 'Основная версия: 1 173 вопроса, как в «Школе ГИМС для Ани». Расширенная включает все добавленные позже вопросы. Прогресс сохраняется при переключении.' })
+    ]));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
     el.appendChild(h('div', { class: 'card' }, [
@@ -882,6 +888,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       h('p', { class: 'note', text: 'Темы взяты из билетов яхтенной школы (15 билетов по 10 вопросов). Вопросов с проверенными ответами по яхтам в материалах пока нет, поэтому тестов по ним нет. Темы со ссылкой открывают подходящую лекцию, у остальных лекций в материалах нет.' })]
       .concat(YT.map(function (t) { return t[1] ? h('button', { class: 'menuitem', type: 'button', onclick: function () { openLecture(t[1], 0); } }, [h('span', {}, [h('b', { text: t[0] }), h('span', { class: 's', text: 'лекция: ' + lecById[t[1]].name })]), ic('chev')]) : h('div', { class: 'menuitem', style: 'grid-template-columns:1fr' }, [h('span', {}, [h('b', { text: t[0] }), h('span', { class: 's', text: 'лекции нет, ответы неизвестны' })])]); })));
     el.appendChild(yc);
+    el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Вид лекций' }, [['b', 'Кратко'], ['f', 'Подробно · 243 слайда']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.lv === x[0]), text: x[1], onclick: function () { S.lv = x[0]; render(); } }); })));
     el.appendChild(q); el.appendChild(list);
     el.appendChild(h('p', { class: 'note', text: 'Слайды базового курса Poseidon School. Главы названы по темам слайдов. Подготовка к экзамену строится по вопросам, лекции помогают понять ответы.' }));
     function fill() {
@@ -896,12 +903,42 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
         if (!n) list.appendChild(h('p', { class: 'note', text: 'Ничего не найдено. Текст есть не на всех слайдах, часть слайдов состоит из рисунков.' }));
         return;
       }
+      if (S.lv === 'b') {
+        list.appendChild(h('p', { class: 'note', text: 'Краткий конспект занятий Poseidon: по одной главной мысли со слайда, текст взят из слайдов без изменений. Нажмите на мысль, чтобы открыть слайд целиком.' }));
+        LEC.forEach(function (c) { var n = briefOf(c).length; list.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { openBrief(c.id); } }, [h('span', {}, [h('b', { text: c.name }), h('span', { class: 's', text: n + ' ' + plural(n, 'пункт', 'пункта', 'пунктов') + ' · слайды ' + c.a + '–' + c.b })]), ic('chev')])); });
+        return;
+      }
       LEC.forEach(function (c) {
         var seen = (ST.lec && ST.lec[c.id]) || 0, tot = c.pages.length;
         list.appendChild(h('button', { class: 'menuitem', type: 'button', onclick: function () { openLecture(c.id, Math.min(seen, tot - 1)); } }, [h('span', {}, [h('b', { text: c.name }), h('span', { class: 's', text: tot + ' ' + plural(tot, 'слайд', 'слайда', 'слайдов') + (seen ? ' · просмотрено ' + Math.min(seen, tot) : '') }), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(Math.min(seen, tot) / tot * 100) + '%' })])]), ic('chev')]));
       });
     }
     fill(); return el;
+  }
+  function briefOf(c) {
+    var out = [], seenT = {};
+    c.pages.forEach(function (p, i) {
+      if (!p.t || p.n === 1) return;
+      var f = p.t.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«])/)[0].trim();
+      if (f.length < 35) return;
+      if (f.length > 230) { f = f.slice(0, 230); f = f.slice(0, f.lastIndexOf(' ')) + '…'; }
+      var k = f.toLowerCase(); if (seenT[k]) return; seenT[k] = 1;
+      out.push({ t: f, i: i, n: p.n });
+    });
+    return out;
+  }
+  function openBrief(id) {
+    var c = lecById[id]; if (!c) return; closeSheet();
+    var pts = briefOf(c);
+    if (lecEl) lecEl.remove();
+    lecEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': c.name });
+    document.body.appendChild(lecEl); document.body.style.overflow = 'hidden';
+    var close = function () { if (lecEl) { lecEl.remove(); lecEl = null; } document.body.style.overflow = ''; render(); };
+    lecEl.appendChild(h('div', { class: 'wrap' }, [
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: close }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: 'Кратко · ' + (c.name.length > 26 ? c.name.slice(0, 25) + '…' : c.name) }), h('span', { text: pts.length + ' пунктов' })])])])]),
+      h('div', { class: 'pq in' }, [h('div', { class: 'lhead' }, [h('span', { class: 'chip', text: c.name }), h('span', { class: 'num', text: 'Слайды ' + c.a + '–' + c.b })]),
+        h('ul', { class: 'lpts' }, pts.map(function (x) { return h('li', { style: 'cursor:pointer', onclick: function () { openLecture(id, x.i); } }, [x.t, h('span', { class: 'note', style: 'display:block;margin-top:4px', text: 'слайд ' + x.n + ' →' })]); }))])
+    ]));
   }
   var lecEl = null, L = null;
   function openLecture(id, i) {
@@ -1053,7 +1090,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     render();
   }
   render();
-  Promise.all([fetch('data/bank.json').then(function (r) { return r.json(); }), fetch('data/gloss.json').then(function (r) { return r.json(); }), fetch('data/lectures.json').then(function (r) { return r.json(); })])
+  Promise.all([fetch(VER === 'all' ? 'data/bank.json' : 'data/bank-core.json').then(function (r) { return r.json(); }), fetch('data/gloss.json').then(function (r) { return r.json(); }), fetch('data/lectures.json').then(function (r) { return r.json(); })])
     .then(function (r) { init(r[0], r[1], r[2]); })
     .catch(function () { var app = document.getElementById('app'); app.appendChild(h('div', { class: 'in pad' }, [h('div', { class: 'card' }, [h('b', { text: 'Не удалось загрузить вопросы' }), h('p', { class: 'note', text: 'Обновите страницу. Если ошибка повторяется, откройте приложение заново по ссылке.' })])])); });
   window.__gen = function (id) { var q = byId[id]; return q ? { q: q.q, a: q.a, o: genOptions(q).opts } : null; };
