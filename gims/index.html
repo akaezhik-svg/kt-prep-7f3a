@@ -306,6 +306,10 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       var dd = shuffle(q.d).slice(0, 3);
       if (dd.length >= 2) return { kind: 'x', opts: shuffle(dd.concat([q.a])), key: [q.a] };
     }
+    if (/^[«"“]?[А-Га-г][»"”]?\)?\.?(\s*(,|и|или)\s*[«"“]?[А-Га-г][»"”]?\)?\.?)*$/.test(q.a.trim())) {
+      var ks = (q.a.toUpperCase().match(/[А-Г]/g) || []).filter(function (c, i, ar) { return ar.indexOf(c) === i; });
+      var abc = ['А', 'Б', 'В', 'Г']; return { kind: 'l', opts: abc, key: ks };
+    }
     if (/^[А-ЯA-Z]$/.test(q.a.trim())) { return { kind: 'l', opts: ['А', 'Б', 'В', 'Г'], key: [q.a.trim()] }; }
     var unitOf = function (t) { t = t.toLowerCase(); return /градус|°/.test(t) ? 'deg' : /мил|метр|\d\s?м\b|км\b|кабельт/.test(t) ? 'dist' : /мин|час|сек|сутк|дн/.test(t) ? 'time' : /узл|км\/ч/.test(t) ? 'spd' : /кг|тонн|%/.test(t) ? 'mass' : ''; };
     var qn = norm(q.q), seen = {}; seen[norm(q.a)] = 1;
