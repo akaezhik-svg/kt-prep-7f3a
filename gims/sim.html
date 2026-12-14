@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .track{position:relative;background:var(--btn);border:1px solid var(--line);border-radius:999px;touch-action:none}
 .track.h{height:52px}
 .track{background:rgba(10,26,51,.45)}
-.track.v{height:110px;width:56px}
+.track.v{height:104px;width:54px}.track.v .thumb{width:46px;height:46px;font-size:12px}.track .neu{position:absolute;left:6px;right:6px;top:50%;height:3px;background:var(--red,#d4283a);opacity:.8;border-radius:2px}
 .track .thumb{position:absolute;width:58px;height:58px;border-radius:50%;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .track.h .thumb{top:2px;left:50%;transform:translateX(-50%)}
 .track.v .thumb{left:2px;bottom:0;transform:translateY(50%)}
@@ -160,8 +160,8 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="tlabel">Рулевое колесо: влево или вправо</div>
       </div>
       <div>
-        <div class="track v" id="thrTrack"><div class="thumb">ХОД</div></div>
-        <div class="tlabel">Газ</div>
+        <div class="track v" id="thrTrack"><div class="neu"></div><div class="thumb">ХОД</div></div>
+        <div class="tlabel"><b id="gearLbl">Вперёд</b></div>
       </div>
     </div>
     <div class="whl" id="whl" hidden>
@@ -169,12 +169,12 @@ button{font:inherit;color:inherit;cursor:pointer}
         <circle r="86" fill="rgba(10,26,51,.35)" stroke="#fff" stroke-width="10"/><circle r="86" fill="none" stroke="#0b3a8a" stroke-width="4"/>
         <g stroke="#fff" stroke-width="8" stroke-linecap="round"><line x1="0" y1="-80" x2="0" y2="80"/><line x1="-80" y1="0" x2="80" y2="0"/><line x1="-56" y1="-56" x2="56" y2="56"/><line x1="56" y1="-56" x2="-56" y2="56"/></g>
         <circle r="22" fill="#d4283a" stroke="#fff" stroke-width="4"/><rect x="-7" y="-98" width="14" height="22" rx="4" fill="#d4283a"/></g></svg></div>
-      <div class="thr"><div class="val"><small>Ход</small><span id="thrVal2">60</span>%</div><button id="thrUp2" type="button" aria-label="Прибавить ход">+</button><button id="thrDn2" type="button" aria-label="Убавить ход">−</button></div>
+      <div class="thr"><div class="val"><small>Ход</small><span id="thrVal2">60%</span></div><button id="thrUp2" type="button" aria-label="Прибавить ход">+</button><button id="thrDn2" type="button" aria-label="Убавить ход">−</button></div>
     </div>
     <div class="cmf" id="cmf" hidden>
       <button class="pad" id="padL" type="button" aria-label="Руль влево"><div>◀<span>Влево</span></div></button>
       <div class="thr">
-        <div class="val"><small>Ход</small><span id="thrVal">60</span>%</div>
+        <div class="val"><small>Ход</small><span id="thrVal">60%</span></div>
         <button id="thrUp" type="button" aria-label="Прибавить ход">+</button>
         <button id="thrDn" type="button" aria-label="Убавить ход">−</button>
       </div>
@@ -261,7 +261,8 @@ const BOATS={
   motor:{name:'катер',vmax:9,turn:42,acc:2.0,eye:1.9,rule:'power'},
   sail:{name:'парусник',vmax:4.6,turn:24,acc:0.7,eye:1.7,rule:'sail'}
 };
-const own={x:0,z:0,h:0,v:0,thr:.6,steer:0,steerCmd:0,padDir:0};
+const own={x:0,z:0,h:0,v:0,thr:.6,thrCmd:.6,gear:'F',nT:0,steer:0,steerCmd:0,padDir:0};
+const REV=.45; // задний ход: максимум 45% от переднего
 const S={state:'idle',sc:null,n:0,ok:0,total:0,fails:[],time:'day',t:0,keys:{},river:null,hornLog:[]};
 
 /* ============================================================ three.js setup */
@@ -521,6 +522,37 @@ function makeVessel(type){
     const mast=cyl(.06,.06,3.4,0x333333,3.3);mast.position.z=-3;g.add(mast);
     lights.push(mkLight(g,0,5.1,-3,COL.white,null));
     const b=ball(.4,BLK,4.4);b.position.z=-3;g.add(b);day=[b];
+  }else if(type==='war'){
+    g.add(new THREE.Mesh(hullGeo(34,7,3),mat(0x7d8892)));
+    const sup=new THREE.Mesh(new THREE.BoxGeometry(5,3.4,10),mat(0x939ea8));sup.position.set(0,4.6,2);g.add(sup);
+    const br=new THREE.Mesh(new THREE.BoxGeometry(4,2,4),mat(0xa4aeb7));br.position.set(0,7.4,-1);g.add(br);
+    const gun=cyl(.5,.7,1.4,0x5a636b,3.6);gun.position.z=-9;g.add(gun);
+    const m1=cyl(.12,.12,8,0x333333,9);m1.position.z=-1;g.add(m1);
+    lights.push(mkLight(g,0,13,-1,COL.white,SEC.mast));lights.push(mkLight(g,0,10.5,6,COL.white,SEC.mast));
+    lights.push(mkLight(g,-3.2,6.6,-4,COL.red,SEC.red));lights.push(mkLight(g,3.2,6.6,-4,COL.green,SEC.green));lights.push(mkLight(g,0,4.2,17,COL.white,SEC.stern));
+  }else if(type==='diver'){
+    g.add(new THREE.Mesh(hullGeo(12,4,1.6),mat(0xe9d02b)));
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.6,3),mat(0xf0f0f0));cab.position.set(0,2.4,2);g.add(cab);
+    const mast=cyl(.09,.09,8,0x333333,5.5);mast.position.z=-1;g.add(mast);
+    lights.push(mkLight(g,0,9.4,-1,COL.red,null));lights.push(mkLight(g,0,8.4,-1,COL.white,null));lights.push(mkLight(g,0,7.4,-1,COL.red,null));
+    lights.push(mkLight(g,-1.7,2.6,-2.4,COL.red,SEC.red));lights.push(mkLight(g,1.7,2.6,-2.4,COL.green,SEC.green));lights.push(mkLight(g,0,2.2,5.6,COL.white,SEC.stern));
+    const b1=ball(.5,BLK,9.5),d1=cone(.55,.8,BLK,8.4,true),d2=cone(.55,.8,BLK,9.0),b2=ball(.5,BLK,7.5);for(const o of[b1,d1,d2,b2])o.position.z=-1;g.add(b1,d1,d2,b2);
+    const fb=new THREE.Mesh(new THREE.BoxGeometry(.06,1.2,.9),new THREE.MeshLambertMaterial({color:0x1d4fa8}));fb.position.set(0,5.6,.6);g.add(fb);
+    const fw=new THREE.Mesh(new THREE.BoxGeometry(.07,1.2,.9),new THREE.MeshLambertMaterial({color:0xffffff}));fw.position.set(0,5.6,-.3);g.add(fw);
+    day=[b1,d1,d2,b2,fb,fw];
+  }else if(type==='distress'){
+    g.add(new THREE.Mesh(hullGeo(10,3.2,1.3),mat(0xf4f6f7)));
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,3.6),mat(0xdfe6ea));cab.position.set(0,1.9,.8);g.add(cab);
+    const mast=cyl(.07,.07,3.4,0x333333,3.8);mast.position.z=-.6;g.add(mast);
+    lights.push(mkLight(g,0,5.6,-.6,COL.red,null,[.5,1.6]));
+    lights.push(mkLight(g,0,4.4,-.6,COL.white,null));
+    const fl=new THREE.Mesh(new THREE.BoxGeometry(.06,1.5,1.5),new THREE.MeshLambertMaterial({color:0xff7a00}));fl.position.set(0,5.3,-.6);g.add(fl);
+    const bl=ball(.6,BLK,3.9);bl.position.z=-.6;bl.position.y=6.6;g.add(bl);day=[fl,bl];
+  }else if(type==='mob'){
+    const ring=cyl(.9,.9,.35,0xff7a00,.2);g.add(ring);const r2=cyl(.45,.45,.4,0xf4f6f7,.2);g.add(r2);
+    const pole=cyl(.04,.04,3,0x333333,1.7);g.add(pole);
+    const fl=new THREE.Mesh(new THREE.BoxGeometry(.05,.9,1.1),new THREE.MeshLambertMaterial({color:0xff7a00}));fl.position.set(0,3.6,.55);g.add(fl);
+    lights.push(mkLight(g,0,3.4,0,COL.white,null,[.12,1.1]));day=[fl];
   }
   for(const o of day)o.scale.set(1.5,1.5,1.5);
   const D={ram:[16,4.5,2],cbd:[22,5.5,2.4],aground:[14,4,1.6],ship:[40,8,3.5],power:[10,3.2,1.3],sail:[9,2.8,1.1],fish:[24,6,2.6],nuc:[26,6.5,3],anchor:[12,3.6,1.4]}[type];
@@ -616,7 +648,12 @@ function vesselSpec(o){
   }else p=pickIntercept(rel,vt,rnd(-3,3));
   const obj=makeVessel(o.type);
   return {cat:o.cat,title:o.title,kind:'vessel',obj,x:p.x,z:p.z,vx:p.vx,vz:p.vz,h:p.c!==undefined?p.c:0,vt,
-    accept:o.accept,hint:o.hint,rule:o.rule,okTxt:o.okTxt,badTxt:o.badTxt,giveWay:!!o.giveWay,collR:['fish','nuc','ram','cbd','aground'].includes(o.type)?16:(o.type==='ship'?18:12),pass:'cpa'};
+    accept:o.accept,hint:o.hint,rule:o.rule,okTxt:o.okTxt,badTxt:o.badTxt,giveWay:!!o.giveWay,collR:['fish','nuc','ram','cbd','aground','diver'].includes(o.type)?16:((o.type==='ship'||o.type==='war')?18:12),pass:'cpa'};
+}
+function assistSpec(type,o){
+  const d=own.v*rnd(16,19)+60,p=placeAhead(d,rnd(-6,6)),obj=makeVessel(type);
+  return {cat:'Помощь',title:o.title,kind:'vessel',assist:true,stopR:o.stopR,obj,x:p.x,z:p.z,vx:0,vz:0,h:rnd(0,360),vt:0,
+    accept:c=>!c.collision&&c.assisted,hint:o.hint,rule:o.rule,okTxt:o.okTxt,badTxt:o.badTxt,giveWay:false,collR:o.collR,pass:'cpa'};
 }
 function markSpec(key,need,o){
   const obj=makeMark(key),d=own.v*rnd(10,13)*Math.max(1,3.5/Math.max(own.v,1)),p=placeAhead(d,o.lat!==undefined?o.lat:rnd(-3,3));
@@ -754,6 +791,22 @@ const CAT={
   vvpOver(){return vesselSpec({cat:'Обгон',title:'Обгон маломерного судна',type:'power',rel:[-3,3],vt:[2,3.2],
       accept:c=>!c.collision&&c.cpa>=9&&c.turn!=='R'&&(c.turn==='L'||c.slow),hint:'Впереди идёт медленное маломерное судно. Вы его догоняете.',rule:RULE.vvpOver,
       okTxt:'Вы обгоняете по левому борту обгоняемого. Верно.',badTxt:'Маломерное судно обгоняет другое маломерное по левому борту обгоняемого: нужно уходить влево, не вправо.'});},
+  diver(){return vesselSpec({cat:'Расхождение',title:'Судно с водолазами (подводные работы)',type:'diver',stationary:true,rel:[0,0],vt:[0,0],
+      accept:c=>anySide(c,30),hint:'Судно занято водолазными работами. Днём шар, ромб, шар друг над другом и жёсткая копия флага «А» (бело-синий), ночью красный, белый, красный огни.',rule:RULE.power,
+      okTxt:'Вы обошли судно с водолазами на большом расстоянии. Верно.',badTxt:'Судно, занятое подводными работами, ограничено в маневре, а рядом могут быть водолазы. Обойдите его заблаговременно и далеко, на малой скорости.'});},
+  warCross(){const s=BOATS[EFF.boat].rule==='sail';
+    return vesselSpec({cat:'Расхождение',title:'Военный корабль справа',type:'war',rel:[235,285],vt:[5,8],giveWay:s,
+      accept:s?keepCourse:(c=>!c.collision&&c.turn!=='L'&&(c.turn==='R'||c.slow)),hint:'Военный корабль пересекает курс справа. Правила расхождения для него те же, что и для остальных судов.',rule:s?RULE.sail:RULE.cross,
+      okTxt:s?'Парусному судну уступают, вы сохранили курс.':'Корабль справа, вы уступили и прошли за кормой.',badTxt:s?'Моторное судно уступает парусному, даже военное. Сохраняйте курс и скорость.':'МППСС-72 действует и для военных кораблей, преимуществ у них нет. Судно справа, значит уступать должны вы.'});},
+  warHead(){return vesselSpec({cat:'Расхождение',title:'Военный корабль навстречу',type:'war',rel:[176,184],vt:[5,8],
+      accept:c=>!c.collision&&c.turn==='R',hint:'Военный корабль идёт навстречу.',rule:RULE.head,
+      okTxt:'Разошлись левыми бортами, вы заранее отвернули вправо.',badTxt:'Встречные курсы: оба судна отворачивают вправо и расходятся левыми бортами.'});},
+  distress(){return assistSpec('distress',{title:'Судно подаёт сигнал бедствия',stopR:50,collR:12,
+      hint:'Впереди судно подаёт сигнал бедствия: красные огни или ракеты, днём оранжевое полотнище с шаром. Подойдите осторожно, сбавьте ход почти до остановки (задний ход через нейтраль).',rule:'Капитан обязан оказать помощь людям, терпящим бедствие. Подходите на малом ходу, не создавайте волну, остановитесь в безопасном расстоянии от судна.',
+      okTxt:'Вы подошли на малом ходу и остановились рядом: помощь можно оказывать.',badTxt:'Судно просит помощи. Нужно подойти осторожно, снизить ход почти до остановки и остановиться рядом, не столкнувшись и не пройдя мимо.'});},
+  mob(){return assistSpec('mob',{title:'Человек за бортом',stopR:22,collR:2.5,
+      hint:'Впереди оранжевый круг: человек за бортом. Сбавьте ход, подойдите осторожно и остановитесь рядом. Не наезжайте на него, винт опасен.',rule:'При падении человека за борт нужно снизить ход, подойти к нему на малой скорости и остановить судно рядом, чтобы поднять на борт. Перед этим переведите рычаг в нейтраль, чтобы не задеть человека винтом.',
+      okTxt:'Вы подошли на малой скорости и остановились рядом. Верно.',badTxt:'Нужно сбавить ход, подойти к человеку без столкновения и остановиться рядом. Нельзя проходить мимо и нельзя наезжать.'});},
   vvpEdge(){
     const down=S.riverDown, red=Math.random()<.5, k=red?'latP':'latS';
     // red = right edge by the flow; downstream it is on our right, upstream on our left
@@ -774,8 +827,8 @@ function cardFactory(key){
   return CAT.card(key,m[0],m[1],m[2],m[3]);
 }
 const POOLS={
-  sea:()=>['latP','latS','N','E','S','W','iso','spec','safe','crossStbd','crossPort','head','overtake','sailTarget','fishing','nuc','anchor','ram','cbd','aground','shipCrossS','shipHead'],
-  inland:()=>['vvpMeet','vvpCross','vvpCrossL','vvpSail','vvpOver','vvpEdge','vvpEdge','nuc','anchor','vvpShipMeet','vvpShipCross','vvpShipCrossL','vvpCrossFast']
+  sea:()=>['latP','latS','N','E','S','W','iso','spec','safe','crossStbd','crossPort','head','overtake','sailTarget','fishing','nuc','anchor','ram','cbd','aground','shipCrossS','shipHead','diver','warCross','warHead','distress','mob'],
+  inland:()=>['vvpMeet','vvpCross','vvpCrossL','vvpSail','vvpOver','vvpEdge','vvpEdge','nuc','anchor','vvpShipMeet','vvpShipCross','vvpShipCrossL','vvpCrossFast','distress','mob']
 };
 function filterPool(list){
   const sail=BOATS[EFF.boat].rule==='sail';
@@ -800,7 +853,7 @@ function nextScenario(){
   rollEff();if(builtBoat!==EFF.boat){buildCockpit(EFF.boat);builtBoat=EFF.boat;}
   const b=BOATS[EFF.boat];
   applyTOD(pickTime(),pickWx());
-  own.x=0;own.z=0;own.v=b.vmax*.6;own.thr=.6;own.steer=0;own.steerCmd=0;
+  own.x=0;own.z=0;own.v=b.vmax*.6;own.thr=.6;own.thrCmd=.6;own.gear='F';own.nT=0;own.steer=0;own.steerCmd=0;
   S.hornLog.length=0;
   let key;
   const pool=filterPool(POOLS[EFF.waters]());
@@ -826,7 +879,7 @@ function nextScenario(){
 function resolve(reason){
   const sc=S.sc;if(!sc||sc.res)return;
   const turn=sc.lastT||(sc.maxR>=15&&sc.maxR>=sc.maxL?'R':(sc.maxL>=15?'L':null)); // counts the LAST decision, not the first
-  const ctx={turn,slow:sc.minV<=.6,collision:reason==='collision'||sc.cpa<sc.collR,cpa:sc.cpa,markSide:sc.markSide,markDist:sc.markDist===undefined?99:sc.markDist,markDirOk:sc.markDirOk};
+  const ctx={turn,slow:sc.minV<=.6,collision:reason==='collision'||sc.cpa<sc.collR,assisted:!!sc.assisted,cpa:sc.cpa,markSide:sc.markSide,markDist:sc.markDist===undefined?99:sc.markDist,markDirOk:sc.markDirOk};
   if(sc.kind==='mark'&&sc.need&&sc.need.dir!==undefined&&sc.markDirOk===undefined)ctx.markDirOk=false;
   const ok=!!sc.accept(ctx);
   // signal bonus
@@ -864,6 +917,8 @@ function showSummary(){
 }
 
 /* ============================================================ per-frame simulation */
+const GL={F:'Вперёд',N:'Нейтраль',R:'Назад'};
+function thrTxt(){return own.gear==='N'?'Нейтр.':own.gear==='R'?'−'+Math.round(-own.thr*100)+'%':Math.round(own.thr*100)+'%';}
 function stepSim(dt){
   const b=BOATS[EFF.boat];
   // steering input blend
@@ -872,11 +927,16 @@ function stepSim(dt){
   if(own.padDir)target=own.padDir;
   const rate=Math.abs(target)>Math.abs(own.steer)?6:8;
   own.steer+=Math.max(-rate*dt,Math.min(rate*dt,target-own.steer));
-  if(S.keys.KeyW||S.keys.ArrowUp)own.thr=Math.min(1,own.thr+.6*dt);
-  if(S.keys.KeyS||S.keys.ArrowDown)own.thr=Math.max(0,own.thr-.6*dt);
-  const vt=b.vmax*own.thr;
+  if(S.keys.KeyW||S.keys.ArrowUp)own.thrCmd=Math.min(1,own.thrCmd+.6*dt);
+  if(S.keys.KeyS||S.keys.ArrowDown){const nv=own.thrCmd-.6*dt;own.thrCmd=(own.thrCmd>0&&nv<0)?0:Math.max(-1,nv);}
+  // реверс только через нейтраль: смена направления требует паузы в «Н» не менее 0,8 с
+  const want=own.thrCmd,ws=want>.04?'F':want<-.04?'R':'N';
+  if(ws==='N'){own.gear='N';own.nT=0;own.thr=0;}
+  else if(own.gear===ws){own.thr=want;}
+  else{own.gear!=='N'&&(own.nT=0);own.gear='N';own.nT+=dt;own.thr=0;if(own.nT>=.8){own.gear=ws;own.thr=want;}}
+  const vt=own.thr>=0?b.vmax*own.thr:b.vmax*REV*own.thr;
   own.v+=Math.max(-b.acc*dt,Math.min(b.acc*dt,vt-own.v));
-  const eff=Math.max(.25,Math.min(1,own.v/(b.vmax*.5)));
+  const eff=Math.max(.25,Math.min(1,Math.abs(own.v)/(b.vmax*.5)))*(own.v<0?.55:1)*(own.v<0?-1:1);
   own.h=wrap360(own.h+own.steer*b.turn*eff*dt);
   const f=fwd(own.h);own.x+=f.x*own.v*dt;own.z+=f.z*own.v*dt;
   if(S.river){ // keep inside river
@@ -902,6 +962,11 @@ function stepSim(dt){
   if(dist<sc.cpa)sc.cpa=dist;else if(sc.t>1.5&&dist>sc.cpa+4)sc.pastCpa=true;
   if(dist<sc.collR){resolve('collision');return;}
   const diverging=sc.t>3&&dist>sc.cpa+(sc.kind==='mark'?14:9);
+  if(sc.assist){
+    if(dist<sc.stopR&&Math.abs(own.v)<1.6){sc.stopT=(sc.stopT||0)+dt;if(sc.stopT>=2){sc.assisted=true;resolve('assist');return;}}else sc.stopT=0;
+    if(diverging&&sc.t>6){resolve('cpa');return;}
+    if(sc.t>150)resolve('timeout');return;
+  }
   if(sc.kind==='mark'){
     if(ahead<-2||diverging){
       sc.markSide=rc<0?'left':'right';sc.markDist=Math.abs(rc);
@@ -974,8 +1039,8 @@ function frame(ms){
   try{ambUpdate(simT);}catch(e){}
   $('hdg').textContent=String(Math.round(own.h)%360).padStart(3,'0')+'°';
   $('spd').textContent=(own.v*1.944).toFixed(1);
-  $('thrVal').textContent=Math.round(own.thr*100);
-  drawTape(own.h);syncSliders();window.__wheelStep&&window.__wheelStep();$('thrVal2').textContent=Math.round(own.thr*100);
+  $('thrVal').textContent=thrTxt();$('gearLbl')&&($('gearLbl').textContent=GL[own.gear]);
+  drawTape(own.h);syncSliders();window.__wheelStep&&window.__wheelStep();$('thrVal2').textContent=thrTxt();
 }
 
 /* sliders */
@@ -989,7 +1054,7 @@ function makeSlider(el,o){
   return ()=>{const f=(o.get()-o.min)/(o.max-o.min);if(o.vertical)thumb.style.bottom=(f*100)+'%';else thumb.style.left=(f*100)+'%';};
 }
 const syncSteer=makeSlider($('steerTrack'),{min:-1,max:1,spring:true,get:()=>own.steerCmd,set:v=>{own.steerCmd=Math.abs(v)<.06?0:v;}});
-const syncThr=makeSlider($('thrTrack'),{min:0,max:1,vertical:true,get:()=>own.thr,set:v=>{own.thr=v;}});
+const syncThr=makeSlider($('thrTrack'),{min:-1,max:1,vertical:true,get:()=>own.thrCmd,set:v=>{own.thrCmd=Math.abs(v)<.08?0:v;}});
 function syncSliders(){syncSteer();syncThr();}
 function holdPad(el,dir){
   const on=e=>{own.padDir=dir;el.classList.add('on');sfxUnlock();try{el.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();};
@@ -997,15 +1062,15 @@ function holdPad(el,dir){
   el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
 }
 holdPad($('padL'),-1);holdPad($('padR'),1);
-function stepThr(d){return e=>{own.thr=Math.max(0,Math.min(1,Math.round((own.thr+d)*100)/100));sfxUnlock();e.preventDefault();};}
+function stepThr(d){return e=>{const o=own.thrCmd,n=Math.round((o+d)*100)/100;own.thrCmd=(o>0&&n<0)||(o<0&&n>0)?0:Math.max(-1,Math.min(1,n));sfxUnlock();e.preventDefault();};}
 $('thrUp').addEventListener('pointerdown',stepThr(.2));$('thrDn').addEventListener('pointerdown',stepThr(-.2));
 
-const CTL=['btn','wheel','std'],CTLN={btn:'Кнопки',wheel:'Руль',std:'Ползунки'};
-let ctl=comfort?'btn':'std';try{const c=localStorage.getItem('gims-ctl');if(CTL.includes(c))ctl=c;}catch(e){}
+const CTL=['std','wheel','btn'],CTLN={btn:'Кнопки',wheel:'Руль',std:'Ползунки'};
+let ctl='std';try{const c=localStorage.getItem('gims-ctl2');if(CTL.includes(c))ctl=c;}catch(e){}
 function setCtl(m){
   ctl=m;comfort=m==='btn';$('std').hidden=m!=='std';$('cmf').hidden=m!=='btn';$('whl').hidden=m!=='wheel';
   $('btnComfort').textContent='Управление: '+CTLN[m];
-  try{localStorage.setItem('gims-ctl',m);}catch(e){}
+  try{localStorage.setItem('gims-ctl2',m);}catch(e){}
   own.padDir=0;own.steerCmd=0;
 }
 function setComfort(v){setCtl(v?'btn':'std');}
@@ -1052,7 +1117,7 @@ function ambUpdate(t){
   amb.rain.gain.setTargetAtTime(Math.min(.22,WXC.rain*.14),T,.3);
   amb.wind.gain.setTargetAtTime(Math.min(.2,WXC.wind/17*.18),T,.3);
   amb.eng.gain.setTargetAtTime(S.state==='run'||S.state==='idle'?.035+.05*sp:0,T,.2);
-  amb.eo.frequency.setTargetAtTime(38+sp*55+own.thr*25,T,.2);
+  amb.eo.frequency.setTargetAtTime(38+sp*55+Math.abs(own.thr)*25,T,.2);
 }
 const VOLS=[[1,'Звук ●●●'],[.4,'Звук ●●○'],[.15,'Звук ●○○'],[0,'Звук ✕']];let vi=0;
 $('btnSnd').addEventListener('click',()=>{vi=(vi+1)%VOLS.length;sndVol=VOLS[vi][0];sndOn=sndVol>0;$('btnSnd').textContent=VOLS[vi][1];sfxUnlock();});
@@ -1094,7 +1159,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 
 /* boot */
 setCtl(ctl);resize();applyTOD('day','clear');buildCockpit(EFF.boat);builtBoat=EFF.boat;own.h=40;
-window.__gims={S,own,CFG,startSession,stepSim,resolve,nextScenario,BOATS,makeVessel,COL};
+window.__gims={POOLS,S,own,CFG,startSession,stepSim,resolve,nextScenario,BOATS,makeVessel,COL};
 requestAnimationFrame(frame);
 })();
 </script>
