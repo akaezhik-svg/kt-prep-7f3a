@@ -589,7 +589,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     ]));
     el.appendChild(h('div', { class: 'card' }, [
       h('b', { text: 'Версия вопросов' }),
-      h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px' }, [['core', 'Основная (краткая) · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px;flex-wrap:wrap;overflow:visible' }, [['core', 'Основная (краткая) · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], style: 'white-space:nowrap;flex:0 0 auto', onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
       h('p', { class: 'note', text: VER === 'all' ? 'Показаны все вопросы, включая добавленные из дополнительных материалов. Прогресс сохраняется.' : 'Краткая версия: 1 173 основных вопроса. Расширенная включает все добавленные позже вопросы. Прогресс сохраняется при переключении.' })
     ]));
     // plan
