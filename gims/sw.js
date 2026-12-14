@@ -1,4 +1,4 @@
-const V='gims-school-v15';
+const V='gims-school-v16';
 const CORE=['./','index.html','sim.html','manifest.json','data/bank.json','data/bank-core.json','data/gloss.json','data/lectures.json','img/jet31.jpg','img/beach.jpg','img/sdk_w.png','img/sdk.png','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>0)))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});

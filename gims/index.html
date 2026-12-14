@@ -587,6 +587,11 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
         h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { startSession({ mode: 'cards', title: 'Занятие на сегодня', ids: todayIds() }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
       ])
     ]));
+    el.appendChild(h('div', { class: 'card' }, [
+      h('b', { text: 'Версия вопросов' }),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px' }, [['core', 'Основная (краткая) · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
+      h('p', { class: 'note', text: VER === 'all' ? 'Показаны все вопросы, включая добавленные из дополнительных материалов. Прогресс сохраняется.' : 'Краткая версия: 1 173 основных вопроса. Расширенная включает все добавленные позже вопросы. Прогресс сохраняется при переключении.' })
+    ]));
     // plan
     var date = h('input', { id: 'exam-date', type: 'date', value: ST.cfg.date || '', onchange: function () { ST.cfg.date = this.value || null; save(); render(); } });
     el.appendChild(h('div', { class: 'card' }, [
@@ -602,11 +607,6 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
     ]));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
-    el.appendChild(h('div', { class: 'card' }, [
-      h('b', { text: 'Версия вопросов' }),
-      h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px' }, [['core', 'Основная · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
-      h('p', { class: 'note', text: VER === 'all' ? 'Показаны все вопросы, включая добавленные из дополнительных материалов. Прогресс сохраняется.' : 'Основная версия: 1 173 вопроса, как в «Школе ГИМС для Ани». Расширенная включает все добавленные позже вопросы. Прогресс сохраняется при переключении.' })
-    ]));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
     el.appendChild(h('div', { class: 'card' }, [
