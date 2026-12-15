@@ -585,7 +585,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var day = Math.floor(Date.now() / 86400000), sec = secs[day % secs.length];
     return shuffle(bySec[sec]).slice(0, 5);
   }
-  function todayIds() {
+  function todayIds(mark) {
     /* занятие на час: из КАЖДОГО раздела берём вопросы по очереди (сначала на повторение, потом новые), разделы идут вперемешку */
     var due = dueIds(), nw = newIds(), per = perDayNew();
     var secs = [], by = {};
@@ -593,14 +593,25 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     due.forEach(function (id) { var q = byId[id]; if (q && q.a && by[q.s]) by[q.s].due.push(id); });
     nw.forEach(function (id) { var q = byId[id]; if (q && q.a && by[q.s]) by[q.s].nw.push(id); });
     Q.forEach(function (q) { if (q.a && by[q.s] && !ST.c[q.id] === false && by[q.s].due.indexOf(q.id) < 0) by[q.s].rest.push(q.id); });
-    secs.forEach(function (k) { by[k].due = shuffle(by[k].due); by[k].nw = shuffle(by[k].nw); by[k].rest = shuffle(by[k].rest); });
+    /* что показывали за последние 3 суток: такие вопросы ставим в конец очереди, чтобы не повторялись изо дня в день */
+    var nowT = Date.now(), TTL = 3 * 86400000, SH = ST.sh || {};
+    var fresh = function (id) { return !(SH[id] && nowT - SH[id] < TTL); };
+    secs.forEach(function (k) {
+      var g = by[k];
+      g.due = shuffle(g.due); g.nw = shuffle(g.nw); g.rest = shuffle(g.rest);
+      g.dueOld = g.due.filter(function (i) { return !fresh(i); }); g.due = g.due.filter(fresh);
+      g.restOld = g.rest.filter(function (i) { return !fresh(i); }); g.rest = g.rest.filter(fresh);
+    });
     var T = Math.max(30, Math.min(72, secs.length * 2)), newBudget = Math.max(per, secs.length * 2), usedNew = 0, out = [];
-    for (var pass = 0; pass < 4 && out.length < T; pass++) {
+    for (var pass = 0; pass < 6 && out.length < T; pass++) {
       shuffle(secs).forEach(function (k) {
         if (out.length >= T) return; var g = by[k], id = null;
         if (g.due.length) id = g.due.shift();
         else if (g.nw.length && usedNew < newBudget) { id = g.nw.shift(); usedNew++; }
-        else if (pass >= 2 && g.rest.length) id = g.rest.shift();
+        else if (pass >= 1 && g.rest.length) id = g.rest.shift();
+        else if (pass >= 2 && g.nw.length) { id = g.nw.shift(); usedNew++; }
+        else if (pass >= 3 && g.dueOld.length) id = g.dueOld.shift();
+        else if (pass >= 4 && g.restOld.length) id = g.restOld.shift();
         if (id) out.push({ id: id, k: k, p: pass });
       });
     }
@@ -610,6 +621,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var ids = seq.map(function (x) { return x.id; });
     var kb = keyedBlock(ids);
     if (kb.length) { var at = Math.min(ids.length, Math.max(2, Math.floor(ids.length / 3))); ids = ids.slice(0, at).concat(kb, ids.slice(at)); }
+    if (mark) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); ids.forEach(function (i) { m[i] = t0; }); Object.keys(m).forEach(function (i) { if (t0 - m[i] > 14 * 86400000) delete m[i]; }); save(); }
     return ids;
   }
   function spread(ids) { /* не ставим подряд два вопроса одного блока, если можно */
@@ -719,7 +731,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
         h('span', { class: 'label', text: 'Подготовка к аттестации ГИМС' }),
         h('div', { class: 'ring' }, [ringSvg(pc / 100), h('div', {}, [h('div', { class: 'pct' }, [String(pc), h('small', { text: '%' })]), h('p', { text: 'готовность по ' + num(Q.length) + ' вопросам' })])]),
         h('p', { text: next }),
-        h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { startSession({ mode: 'cards', title: 'Занятие на сегодня', ids: todayIds() }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
+        h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { startSession({ mode: 'cards', title: 'Занятие на сегодня', ids: todayIds(true) }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
       ])
     ]));
     el.appendChild(h('div', { class: 'card' }, [
@@ -1009,7 +1021,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   }
   function audioSheet() {
     var due = dueIds(), wr = wrongIds(), body = [h('p', { class: 'note', text: 'Приложение читает вслух вопрос, правильный ответ и пояснение. Можно слушать в наушниках, не глядя в экран. Вопросы с картинками пропускаются.' })];
-    body.push(act('Занятие на сегодня', 'новые вопросы и повторение', 'play', function () { audioSession(todayIds(), 'Слушать: сегодня'); }));
+    body.push(act('Занятие на сегодня', 'новые вопросы и повторение', 'play', function () { audioSession(todayIds(true), 'Слушать: сегодня'); }));
     if (wr.length) body.push(act('Мои ошибки', wr.length + ' ' + plural(wr.length, 'вопрос', 'вопроса', 'вопросов'), 'alert', function () { audioSession(shuffle(wr), 'Слушать: ошибки'); }));
     BK.forEach(function (b) { body.push(act(BANKS[b], 'вопросы этой темы', 'book', function () { audioSession(shuffle(Q.filter(function (q) { return inBank(q, b); }).map(function (q) { return q.id; })).slice(0, 60), 'Слушать: ' + BANKS[b]); })); });
     openSheet('Слушать в наушниках', body);
