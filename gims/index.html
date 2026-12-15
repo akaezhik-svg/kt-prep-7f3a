@@ -228,6 +228,8 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
 .sdm .kv>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.sdm .kv span{color:var(--muted)}.sdm .kv b{text-align:right}
 .sdm .l{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--teal);margin:10px 0 2px}.sdm ul{padding-left:18px;margin:4px 0;font-size:13px;line-height:1.4}
 .note.src{font-size:11px}
+.sdimgs{display:flex;gap:10px;overflow-x:auto;margin:8px 0;padding-bottom:4px}.sdimgs figure{margin:0;flex:none;width:230px}.sdimgs img{width:100%;border-radius:12px;display:block;background:#fff;border:1px solid var(--line)}.sdimgs figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.sdm summary .th{width:64px;height:40px;object-fit:contain;flex:none;background:#fff;border-radius:8px}.sdm summary b{flex:1}
 </style></head><body>
 
 <div id="app" class="app"></div>
@@ -377,7 +379,8 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   function sdModel(m) {
     var rows = [['Двигатель', m.eng + ' ' + m.hp + ' л.с.'], ['Впуск', m.intake], ['Мест', m.riders], ['Грузоподъёмность', m.wt], ['Топливо', m.fuel], ['Хранение', m.sto], ['Корпус', m.hull], ['Цвета', m.col.join('; ')]];
     return h('details', { class: 'card sdm' }, [
-      h('summary', {}, [h('b', { text: m.n }), h('span', { class: 'hp', text: m.hp + ' л.с.' })]),
+      h('summary', {}, [m.img ? h('img', { class: 'th', src: 'data/sd/' + m.img[0] + '.webp', alt: '', loading: 'lazy' }) : h('span'), h('b', { text: m.n }), h('span', { class: 'hp', text: m.hp + ' л.с.' })]),
+      m.img ? h('div', { class: 'sdimgs' }, m.img.map(function (f, i) { return h('figure', {}, [h('img', { src: 'data/sd/' + f + '.webp', alt: m.col[i] || m.n, loading: 'lazy' }), h('figcaption', { text: m.col[i] || '' })]); })) : h('span'),
       h('div', { class: 'kv' }, rows.map(function (r) { return h('div', {}, [h('span', { text: r[0] }), h('b', { text: r[1] })]); })),
       h('div', { class: 'l', text: 'Комплектация' }),
       h('ul', {}, m.feat.map(function (f) { return h('li', { text: f }); })),
@@ -392,6 +395,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     if (b.src) return h('p', { class: 'note src', text: 'Источники: ' + b.src });
     if (b.table) return sdTable(b.table);
     if (b.tl) return h('div', { class: 'tl' }, b.tl.map(function (x) { return h('div', {}, [h('b', { text: x[0] }), h('span', { text: x[1] })]); }));
+    if (b.img) return h('div', { class: 'sdimgs' }, b.img.map(function (f, i) { return h('figure', {}, [h('img', { src: 'data/sd/' + f + '.webp', alt: (b.cap && b.cap[i]) || '', loading: 'lazy' }), b.cap && b.cap[i] ? h('figcaption', { text: b.cap[i] }) : h('span')]); }));
     if (b.models) {
       var box = h('div', {}, []), last = '';
       SD.models.forEach(function (m) { if (m.fam !== last) { last = m.fam; box.appendChild(h('div', { class: 'sec', text: m.fam })); } box.appendChild(sdModel(m)); });
