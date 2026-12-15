@@ -407,7 +407,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var el = h('div', { class: 'pad in' }, []);
     if (!SD) { el.appendChild(h('div', { class: 'skel' })); loadSD().then(function () { if (S.tab === 'sd') render(); }); return el; }
     var cur = SD.sections.filter(function (x) { return x.id === S.sd; })[0] || SD.sections[0];
-    el.appendChild(h('div', { class: 'sdhead' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'На главную', onclick: function () { go('home'); } }, [ic('close')]), h('div', {}, [h('b', { text: 'Sea-Doo MY2027' }), h('span', { text: 'Гидроциклы: история, конструкция, модели, обслуживание' })])]));
+    el.appendChild(h('div', { class: 'sdhead' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'На главную', onclick: function () { go('home'); } }, [ic('close')]), h('div', {}, [h('b', { text: 'Sea-Doo: развитие компании' }), h('span', { text: 'Гидроциклы: история, конструкция, модели, обслуживание' })])]));
     el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Разделы Sea-Doo' }, SD.sections.map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(x.id === cur.id), text: x.t, onclick: function () { S.sd = x.id; render(); window.scrollTo(0, 0); } }); })));
     el.appendChild(h('div', { class: 'sec', text: cur.t }));
     el.appendChild(h('p', { class: 'note', text: cur.sub }));
@@ -753,7 +753,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       tile('wheel', 'Симулятор', '3D-тренажёр: огни, знаки, суда', function () { go('drive'); }),
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
     ]));
-    el.appendChild(act('Sea-Doo MY2027', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
+    el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
