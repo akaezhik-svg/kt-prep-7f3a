@@ -445,6 +445,8 @@ const MARKS={
   build(g){g.add(cyl(1.2,1.4,.9,RED,.3));g.add(cyl(.45,.45,1.2,BLK,1.4));g.add(cyl(.45,.45,1.2,RED,2.6));g.add(cyl(.45,.45,1.2,BLK,3.8));g.add(ball(.5,BLK,5.0));g.add(ball(.5,BLK,6.0));return 6.8;}},
  safe:{label:'Знак безопасных вод',light:{c:COL.white,p:[2,8],txt:'белый, один длинный проблеск каждые 10 с (LFl 10s)'},
   build(g){g.add(cyl(1.2,1.4,.9,RED,.3));g.add(cyl(.9,.9,.9,WHT,1.2));g.add(cyl(.9,.9,.9,RED,2.1));g.add(cyl(.9,.9,.9,WHT,3.0));g.add(cyl(.12,.12,1,BLK,4.0));g.add(ball(.6,RED,4.9));return 5.6;}},
+ wreck:{label:'Знак новой опасности (затонувшее судно)',light:{c:0x2a6aff,p:[1,1],txt:'синий проблесковый (по стандарту чередуется с жёлтым)'},
+  build(g){g.add(cyl(1.2,1.4,.9,YEL,.3));g.add(cyl(.5,.5,2.2,YEL,1.8));for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.16,2.2,.2),mat(0x1d4fa8));const a=i*Math.PI/2;b.position.set(Math.sin(a)*.5,1.8,Math.cos(a)*.5);b.rotation.y=a;g.add(b);}g.add(cyl(.12,.12,1.4,BLK,3.6));g.add(cyl(.9,.9,.2,0x1d4fa8,4.4));return 5.0;}},
  spec:{label:'Специальный знак (жёлтый)',light:{c:COL.yellow,p:[.5,5.5],txt:'жёлтый проблесковый Fl Y'},
   build(g){g.add(cyl(1.1,1.3,.9,YEL,.3));g.add(cyl(.8,.8,2.2,YEL,1.8));g.add(cyl(.12,.12,1.2,BLK,3.5));
    const a=new THREE.Mesh(new THREE.BoxGeometry(.2,1.4,.2),mat(YEL));a.position.y=4.5;a.rotation.z=Math.PI/4;g.add(a);
@@ -457,7 +459,7 @@ function makeMark(key){
 }
 
 /* ============================================================ vessels */
-function makeVessel(type){
+function makeVessel(type,opt){
   const g=new THREE.Group(),lights=[];let day=[];
   if(type==='power'){
     const hull=new THREE.Mesh(hullGeo(10,3.2,1.3),mat(0xf4f6f7));g.add(hull);
@@ -540,6 +542,44 @@ function makeVessel(type){
     const fb=new THREE.Mesh(new THREE.BoxGeometry(.06,1.2,.9),new THREE.MeshLambertMaterial({color:0x1d4fa8}));fb.position.set(0,5.6,.6);g.add(fb);
     const fw=new THREE.Mesh(new THREE.BoxGeometry(.07,1.2,.9),new THREE.MeshLambertMaterial({color:0xffffff}));fw.position.set(0,5.6,-.3);g.add(fw);
     day=[b1,d1,d2,b2,fb,fw];
+  }else if(type==='swbuoy'){
+    const bl=new THREE.Mesh(new THREE.SphereGeometry(.8,10,8),mat(0xf2c200));bl.position.y=.5;g.add(bl);
+  }else if(type==='tug'){
+    g.add(new THREE.Mesh(hullGeo(14,4.6,1.8),mat(0x1d4fa8)));
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(3,2.4,4),mat(0xf0f0f0));cab.position.set(0,3,-1);g.add(cab);
+    const mast=cyl(.1,.1,6,0x333333,6.5);mast.position.z=-1;g.add(mast);
+    lights.push(mkLight(g,0,9.6,-1,COL.white,SEC.mast));lights.push(mkLight(g,0,8.4,-1,COL.white,SEC.mast));
+    lights.push(mkLight(g,-2.1,3,-3.8,COL.red,SEC.red));lights.push(mkLight(g,2.1,3,-3.8,COL.green,SEC.green));
+    lights.push(mkLight(g,0,2.6,6.7,COL.white,SEC.stern));lights.push(mkLight(g,0,3.6,6.7,COL.yellow,SEC.stern));
+    const ln=cyl(.07,.07,34,0x222222,.5);ln.rotation.x=Math.PI/2;ln.position.set(0,.5,24);g.add(ln);
+    const bg=new THREE.Mesh(hullGeo(34,9,2.2),mat(0x5a4a3a));bg.position.z=48;g.add(bg);
+    const bt=new THREE.Mesh(new THREE.BoxGeometry(6,2,24),mat(0x3d3d3d));bt.position.set(0,2.2,48);g.add(bt);
+    lights.push(mkLight(g,0,3.4,64,COL.white,null));
+  }else if(type==='pilot'){
+    g.add(new THREE.Mesh(hullGeo(11,3.4,1.4),mat(0xf4f6f7)));
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.4,3.4),mat(0xdfe6ea));cab.position.set(0,2,.6);g.add(cab);
+    const mast=cyl(.07,.07,3.4,0x333333,4.2);mast.position.z=-.6;g.add(mast);
+    lights.push(mkLight(g,0,6.2,-.6,COL.white,null));lights.push(mkLight(g,0,5.2,-.6,COL.red,null));
+    lights.push(mkLight(g,-1.4,2,-2.5,COL.red,SEC.red));lights.push(mkLight(g,1.4,2,-2.5,COL.green,SEC.green));lights.push(mkLight(g,0,1.9,5,COL.white,SEC.stern));
+    const fr=new THREE.Mesh(new THREE.BoxGeometry(.06,1.2,.9),new THREE.MeshLambertMaterial({color:0xd4283a}));fr.position.set(0,5.6,.2);g.add(fr);
+    const fw=new THREE.Mesh(new THREE.BoxGeometry(.07,1.2,.9),new THREE.MeshLambertMaterial({color:0xffffff}));fw.position.set(0,5.6,-.7);g.add(fw);day=[fr,fw];
+  }else if(type==='dredge'){
+    const gs=(opt&&opt.gSide)||1;
+    g.add(new THREE.Mesh(hullGeo(22,6,2.2),mat(0x7a5a2a)));
+    const cab=new THREE.Mesh(new THREE.BoxGeometry(4,2.6,5),mat(0xe8e8e8));cab.position.set(0,3.6,5);g.add(cab);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(1,1,14),mat(0x555555));arm.position.set(0,5.2,-3);arm.rotation.x=-.2;g.add(arm);
+    const mast=cyl(.12,.12,9,0x333333,7);mast.position.z=-1;g.add(mast);
+    lights.push(mkLight(g,0,11.4,-1,COL.red,null));lights.push(mkLight(g,0,10.4,-1,COL.white,null));lights.push(mkLight(g,0,9.4,-1,COL.red,null));
+    // со стороны препятствия два красных, со стороны прохода два зелёных
+    lights.push(mkLight(g,-gs*3.6,8.6,-1,COL.red,null));lights.push(mkLight(g,-gs*3.6,7.4,-1,COL.red,null));
+    lights.push(mkLight(g,gs*3.6,8.6,-1,COL.green,null));lights.push(mkLight(g,gs*3.6,7.4,-1,COL.green,null));
+    lights.push(mkLight(g,-2.4,3,-4,COL.red,SEC.red));lights.push(mkLight(g,2.4,3,-4,COL.green,SEC.green));lights.push(mkLight(g,0,3,10.5,COL.white,SEC.stern));
+    const b1=ball(.55,BLK,11.4),d1=cone(.6,.9,BLK,10.0,true),d2=cone(.6,.9,BLK,10.9),b2=ball(.55,BLK,9.2);for(const o of[b1,d1,d2,b2])o.position.z=-1;g.add(b1,d1,d2,b2);
+    const o1=ball(.5,BLK,8.8),o2=ball(.5,BLK,7.5);o1.position.x=o2.position.x=-gs*3.6;o1.position.z=o2.position.z=-1;
+    const c1=cone(.5,.8,BLK,8.8,true),c2=cone(.5,.8,BLK,8.4),c3=cone(.5,.8,BLK,7.6,true),c4=cone(.5,.8,BLK,7.2);
+    // ромбы со стороны прохода: сдвигаем по x
+    for(const q of[c1,c2,c3,c4])q.position.set(gs*3.6,q.position.y,-1);
+    g.add(o1,o2,c1,c2,c3,c4);day=[b1,d1,d2,b2,o1,o2,c1,c2,c3,c4];
   }else if(type==='distress'){
     g.add(new THREE.Mesh(hullGeo(10,3.2,1.3),mat(0xf4f6f7)));
     const cab=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,3.6),mat(0xdfe6ea));cab.position.set(0,1.9,.8);g.add(cab);
@@ -648,7 +688,7 @@ function vesselSpec(o){
   }else p=pickIntercept(rel,vt,rnd(-3,3));
   const obj=makeVessel(o.type);
   return {cat:o.cat,title:o.title,kind:'vessel',obj,x:p.x,z:p.z,vx:p.vx,vz:p.vz,h:p.c!==undefined?p.c:0,vt,
-    accept:o.accept,hint:o.hint,rule:o.rule,okTxt:o.okTxt,badTxt:o.badTxt,giveWay:!!o.giveWay,collR:['fish','nuc','ram','cbd','aground','diver'].includes(o.type)?16:((o.type==='ship'||o.type==='war')?18:12),pass:'cpa'};
+    accept:o.accept,hint:o.hint,rule:o.rule,okTxt:o.okTxt,badTxt:o.badTxt,giveWay:!!o.giveWay,collR:o.collR||['fish','nuc','ram','cbd','aground','diver'].includes(o.type)?16:((o.type==='ship'||o.type==='war')?18:12),pass:'cpa'};
 }
 function assistSpec(type,o){
   const d=own.v*rnd(16,19)+60,p=placeAhead(d,rnd(-6,6)),obj=makeVessel(type);
@@ -807,6 +847,47 @@ const CAT={
   mob(){return assistSpec('mob',{title:'Человек за бортом',stopR:22,collR:2.5,
       hint:'Впереди оранжевый круг: человек за бортом. Сбавьте ход, подойдите осторожно и остановитесь рядом. Не наезжайте на него, винт опасен.',rule:'При падении человека за борт нужно снизить ход, подойти к нему на малой скорости и остановить судно рядом, чтобы поднять на борт. Перед этим переведите рычаг в нейтраль, чтобы не задеть человека винтом.',
       okTxt:'Вы подошли на малой скорости и остановились рядом. Верно.',badTxt:'Нужно сбавить ход, подойти к человеку без столкновения и остановиться рядом. Нельзя проходить мимо и нельзя наезжать.'});},
+  tugTow(){const side=Math.random()<.6?'S':'P';
+    const sp=vesselSpec({cat:'Расхождение',title:'Буксир с баржей',type:'tug',rel:side==='S'?[235,285]:[75,125],vt:[2.5,3.5],giveWay:side==='P',collR:34,
+      accept:side==='S'?(c=>!c.collision&&c.cpa>=24&&c.turn!=='L'&&(c.turn==='R'||c.slow)):(c=>!c.collision&&c.cpa>=24&&!c.turn&&!c.slow),
+      hint:'Буксир тянет баржу на длинном тросе. Ночью два белых огня на мачте друг над другом и жёлтый буксирный огонь над кормовым. Между буксиром и баржей проходить нельзя: там трос.',
+      rule:'МППСС-72, правило 24: судно, буксирующее другое, показывает два белых топовых огня (при длине буксира до 200 м) и жёлтый буксирный огонь над кормовым. Проходить между буксиром и баржей нельзя: опасен буксирный трос. Расходитесь по общим правилам.',
+      okTxt:side==='S'?'Буксир справа, вы уступили и прошли за кормой баржи, не пересекая трос.':'Буксир слева уступает вам, вы сохранили курс и скорость.',
+      badTxt:side==='S'?'Буксир справа, значит уступать должны вы. Проходите далеко за кормой баржи, ни в коем случае не между буксиром и баржей.':'Буксир слева должен уступить вам: сохраняйте курс и скорость, но держитесь подальше от баржи и троса.'});
+    sp.tow=true;sp.collR=14;return sp;},
+  pilotCross(){const s=BOATS[EFF.boat].rule==='sail';
+    return vesselSpec({cat:'Расхождение',title:'Лоцманский катер справа',type:'pilot',rel:[235,285],vt:[5,8],giveWay:s,
+      accept:s?keepCourse:(c=>!c.collision&&c.turn!=='L'&&(c.turn==='R'||c.slow)),hint:'Лоцманский катер идёт справа. Днём флаг «Н» (красно-белый), ночью белый над красным огнём на мачте.',rule:s?RULE.sail:RULE.cross,
+      okTxt:s?'Парусному судну уступают, вы сохранили курс.':'Лоцманский катер справа, вы уступили и прошли за кормой.',badTxt:s?'Моторное судно уступает парусному, сохраняйте курс и скорость.':'У лоцманского катера нет особых прав: судно справа, значит уступать должны вы.'});},
+  dredge(){const gs=Math.random()<.5?1:-1;
+    const sp=vesselSpec({cat:'Расхождение',title:'Дноуглубительные работы',type:'dredge',stationary:true,rel:[0,0],vt:[0,0],collR:20,
+      accept:c=>!c.collision&&c.cpa>=24&&c.sideOk,hint:'Землечерпательное судно работает. Со стороны, где можно пройти, показаны два зелёных огня (днём два ромба), со стороны препятствия два красных огня (днём два шара). Проходите со стороны зелёных огней и ромбов.',
+      rule:'МППСС-72, правила 3(g) и 27(d): судно, занятое дноуглубительными работами, показывает со стороны препятствия два красных круговых огня (днём два шара), со стороны, где можно пройти, два зелёных (днём два ромба). Проходить нужно со стороны зелёных огней или ромбов.',
+      okTxt:'Вы прошли со стороны зелёных огней (ромбов) на безопасном расстоянии. Верно.',badTxt:'Проходить нужно со стороны двух зелёных огней (двух ромбов) и на безопасном расстоянии. Красные огни и шары показывают сторону препятствия.'});
+    sp.obj=makeVessel('dredge',{gSide:gs});sp.greenDir=rgt(sp.h);sp.gSide=gs;sp.dredge=true;return sp;},
+  wreck(){return markSpec('wreck',{any:1},{title:'Знак новой опасности',hint:'Жёлтый знак с синими вертикальными полосами: новая опасность, например, затонувшее судно. Ночью синий огонь.',rule:'IALA: знак новой опасности (синие и жёлтые вертикальные полосы) обозначает недавно возникшую опасность, ещё не нанесённую на карты. Обойдите его на безопасном расстоянии.',
+    accept:c=>anySide(c,30),okTxt:'Новая опасность обойдена на безопасном расстоянии.',badTxt:'Знак новой опасности: под ним может быть затонувшее судно. Держитесь от него подальше.'});},
+  tempZone(){return markSpec('spec',{any:1},{title:'Знак временного ограничения',hint:'Жёлтый специальный знак: временная зона (работы, соревнования, учения). Входить в неё нельзя, обойдите её.',rule:RULE.spec,
+    accept:c=>anySide(c,26),okTxt:'Зона временного ограничения обойдена, вы в неё не вошли.',badTxt:'Жёлтый знак ограничивает зону, где идут работы или соревнования. Не входите в неё: обойдите заранее и далеко.'});},
+  beach(){const h0=own.h,f0=fwd(h0),r0=rgt(h0),D=own.v*rnd(15,18)+70,half=56,C=placeAhead(D,rnd(-10,10));
+    const obj=makeVessel('swbuoy'),extra=[];
+    for(let k=-4;k<=4;k++){if(k===0)continue;const pp={x:C.x+r0.x*k*14,z:C.z+r0.z*k*14};extra.push({obj:makeVessel('swbuoy'),x:pp.x,z:pp.z,kind:'mark'});}
+    const sand=new THREE.Mesh(new THREE.BoxGeometry(460,1.4,110),new THREE.MeshLambertMaterial({color:0xdcc58a}));sand.position.set(C.x+f0.x*75,.5,C.z+f0.z*75);sand.rotation.y=-h0*D2R;
+    const deco=[sand];
+    for(let i=0;i<6;i++){const hd=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),new THREE.MeshLambertMaterial({color:0xe8b890}));hd.position.set(C.x+f0.x*rnd(8,24)+r0.x*rnd(-45,45),.45,C.z+f0.z*rnd(8,24)+r0.z*rnd(-45,45));deco.push(hd);}
+    return {cat:'Порт и берег',title:'Пляж: зона купания',kind:'vessel',zone:'beach',f0,r0,half,obj,extra,deco,x:C.x,z:C.z,vx:0,vz:0,h:0,vt:0,collR:3,pass:'cpa',
+      accept:c=>c.zoneOk,hint:'Впереди пляж. Зона купания ограждена жёлтыми буями. Заходить за буи нельзя: сбавьте ход или остановитесь и отверните от берега.',
+      rule:'В оборудованных местах купания, ограждённых буями, движение судов запрещено. Держитесь за ограждением, сбавляйте ход и поворачивайте от берега.',
+      okTxt:'Вы не вошли в зону купания: сбавили ход или отвернули до буёв. Верно.',badTxt:'Нельзя заходить за ограждение зоны купания: там люди. Заранее сбавьте ход, остановитесь или отверните от берега, не доходя до жёлтых буёв.'};},
+  portGate(){const inb=Math.random()<.6;S.dirLabel=inb?'Вход в порт':'Выход в море';
+    const h0=own.h,f0=fwd(h0),r0=rgt(h0),D=own.v*rnd(15,18)+70,half=20,C=placeAhead(D,rnd(14,30)*(Math.random()<.5?-1:1));
+    const redLeft=inb,sg=redLeft?-1:1;
+    const red=makeMark('latP'),grn=makeMark('latS');
+    const rx=C.x+r0.x*half*sg,rz=C.z+r0.z*half*sg,gx=C.x-r0.x*half*sg,gz=C.z-r0.z*half*sg;
+    return {cat:'Порт и берег',title:inb?'Вход в порт: между красным и зелёным':'Выход из порта: между знаками',kind:'mark',zone:'gate',f0,r0,half,obj:red,extra:[{obj:grn,x:gx,z:gz,kind:'mark'}],x:rx,z:rz,cx:C.x,cz:C.z,vx:0,vz:0,h:0,vt:0,collR:3,pass:'mark',
+      accept:c=>c.zoneOk,hint:inb?'Вы входите в порт. Красный знак остаётся слева, зелёный справа: пройдите строго между ними на малом ходу.':'Вы выходите из порта. Красный знак остаётся справа, зелёный слева: пройдите строго между ними.',
+      rule:'IALA, район A: при входе в порт красные знаки по левому борту, зелёные по правому; при выходе наоборот. В порту и на входе идите малым ходом и точно между знаками фарватера.',
+      okTxt:'Вы прошли строго между красным и зелёным знаками. Верно.',badTxt:'Нужно пройти строго между красным и зелёным знаками, не задевая их и не обходя снаружи. На входе в порт сбавьте ход.'};},
   vvpEdge(){
     const down=S.riverDown, red=Math.random()<.5, k=red?'latP':'latS';
     // red = right edge by the flow; downstream it is on our right, upstream on our left
@@ -827,8 +908,8 @@ function cardFactory(key){
   return CAT.card(key,m[0],m[1],m[2],m[3]);
 }
 const POOLS={
-  sea:()=>['latP','latS','N','E','S','W','iso','spec','safe','crossStbd','crossPort','head','overtake','sailTarget','fishing','nuc','anchor','ram','cbd','aground','shipCrossS','shipHead','diver','warCross','warHead','distress','mob'],
-  inland:()=>['vvpMeet','vvpCross','vvpCrossL','vvpSail','vvpOver','vvpEdge','vvpEdge','nuc','anchor','vvpShipMeet','vvpShipCross','vvpShipCrossL','vvpCrossFast','distress','mob']
+  sea:()=>['latP','latS','N','E','S','W','iso','spec','safe','crossStbd','crossPort','head','overtake','sailTarget','fishing','nuc','anchor','ram','cbd','aground','shipCrossS','shipHead','diver','warCross','warHead','distress','mob','tugTow','pilotCross','dredge','wreck','tempZone','beach','portGate'],
+  inland:()=>['vvpMeet','vvpCross','vvpCrossL','vvpSail','vvpOver','vvpEdge','vvpEdge','nuc','anchor','vvpShipMeet','vvpShipCross','vvpShipCrossL','vvpCrossFast','distress','mob','tugTow','dredge','tempZone','beach']
 };
 function filterPool(list){
   const sail=BOATS[EFF.boat].rule==='sail';
@@ -867,7 +948,7 @@ function nextScenario(){
   S.dirLabel=null;
   const sp=build(key);
   sp.key=key;sp.t=0;sp.h0=own.h;sp.v0=own.v;sp.maxR=0;sp.maxL=0;sp.lastT=null;sp.pastCpa=false;sp.minV=1;sp.cpa=1e9;sp.prev=1e9;sp.passed=false;sp.res=null;sp.hintShown=false;
-  sp.obj.g.position.set(sp.x,0,sp.z);scGroup.add(sp.obj.g);
+  sp.obj.g.position.set(sp.x,0,sp.z);scGroup.add(sp.obj.g);if(sp.extra)for(const e of sp.extra){e.obj.g.position.set(e.x,0,e.z);scGroup.add(e.obj.g);}if(sp.deco)for(const m of sp.deco)scGroup.add(m);
   S.sc=sp;S.n++;S.state='run';
   const sub=EFF.waters==='inland'?`ППВВП · ${S.riverDown?'вниз по течению':'вверх по течению'}`:`МППСС-72 · IALA A${S.dirLabel?' · '+S.dirLabel.toLowerCase():''}`;
   $('hudTask').firstChild.nodeValue=CFG.mode==='exam'?`Задача ${S.n} / ${S.total}`:`Задача ${S.n}`;
@@ -879,7 +960,7 @@ function nextScenario(){
 function resolve(reason){
   const sc=S.sc;if(!sc||sc.res)return;
   const turn=sc.lastT||(sc.maxR>=15&&sc.maxR>=sc.maxL?'R':(sc.maxL>=15?'L':null)); // counts the LAST decision, not the first
-  const ctx={turn,slow:sc.minV<=.6,collision:reason==='collision'||sc.cpa<sc.collR,assisted:!!sc.assisted,cpa:sc.cpa,markSide:sc.markSide,markDist:sc.markDist===undefined?99:sc.markDist,markDirOk:sc.markDirOk};
+  const ctx={turn,slow:sc.minV<=.6,collision:reason==='collision'||sc.cpa<sc.collR,assisted:!!sc.assisted,zoneOk:!!sc.zoneOk,sideOk:!!sc.sideOk,cpa:sc.cpa,markSide:sc.markSide,markDist:sc.markDist===undefined?99:sc.markDist,markDirOk:sc.markDirOk};
   if(sc.kind==='mark'&&sc.need&&sc.need.dir!==undefined&&sc.markDirOk===undefined)ctx.markDirOk=false;
   const ok=!!sc.accept(ctx);
   // signal bonus
@@ -956,12 +1037,33 @@ function stepSim(dt){
     sc.x+=sc.vx*dt;sc.z+=sc.vz*dt;
   }
   // deviations
-  const dh=sdiff(sc.h0,own.h);sc.maxR=Math.max(sc.maxR,dh);sc.maxL=Math.max(sc.maxL,-dh);if(!sc.pastCpa){if(dh>=15)sc.lastT='R';else if(dh<=-15)sc.lastT='L';}sc.minV=Math.min(sc.minV,own.v/sc.v0);
   const dx=sc.x-own.x,dz=sc.z-own.z,dist=Math.hypot(dx,dz),ff=fwd(own.h),rr=rgt(own.h);
   const ahead=dx*ff.x+dz*ff.z,rc=dx*rr.x+dz*rr.z;
+  if(!sc.d0)sc.d0=dist;
+  if(sc.zone){ // пляж и ворота порта: геометрия по линии знаков
+    const f0=sc.f0,r0=sc.r0,cx=sc.cx!==undefined?sc.cx:sc.x,cz=sc.cz!==undefined?sc.cz:sc.z,ox=own.x-cx,oz=own.z-cz,along=ox*f0.x+oz*f0.z,lat=ox*r0.x+oz*r0.z;
+    if(sc.zone==='beach'){
+      if(along>-2.5&&Math.abs(lat)<sc.half+6){sc.zoneOk=false;resolve('zone');return;}
+      const dd=Math.abs(sdiff(sc.h0,own.h));
+      if(along>-100&&Math.abs(own.v)<1.6)sc.stopT=(sc.stopT||0)+dt;else sc.stopT=0;
+      if(along>-70&&dd>=50)sc.turnT=(sc.turnT||0)+dt;else sc.turnT=0;
+      if(sc.stopT>=2||sc.turnT>=1.5){sc.zoneOk=true;resolve('zone');return;}
+      if(sc.t>110){sc.zoneOk=true;resolve('timeout');return;}
+    }else{
+      const dr=Math.hypot(own.x-sc.x,own.z-sc.z),dg=Math.hypot(own.x-sc.extra[0].x,own.z-sc.extra[0].z);
+      if(dr<4||dg<4){sc.zoneOk=false;resolve('zone');return;}
+      if(along>=0){sc.zoneOk=Math.abs(lat)<sc.half-4;resolve('zone');return;}
+      if(sc.t>120){sc.zoneOk=false;resolve('timeout');return;}
+    }
+    return;
+  }
+  if(sc.tow){const fh=fwd(sc.h),bx=sc.x-fh.x*65,bz=sc.z-fh.z*65,vx=bx-sc.x,vz=bz-sc.z,L2=vx*vx+vz*vz,u=Math.max(0,Math.min(1,((own.x-sc.x)*vx+(own.z-sc.z)*vz)/L2)),px=sc.x+vx*u,pz=sc.z+vz*u;if(Math.hypot(own.x-px,own.z-pz)<9){resolve('collision');return;}}
+  if(sc.dredge&&!sc.sideDone&&ahead<-4){sc.sideDone=true;sc.sideOk=((own.x-sc.x)*sc.greenDir.x+(own.z-sc.z)*sc.greenDir.z)*sc.gSide>0;}
+  const f00=fwd(sc.h0),passedG=(dx*f00.x+dz*f00.z)<-3; // другое судно уже позади траверза: решение принято, дальнейшие повороты не считаем
+  const dh=sdiff(sc.h0,own.h);sc.maxR=Math.max(sc.maxR,dh);sc.maxL=Math.max(sc.maxL,-dh);if(!passedG){if(dh>=15)sc.lastT='R';else if(dh<=-15)sc.lastT='L';}sc.minV=Math.min(sc.minV,own.v/sc.v0);
   if(dist<sc.cpa)sc.cpa=dist;else if(sc.t>1.5&&dist>sc.cpa+4)sc.pastCpa=true;
   if(dist<sc.collR){resolve('collision');return;}
-  const diverging=sc.t>3&&dist>sc.cpa+(sc.kind==='mark'?14:9);
+  const diverging=sc.t>3&&dist>sc.cpa+(sc.kind==='mark'?14:9)&&(sc.kind==='mark'||passedG||dist>sc.d0*1.3);
   if(sc.assist){
     if(dist<sc.stopR&&Math.abs(own.v)<1.6){sc.stopT=(sc.stopT||0)+dt;if(sc.stopT>=2){sc.assisted=true;resolve('assist');return;}}else sc.stopT=0;
     if(diverging&&sc.t>6){resolve('cpa');return;}
@@ -978,27 +1080,28 @@ function stepSim(dt){
 }
 
 /* ============================================================ lights & objects render update */
-function updateObjects(t){
-  const sc=S.sc;if(!sc)return;
-  const o=sc.obj,g=o.g,night=S.time!=='day';
-  g.position.x=sc.x;g.position.z=sc.z;g.position.y=(sc.kind==='mark'?.2:.1)+waveH(sc.x,sc.z,t)*.8;
-  if(sc.kind==='vessel'){g.rotation.y=-sc.h*D2R;g.rotation.z=Math.sin(t*1.1+sc.x)*.03;}
-  const dx=own.x-sc.x,dz=own.z-sc.z,dist=Math.hypot(dx,dz);
-  const brg=wrap360(Math.atan2(dx,-dz)*R2D),rel=wrap360(brg-(sc.kind==='vessel'?sc.h:0));
-  const gs=sc.kind==='mark'?Math.max(1,Math.min(5,dist/60)):Math.max(1,Math.min(4,dist/90));g.scale.set(gs,gs,gs);
+function placeObj(o,x,z,hd,kind,t,t0){
+  const g=o.g,night=S.time!=='day';
+  g.position.x=x;g.position.z=z;g.position.y=(kind==='mark'?.2:.1)+waveH(x,z,t)*.8;
+  if(kind==='vessel'){g.rotation.y=-hd*D2R;g.rotation.z=Math.sin(t*1.1+x)*.03;}
+  const dx=own.x-x,dz=own.z-z,dist=Math.hypot(dx,dz);
+  const brg=wrap360(Math.atan2(dx,-dz)*R2D),rel=wrap360(brg-(kind==='vessel'?hd:0));
+  const gs=kind==='mark'?Math.max(1,Math.min(5,dist/60)):Math.max(1,Math.min(4,dist/90));g.scale.set(gs,gs,gs);
   for(const l of o.lights){
     let vis=inSector(rel,l.sector)&&S.time!=='day',on=vis;
-    if(on&&l.pat)on=patOn(l.pat,t+(sc.t0||0));
+    if(on&&l.pat)on=patOn(l.pat,t+(t0||0));
     l.hs.visible=l.pat?on:vis;
     l.spr.visible=on;
     {const hk=Math.max(1.4,dist*.017/(.5*gs));l.hs.scale.set(hk,hk,hk);}
     if(on){const k=night?1:1.15;const w=Math.max(1.6,dist*.04)*k*(1+WXC.fog*.3+WXC.rain*.15);const s=w/gs;l.spr.scale.set(s,s,1);}
   }
   if(o.day){const sd=S.time!=='night';for(const m of o.day)m.visible=sd;}
-  const rt=$('reticle');if(rt)rt.hidden=true;if(false){
-    let v;try{v=new THREE.Vector3(g.position.x,g.position.y+3*gs,g.position.z);v.project(camera);}catch(e){v={x:9,y:0,z:2};}
-    if(v.z<1&&Math.abs(v.x)<1.1){rt.hidden=false;rt.style.left=((v.x+1)/2*100)+'%';rt.style.top=((1-v.y)/2*100)+'%';rt.textContent=(sc.kind==='mark'?'знак ':'судно ')+Math.round(dist)+' м';}else rt.hidden=true;
-  }else if(rt)rt.hidden=true;
+}
+function updateObjects(t){
+  const sc=S.sc;if(!sc)return;
+  placeObj(sc.obj,sc.x,sc.z,sc.h,sc.kind,t,sc.t0);
+  if(sc.extra)for(const e of sc.extra)placeObj(e.obj,e.x,e.z,e.h||0,e.kind||'mark',t,0);
+  const rt=$('reticle');if(rt)rt.hidden=true;
 }
 
 /* ============================================================ HUD, controls, rendering */
