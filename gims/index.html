@@ -201,6 +201,33 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
 .photo-card:nth-of-type(2n) { border-bottom-color: #0b3a8a; }
 .photo-card:nth-of-type(3n) { border-bottom-color: #111; }
 .nav { border-top: 4px solid transparent; border-image: linear-gradient(90deg,#fff 0 25%,#0b3a8a 25% 60%,#d4283a 60% 90%,#111 90%) 1; }
+
+/* ---- Титульный экран: мягкий голубой фон, красные акценты ---- */
+body.home { background: linear-gradient(180deg,#DCEBFB 0%,#C9E0F7 50%,#BBD7F3 100%) fixed; }
+body.home::before { background: #DCEBFB; }
+body.home .top { background: #CFE3F8; border-bottom: 3px solid #D4283A; }
+body.home .nav { background: #0A0F1A; border-top: 3px solid #D4283A; }
+body.home .nb { color: #D6E4FB; }
+body.home .nb[aria-current="page"] { color: #fff; background: rgba(255,255,255,.2); }
+body.home .sec { color: #0B2F6B; border-left: 4px solid #D4283A; padding-left: 8px; }
+body.home .hero { border: 2px solid #fff; box-shadow: 0 0 0 3px #D4283A; margin: 4px 4px 6px; }
+body.home .card, body.home .tile, body.home .menuitem { border: 0; border-top: 4px solid #D4283A; box-shadow: 0 4px 14px rgba(40,90,160,.18); }
+body.home .grid2 .tile:nth-child(odd) { border-top-color: #0B4FC9; }
+body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.home { background: #0A2A66; } :root:not([data-theme="light"]) body.home::before, :root:not([data-theme="light"]) body.home .top, :root:not([data-theme="light"]) body.home .nav { background: #0A2A66; } :root:not([data-theme="light"]) body.home .sec { color: #EAF2FF; } }
+:root[data-theme="dark"] body.home { background: #0A2A66; } :root[data-theme="dark"] body.home::before, :root[data-theme="dark"] body.home .top, :root[data-theme="dark"] body.home .nav { background: #0A2A66; } :root[data-theme="dark"] body.home .sec { color: #EAF2FF; }
+
+.sdhead{display:flex;gap:10px;align-items:center;margin-bottom:10px}.sdhead b{display:block;font-size:17px}.sdhead span{font-size:12px;color:var(--muted)}
+.sdh{font-size:16px;margin:16px 0 6px;border-left:4px solid var(--teal);padding-left:8px}.sdp{line-height:1.5;margin:6px 0}
+.sdu{padding-left:20px;margin:6px 0;line-height:1.45}.sdu li{margin:3px 0}
+.sdt{overflow-x:auto;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.sdt table{border-collapse:collapse;width:100%;font-size:13px}
+.sdt th{background:var(--accent);color:#fff;text-align:left;padding:8px;white-space:nowrap}.sdt td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tl{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.tl>div{flex:none;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:10px;padding:8px 10px;min-width:96px}.tl b{display:block;color:var(--accent)}.tl span{font-size:12px}
+.sdm summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none}.sdm summary::-webkit-details-marker{display:none}
+.sdm .hp{background:var(--teal);color:#fff;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.sdm .kv>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.sdm .kv span{color:var(--muted)}.sdm .kv b{text-align:right}
+.sdm .l{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--teal);margin:10px 0 2px}.sdm ul{padding-left:18px;margin:4px 0;font-size:13px;line-height:1.4}
+.note.src{font-size:11px}
 </style></head><body>
 
 <div id="app" class="app"></div>
@@ -338,6 +365,54 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
   var VER = 'core'; try { if (localStorage.getItem('gims-ver') === 'all') VER = 'all'; } catch (e) {}
   var S = { tv: 'q', lv: 'b', lq: '', tab: 'home', bank: 'mt', gq: '', gcat: 'Все', sim: null };
   function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+  /* ---------- Sea-Doo ---------- */
+  var SD = null, SDP = null;
+  function loadSD() { return SDP || (SDP = fetch('data/seadoo.json').then(function (r) { return r.json(); }).then(function (d) { SD = d; }).catch(function () { SDP = null; })); }
+  function sdTable(t) {
+    var w = h('div', { class: 'sdt' }, []), tb = h('table', {}, []);
+    tb.appendChild(h('thead', {}, [h('tr', {}, t.head.map(function (x) { return h('th', { text: x }); }))]));
+    tb.appendChild(h('tbody', {}, t.rows.map(function (r) { return h('tr', {}, r.map(function (x) { return h('td', { text: x }); })); })));
+    w.appendChild(tb); return w;
+  }
+  function sdModel(m) {
+    var rows = [['Двигатель', m.eng + ' ' + m.hp + ' л.с.'], ['Впуск', m.intake], ['Мест', m.riders], ['Грузоподъёмность', m.wt], ['Топливо', m.fuel], ['Хранение', m.sto], ['Корпус', m.hull], ['Цвета', m.col.join('; ')]];
+    return h('details', { class: 'card sdm' }, [
+      h('summary', {}, [h('b', { text: m.n }), h('span', { class: 'hp', text: m.hp + ' л.с.' })]),
+      h('div', { class: 'kv' }, rows.map(function (r) { return h('div', {}, [h('span', { text: r[0] }), h('b', { text: r[1] })]); })),
+      h('div', { class: 'l', text: 'Комплектация' }),
+      h('ul', {}, m.feat.map(function (f) { return h('li', { text: f }); })),
+      h('p', { class: 'note', text: m.common + '. ' + (m.extra || '') })
+    ]);
+  }
+  function sdBlock(b) {
+    if (b.h) return h('h3', { class: 'sdh', text: b.h });
+    if (b.p) return h('p', { class: 'sdp', text: b.p });
+    if (b.ul) return h('ul', { class: 'sdu' }, b.ul.map(function (x) { return h('li', { text: x }); }));
+    if (b.note) return h('p', { class: 'note', text: b.note });
+    if (b.src) return h('p', { class: 'note src', text: 'Источники: ' + b.src });
+    if (b.table) return sdTable(b.table);
+    if (b.tl) return h('div', { class: 'tl' }, b.tl.map(function (x) { return h('div', {}, [h('b', { text: x[0] }), h('span', { text: x[1] })]); }));
+    if (b.models) {
+      var box = h('div', {}, []), last = '';
+      SD.models.forEach(function (m) { if (m.fam !== last) { last = m.fam; box.appendChild(h('div', { class: 'sec', text: m.fam })); } box.appendChild(sdModel(m)); });
+      return box;
+    }
+    return h('span');
+  }
+  function sdScreen() {
+    var el = h('div', { class: 'pad in' }, []);
+    if (!SD) { el.appendChild(h('div', { class: 'skel' })); loadSD().then(function () { if (S.tab === 'sd') render(); }); return el; }
+    var cur = SD.sections.filter(function (x) { return x.id === S.sd; })[0] || SD.sections[0];
+    el.appendChild(h('div', { class: 'sdhead' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'На главную', onclick: function () { go('home'); } }, [ic('close')]), h('div', {}, [h('b', { text: 'Sea-Doo MY2027' }), h('span', { text: 'Гидроциклы: история, конструкция, модели, обслуживание' })])]));
+    el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Разделы Sea-Doo' }, SD.sections.map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(x.id === cur.id), text: x.t, onclick: function () { S.sd = x.id; render(); window.scrollTo(0, 0); } }); })));
+    el.appendChild(h('div', { class: 'sec', text: cur.t }));
+    el.appendChild(h('p', { class: 'note', text: cur.sub }));
+    cur.b.forEach(function (b) { el.appendChild(sdBlock(b)); });
+    var i = SD.sections.indexOf(cur), nx = SD.sections[i + 1];
+    if (nx) el.appendChild(h('button', { class: 'btn teal block', type: 'button', onclick: function () { S.sd = nx.id; render(); window.scrollTo(0, 0); } }, ['Дальше: ' + nx.t]));
+    return el;
+  }
+
   var sheetEl = null;
   function openSheet(title, body) {
     closeSheet();
@@ -662,6 +737,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       tile('wheel', 'Симулятор', '3D-тренажёр: огни, знаки, суда', function () { go('drive'); }),
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
     ]));
+    el.appendChild(act('Sea-Doo MY2027', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
@@ -1132,7 +1208,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
     document.body.classList.toggle('home', S.tab === 'home');
     var main = h('main', {});
     if (!Q.length) main.appendChild(h('div', { class: 'pad in' }, [h('div', { class: 'skel' }), h('div', { class: 'skel' })]));
-    else main.appendChild(({ home: homeScreen, theory: theoryScreen, drive: driveScreen, gloss: glossScreen, progress: progressScreen })[S.tab]());
+    else main.appendChild(({ home: homeScreen, theory: theoryScreen, drive: driveScreen, gloss: glossScreen, progress: progressScreen, sd: sdScreen })[S.tab]());
     app.appendChild(main);
     var nav = [['home', 'home', 'Главная'], ['theory', 'book', 'Теория'], ['drive', 'wheel', 'Симулятор'], ['gloss', 'abc', 'Глоссарий'], ['progress', 'chart', 'Прогресс']];
     app.appendChild(h('nav', { class: 'nav', 'aria-label': 'Разделы' }, [h('div', {}, nav.map(function (n) { return h('button', { class: 'nb', type: 'button', 'aria-current': S.tab === n[0] ? 'page' : null, onclick: function () { go(n[0]); } }, [ic(n[1]), n[2]]); }))]));
