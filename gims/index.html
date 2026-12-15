@@ -1129,6 +1129,7 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
       h('div', { class: 'brand' }, [h('div', { class: 'logo', text: 'SDK' }), h('div', {}, [h('b', { text: 'Подготовка к сдаче в ГИМС' }), h('span', { text: 'SDK EXPEDITIONS' })])]),
       h('div', { class: 'brow', style: 'display:flex;gap:8px' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Поиск по приложению', onclick: searchSheet }, [ic('search')]), h('button', { class: 'ib', type: 'button', 'aria-label': 'Сменить тему', onclick: toggleTheme }, [ic('theme')])])
     ])]));
+    document.body.classList.toggle('home', S.tab === 'home');
     var main = h('main', {});
     if (!Q.length) main.appendChild(h('div', { class: 'pad in' }, [h('div', { class: 'skel' }), h('div', { class: 'skel' })]));
     else main.appendChild(({ home: homeScreen, theory: theoryScreen, drive: driveScreen, gloss: glossScreen, progress: progressScreen })[S.tab]());
