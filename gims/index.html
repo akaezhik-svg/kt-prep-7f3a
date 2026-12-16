@@ -268,7 +268,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     wheel: ['o12,12,9', 'o12,12,2', 'M12 3v7', 'M4 15l6-3', 'M20 15l-6-3'],
     abc: ['M4 18l4-12 4 12', 'M5.5 14h5', 'M14 6v12', 'M14 6h3a3 3 0 0 1 0 6h-3'],
     chart: ['M4 20V10', 'M10 20V4', 'M16 20v-7', 'M22 20H2'],
-    search: ['o11,11,6', 'M20 20l-4.2-4.2'], theme: ['o12,12,8', 'M12 4a8 8 0 0 1 0 16z'], close: ['M6 6l12 12', 'M18 6L6 18'], chev: ['M9 5l7 7-7 7'],
+    search: ['o11,11,6', 'M20 20l-4.2-4.2'], theme: ['o12,12,8', 'M12 4a8 8 0 0 1 0 16z'], close: ['M6 6l12 12', 'M18 6L6 18'], back: ['M15 5l-7 7 7 7'], chev: ['M9 5l7 7-7 7'],
     cards: ['M4 7h12v12H4z', 'M8 4h12v12'], check: ['M4 12l5 5L20 6'], alert: ['M12 3l10 18H2z', 'M12 10v5', 'M12 18v.5'],
     clock: ['o12,12,9', 'M12 7v5l3 2'], play: ['M7 4l13 8-13 8z'], target: ['o12,12,9', 'o12,12,5', 'o12,12,1'], list: ['M8 6h13', 'M8 12h13', 'M8 18h13', 'M3 6h.01', 'M3 12h.01', 'M3 18h.01']
   };
@@ -366,7 +366,30 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   var TABS = ['home', 'theory', 'drive', 'gloss', 'progress'];
   var VER = 'core'; try { if (localStorage.getItem('gims-ver') === 'all') VER = 'all'; } catch (e) {}
   var S = { tv: 'q', lv: 'b', lq: '', tab: 'home', bank: 'mt', gq: '', gcat: 'Все', sim: null };
+  var NAVS = [], NAVBACK = false, IGN = 0;
+  function navSnap() { return JSON.stringify({ tab: S.tab, tv: S.tv, lv: S.lv, bank: S.bank, sd: S.sd, gcat: S.gcat }); }
+  function navPush() {
+    var sn = navSnap();
+    if (NAVBACK || NAVS[NAVS.length - 1] === sn) return;
+    NAVS.push(sn); if (NAVS.length > 40) NAVS.shift();
+    try { history.pushState({ n: NAVS.length }, ''); } catch (e) {}
+  }
+  function goBack(fromPop) {
+    if (NAVS.length > 1) { NAVS.pop(); var p = JSON.parse(NAVS[NAVS.length - 1]); Object.keys(p).forEach(function (k) { S[k] = p[k]; }); }
+    else { S.tab = 'home'; NAVS = []; }
+    NAVBACK = true; render(); NAVBACK = false; window.scrollTo(0, 0);
+    if (!fromPop) { try { IGN++; history.back(); } catch (e) { IGN--; } }
+  }
   function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+  window.addEventListener('popstate', function () {
+    if (IGN > 0) { IGN--; return; }
+    /* системная кнопка «Назад»: сначала закрываем открытый экран, потом возвращаемся по разделам */
+    if (typeof simEl !== 'undefined' && simEl) { closeSim(); try { history.pushState({ n: 0 }, ''); } catch (e) {} return; }
+    if (typeof knEl !== 'undefined' && knEl) { knEl.remove(); knEl = null; try { history.pushState({ n: 0 }, ''); } catch (e) {} return; }
+    var ov = document.querySelector('.pbar .ib, .sheet .ph .ib, .ph .ib');
+    if (ov) { ov.click(); try { history.pushState({ n: 0 }, ''); } catch (e) {} return; }
+    if (S.tab !== 'home' || NAVS.length > 1) goBack(true);
+  });
   /* ---------- Sea-Doo ---------- */
   var SD = null, SDP = null;
   function loadSD() { return SDP || (SDP = fetch('data/seadoo.json').then(function (r) { return r.json(); }).then(function (d) { SD = d; }).catch(function () { SDP = null; })); }
@@ -407,7 +430,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var el = h('div', { class: 'pad in' }, []);
     if (!SD) { el.appendChild(h('div', { class: 'skel' })); loadSD().then(function () { if (S.tab === 'sd') render(); }); return el; }
     var cur = SD.sections.filter(function (x) { return x.id === S.sd; })[0] || SD.sections[0];
-    el.appendChild(h('div', { class: 'sdhead' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'На главную', onclick: function () { go('home'); } }, [ic('close')]), h('div', {}, [h('b', { text: 'Sea-Doo: развитие компании' }), h('span', { text: 'Гидроциклы: история, конструкция, модели, обслуживание' })])]));
+    el.appendChild(h('div', { class: 'sdhead' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: function () { goBack(); } }, [ic('back')]), h('div', {}, [h('b', { text: 'Sea-Doo: развитие компании' }), h('span', { text: 'Гидроциклы: история, конструкция, модели, обслуживание' })])]));
     el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Разделы Sea-Doo' }, SD.sections.map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(x.id === cur.id), text: x.t, onclick: function () { S.sd = x.id; render(); window.scrollTo(0, 0); } }); })));
     el.appendChild(h('div', { class: 'sec', text: cur.t }));
     el.appendChild(h('p', { class: 'note', text: cur.sub }));
@@ -457,7 +480,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var o = P.opts[q.id] || (P.opts[q.id] = (mode === 'cards' ? null : genOptions(q)));
     var wrap = h('div', { class: 'wrap' });
     var bar = h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [
-      h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: confirmExit }, [ic('close')]),
+      h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: confirmExit }, [ic('back')]),
       h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: P.title }), h('span', { id: 'ptimer', text: mode === 'exam' ? '00:00' : (P.i + 1) + ' / ' + total })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(P.i / total * 100) + '%' })])])
     ])]);
     var imgs = q.i.length ? h('div', { class: 'qimgs' }, q.i.map(function (f) { return simg(f, 'Иллюстрация к вопросу'); })) : null;
@@ -982,7 +1005,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     it.p.slice(0, R.shown).forEach(function (p, i) { var kind = pKind(p, i > 0 ? it.p[i - 1] : '', i > 0 ? pKind(it.p[i - 1], '', null) : null); var pe = h('p', { 'data-i': String(i), class: (kind.c + (i === R.cur ? ' cur' : '')).trim(), onclick: function () { R.cur = i; if (R.playing) { var units = []; R.it.p.forEach(function (t, k) { if (k >= i) chunkText(t, k).forEach(function (u) { units.push(u); }); }); spStart(units, 0, function (u) { markCur(u.pi); }, function () { R.playing = false; drawReader(true); }); } else markCur(i); } }, kind.kids || [p]); body.appendChild(pe); });
     if (R.shown < it.p.length) body.appendChild(h('button', { class: 'btn ghost block', type: 'button', onclick: function () { R.shown = Math.min(it.p.length, R.shown + 150); drawReader(true); } }, ['Показать дальше (' + (it.p.length - R.shown) + ')']));
     var wrap = h('div', { class: 'wrap' }, [
-      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeReader }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: it.t.length > 36 ? it.t.slice(0, 35) + '…' : it.t })])])])]),
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: closeReader }, [ic('back')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: it.t.length > 36 ? it.t.slice(0, 35) + '…' : it.t })])])])]),
       body,
       h('div', { class: 'pfoot' }, [h('div', { class: 'in' }, [h('button', { class: 'btn teal', type: 'button', onclick: readerToggle }, [R.playing ? 'Пауза' : '▶ Слушать']), h('button', { class: 'btn ghost', type: 'button', onclick: function () { cycleRate(); if (R.playing) spRestartHere(); drawReader(true); } }, ['Скорость ' + rateLabel()]), h('p', { class: 'note full', text: 'Нажмите на абзац, чтобы слушать с него. Звук идёт и в наушники. При блокировке экрана озвучка может остановиться.' })])])
     ]);
@@ -1017,7 +1040,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       h('button', { class: 'btn ghost', type: 'button', onclick: function () { auFrom(AU.k + 1); } }, ['Вперёд ›'])]),
       h('button', { class: 'btn ghost', type: 'button', onclick: function () { cycleRate(); if (AU.playing) spRestartHere(); drawAudio(); } }, ['Скорость ' + rateLabel()])])]);
     auEl.textContent = ''; auEl.appendChild(h('div', { class: 'wrap' }, [
-      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeAudio }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: AU.title }), h('span', { text: (AU.k + 1) + ' / ' + AU.ids.length })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(AU.k / AU.ids.length * 100) + '%' })])])])]), body, foot]));
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: closeAudio }, [ic('back')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: AU.title }), h('span', { text: (AU.k + 1) + ' / ' + AU.ids.length })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round(AU.k / AU.ids.length * 100) + '%' })])])])]), body, foot]));
   }
   function audioSheet() {
     var due = dueIds(), wr = wrongIds(), body = [h('p', { class: 'note', text: 'Приложение читает вслух вопрос, правильный ответ и пояснение. Можно слушать в наушниках, не глядя в экран. Вопросы с картинками пропускаются.' })];
@@ -1083,7 +1106,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     document.body.appendChild(lecEl); document.body.style.overflow = 'hidden';
     var close = function () { if (lecEl) { lecEl.remove(); lecEl = null; } document.body.style.overflow = ''; render(); };
     lecEl.appendChild(h('div', { class: 'wrap' }, [
-      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: close }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: 'Кратко · ' + (c.name.length > 26 ? c.name.slice(0, 25) + '…' : c.name) }), h('span', { text: pts.length + ' пунктов' })])])])]),
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: close }, [ic('back')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: 'Кратко · ' + (c.name.length > 26 ? c.name.slice(0, 25) + '…' : c.name) }), h('span', { text: pts.length + ' пунктов' })])])])]),
       h('div', { class: 'pq in' }, [h('div', { class: 'lhead' }, [h('span', { class: 'chip', text: c.name }), h('span', { class: 'num', text: 'Слайды ' + c.a + '–' + c.b })]),
         h('ul', { class: 'lpts' }, pts.map(function (x) { return h('li', { style: 'cursor:pointer', onclick: function () { openLecture(id, x.i); } }, [x.t, h('span', { class: 'note', style: 'display:block;margin-top:4px', text: 'слайд ' + x.n + ' →' })]); }))])
     ]));
@@ -1110,7 +1133,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     if (p.t) { var pts = p.t.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z«])/).filter(function (x) { return x.trim(); }); body.appendChild(h('details', { class: 'card', open: pts.length > 1 ? true : null }, [h('summary', { class: 'label', text: 'Главное на слайде', style: 'cursor:pointer;min-height:28px' }), h('ul', { class: 'lpts' }, pts.map(function (x) { return h('li', { text: x }); }))])); }
     var rel = c.sec.length ? h('button', { class: 'btn ghost block', type: 'button', onclick: function () { var ids = Q.filter(function (q) { return c.sec.indexOf(q.s) >= 0; }).map(function (q) { return q.id; }); var t = c.name; closeLecture(); startSession({ mode: 'test', title: t, ids: shuffle(ids).slice(0, 20) }); } }, ['Проверить себя: 20 вопросов по теме']) : null;
     var wrap = h('div', { class: 'wrap' }, [
-      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Закрыть', onclick: closeLecture }, [ic('close')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: c.name.length > 30 ? c.name.slice(0, 29) + '…' : c.name }), h('span', { text: (L.i + 1) + ' / ' + tot })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round((L.i + 1) / tot * 100) + '%' })])])])]),
+      h('div', { class: 'pbar' }, [h('div', { class: 'in' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: closeLecture }, [ic('back')]), h('div', { class: 'prog' }, [h('b', {}, [h('span', { text: c.name.length > 30 ? c.name.slice(0, 29) + '…' : c.name }), h('span', { text: (L.i + 1) + ' / ' + tot })]), h('div', { class: 'bar' }, [h('i', { style: 'width:' + Math.round((L.i + 1) / tot * 100) + '%' })])])])]),
       body,
       h('div', { class: 'pfoot' }, [h('div', { class: 'in' }, [h('button', { class: 'btn ghost', type: 'button', disabled: L.i === 0, onclick: function () { go2(-1); } }, ['Назад']), h('button', { class: 'btn teal', type: 'button', disabled: L.i === tot - 1, onclick: function () { go2(1); } }, ['Дальше']), rel ? h('div', { class: 'full' }, [rel]) : null])])
     ]);
@@ -1217,7 +1240,9 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   var TITLES = { home: 'Подготовка к сдаче в ГИМС', theory: 'Теория', drive: 'Симулятор', gloss: 'Глоссарий', progress: 'Прогресс' };
   function render() {
     var app = document.getElementById('app'); app.textContent = '';
+    navPush();
     app.appendChild(h('header', { class: 'top' }, [h('div', { class: 'in' }, [
+      S.tab !== 'home' ? h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: function () { goBack(); } }, [ic('back')]) : null,
       h('div', { class: 'brand' }, [h('div', { class: 'logo', text: 'SDK' }), h('div', {}, [h('b', { text: 'Подготовка к сдаче в ГИМС' }), h('span', { text: 'SDK EXPEDITIONS' })])]),
       h('div', { class: 'brow', style: 'display:flex;gap:8px' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Поиск по приложению', onclick: searchSheet }, [ic('search')]), h('button', { class: 'ib', type: 'button', 'aria-label': 'Сменить тему', onclick: toggleTheme }, [ic('theme')])])
     ])]));
