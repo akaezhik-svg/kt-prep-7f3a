@@ -652,6 +652,33 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     if (mark) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); ids.forEach(function (i) { m[i] = t0; }); Object.keys(m).forEach(function (i) { if (t0 - m[i] > 14 * 86400000) delete m[i]; }); save(); }
     return ids;
   }
+  /* большое занятие делим на части (~100 вопросов): в каждой части вопросы из всех разделов */
+  var PARTSZ = 100;
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '|' + (ST.cfg.date || ''); }
+  function todayPlan() {
+    var key = dayKey();
+    if (ST.tp && ST.tp.key === key) return ST.tp;
+    var ids = todayIds(false), N = Math.round(ids.length / PARTSZ);
+    if (ids.length <= PARTSZ * 1.3 || N < 2) return { key: key, parts: null, done: [], n: ids.length };
+    var keyed = ids.filter(function (i) { return byId[i].t !== 'x'; }), norm = ids.filter(function (i) { return byId[i].t === 'x'; });
+    var bySec = {}, order = []; norm.forEach(function (i) { var k = byId[i].s; if (!bySec[k]) { bySec[k] = []; order.push(k); } bySec[k].push(i); });
+    var parts = []; for (var j = 0; j < N; j++) parts.push([]);
+    var ptr = 0; order.forEach(function (k) { bySec[k].forEach(function (i) { parts[ptr].push(i); ptr = (ptr + 1) % N; }); });
+    var kg = {}, kord = []; keyed.forEach(function (i) { var k = byId[i].s; if (!kg[k]) { kg[k] = []; kord.push(k); } kg[k].push(i); });
+    var kp = parts.map(function () { return []; }); kord.forEach(function (k, n) { kp[n % N] = kp[n % N].concat(kg[k]); });
+    parts = parts.map(function (a, j) { a = spread(shuffle(a)); if (kp[j].length) { var at = Math.max(2, Math.floor(a.length / 3)); a = a.slice(0, at).concat(kp[j], a.slice(at)); } return a; });
+    ST.tp = { key: key, parts: parts, done: parts.map(function () { return false; }), n: ids.length }; save();
+    return ST.tp;
+  }
+  function todayCount() { var pl = todayPlan(); if (!pl.parts) return pl.n; return pl.parts.reduce(function (n, a, j) { return n + (pl.done[j] ? 0 : a.length); }, 0); }
+  function markShown(ids) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); ids.forEach(function (i) { m[i] = t0; }); save(); }
+  function runToday(title, run) {
+    var pl = todayPlan();
+    if (!pl.parts) { run(todayIds(true), title); return; }
+    openSheet('Занятие на сегодня', [h('p', { class: 'note', text: 'Занятие разделено на ' + pl.parts.length + ' ' + plural(pl.parts.length, 'часть', 'части', 'частей') + '. В каждой части вопросы из всех разделов. Проходи по очереди, в любое время.' })].concat(pl.parts.map(function (a, j) {
+      return act('Часть ' + (j + 1) + ' из ' + pl.parts.length, a.length + ' ' + plural(a.length, 'вопрос', 'вопроса', 'вопросов') + (pl.done[j] ? ' · пройдена' : ''), pl.done[j] ? 'check' : 'play', function () { pl.done[j] = true; markShown(a); closeSheet(); run(a.slice(), title + ' · часть ' + (j + 1) + ' из ' + pl.parts.length); });
+    })));
+  }
   function spread(ids) { /* не ставим подряд два вопроса одного блока, если можно */
     var out = [], rest = ids.slice();
     while (rest.length) { var last = out.length ? byId[out[out.length - 1]].b : null, k = 0; for (; k < rest.length; k++) if (byId[rest[k]].b !== last) break; if (k === rest.length) k = 0; out.push(rest.splice(k, 1)[0]); }
@@ -750,7 +777,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   function tile(icon, t, s, fn, cnt) { return h('button', { class: 'tile', type: 'button', onclick: fn }, [ic(icon), h('div', {}, [cnt !== undefined ? h('div', { class: 'cnt', text: String(cnt) }) : null, h('b', { text: t }), h('span', { text: s })])]); }
 
   function homeScreen() {
-    var pc = Math.round(ready(Q) * 100), dl = daysLeft(), due = dueIds().length, nw = newIds().length, per = perDayNew(), wr = wrongIds().length, today = todayIds().length;
+    var pc = Math.round(ready(Q) * 100), dl = daysLeft(), due = dueIds().length, nw = newIds().length, per = perDayNew(), wr = wrongIds().length, today = todayCount();
     var el = h('div', { class: 'pad in' }, []);
     var next = pc >= 85 ? 'Вы почти готовы. Пройдите пробный экзамен.' : (due ? 'Сегодня ждут повторения: ' + due + '.' : (nw ? 'Возьмите новые вопросы на сегодня: ' + per + '.' : 'Все вопросы пройдены хотя бы раз.'));
     el.appendChild(h('div', { class: 'hero' }, [
@@ -759,7 +786,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
         h('span', { class: 'label', text: 'Подготовка к аттестации ГИМС' }),
         h('div', { class: 'ring' }, [ringSvg(pc / 100), h('div', {}, [h('div', { class: 'pct' }, [String(pc), h('small', { text: '%' })]), h('p', { text: 'готовность по ' + num(Q.length) + ' вопросам' })])]),
         h('p', { text: next }),
-        h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { startSession({ mode: 'cards', title: 'Занятие на сегодня', ids: todayIds(true) }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
+        h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { runToday('Занятие на сегодня', function (ids, t) { startSession({ mode: 'cards', title: t, ids: ids }); }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
       ])
     ]));
     el.appendChild(h('div', { class: 'card' }, [
@@ -1049,7 +1076,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   }
   function audioSheet() {
     var due = dueIds(), wr = wrongIds(), body = [h('p', { class: 'note', text: 'Приложение читает вслух вопрос, правильный ответ и пояснение. Можно слушать в наушниках, не глядя в экран. Вопросы с картинками пропускаются.' })];
-    body.push(act('Занятие на сегодня', 'новые вопросы и повторение', 'play', function () { audioSession(todayIds(true), 'Слушать: сегодня'); }));
+    body.push(act('Занятие на сегодня', 'новые вопросы и повторение', 'play', function () { closeSheet(); runToday('Слушать: сегодня', function (ids, t) { audioSession(ids, t); }); }));
     if (wr.length) body.push(act('Мои ошибки', wr.length + ' ' + plural(wr.length, 'вопрос', 'вопроса', 'вопросов'), 'alert', function () { audioSession(shuffle(wr), 'Слушать: ошибки'); }));
     BK.forEach(function (b) { body.push(act(BANKS[b], 'вопросы этой темы', 'book', function () { audioSession(shuffle(Q.filter(function (q) { return inBank(q, b); }).map(function (q) { return q.id; })).slice(0, 60), 'Слушать: ' + BANKS[b]); })); });
     openSheet('Слушать в наушниках', body);
