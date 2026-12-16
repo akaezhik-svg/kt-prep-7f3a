@@ -645,16 +645,20 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     });
     var T = Math.max(30, Math.min(72, secs.length * 2)), newBudget = Math.max(per, secs.length * 2), usedNew = 0, out = [];
     /* чем ближе экзамен, тем больше вопросов в день: все на повторение + новые по плану; в день экзамена (и позже) — все оставшиеся */
+    var dueCap = 1e9;
     if (dl !== null) {
-      var totalQ = Q.filter(function (q) { return q.a; }).length, goal = Math.min(totalQ, Math.ceil(totalQ * 1.5 / Math.max(1, dl)));
-      T = Math.max(T, due.length + per, goal); newBudget = per;
+      /* всё надо пройти примерно один раз за оставшиеся дни; повторения, которые не влезли, переносятся на завтра */
+      var totalQ = Q.filter(function (q) { return q.a; }).length, goal = Math.min(totalQ, Math.ceil(totalQ / Math.max(1, dl)));
+      T = Math.max(T, goal); newBudget = per;
       if (dl <= 1) { T = totalQ; newBudget = nw.length; }
+      else dueCap = Math.max(0, T - Math.min(per, nw.length));
     }
+    var usedDue = 0;
     for (var pass = 0; pass < 400 && out.length < T; pass++) {
       var before = out.length;
       shuffle(secs).forEach(function (k) {
         if (out.length >= T) return; var g = by[k], id = null;
-        if (g.due.length) id = g.due.shift();
+        if (g.due.length && usedDue < dueCap) { id = g.due.shift(); usedDue++; }
         else if (g.nw.length && usedNew < newBudget) { id = g.nw.shift(); usedNew++; }
         else if (pass >= 1 && g.rest.length) id = g.rest.shift();
         else if (pass >= 2 && g.nw.length) { id = g.nw.shift(); usedNew++; }
