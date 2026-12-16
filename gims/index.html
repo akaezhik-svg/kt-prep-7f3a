@@ -231,6 +231,13 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
 .pic{margin:12px 0;border-radius:16px;overflow:hidden;border-top:3px solid var(--teal);background:var(--surface);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.pic img{width:100%;display:block;max-height:340px;object-fit:cover}.pic.sm img{max-height:190px}.pic figcaption{font-size:12px;color:var(--muted);padding:6px 12px}
 .sdimgs{display:flex;gap:10px;overflow-x:auto;margin:8px 0;padding-bottom:4px}.sdimgs figure{margin:0;flex:none;width:230px}.sdimgs img{width:100%;border-radius:12px;display:block;background:#fff;border:1px solid var(--line)}.sdimgs figcaption{font-size:12px;color:var(--muted);margin-top:4px}
 .sdm summary .th{width:64px;height:40px;object-fit:contain;flex:none;background:#fff;border-radius:8px}.sdm summary b{flex:1}
+.btiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.btile{position:relative;height:92px;border-radius:14px;overflow:hidden;border:2px solid transparent;padding:0;background:#07182F;color:#fff;text-align:left}
+.btile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.btile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,14,29,0) 25%,rgba(5,14,29,.85))}
+.btile .bt{position:absolute;left:10px;right:8px;bottom:7px;z-index:1;display:flex;flex-direction:column}
+.btile b{font-size:13.5px;line-height:1.15}.btile i{font-style:normal;font-size:11px;color:#C9D8EE;margin-top:1px}
+.btile[aria-pressed=true]{border-color:#d4283a;box-shadow:0 0 0 2px rgba(212,40,58,.25)}
 </style></head><body>
 
 <div id="app" class="app"></div>
@@ -241,11 +248,11 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   'use strict';
   var NS = 'http://www.w3.org/2000/svg', DAY = 86400000;
   var ALLANS = [], Q = [], SEC = [], BANKS = {}, GL = [], byId = {}, secById = {}, ansBySec = {}, ansByBank = {};
-  var PHOTO = { mt: 'img/p37.jpg', m: 'img/p23.jpg', g: 'img/p41.jpg', v: 'img/p40.jpg', p: 'img/p25.jpg', ok: 'img/p30.jpg' };
-  var PPOS = { mt: '60%', m: '38%', g: '66%', v: '40%', p: '42%', ok: '60%' };
+  var PHOTO = { mt: 'img/p37.jpg', m: 'img/p23.jpg', g: 'img/p41.jpg', v: 'img/p40.jpg', p: 'data/sd/ph_tiburon.webp', ok: 'img/p30.jpg' };
+  var PPOS = { mt: '60%', m: '38%', g: '66%', v: '40%', p: '45%', ok: '60%' };
   var HERO = [31, 23, 24, 30, 32, 50, 29, 25, 40, 52];
   function heroPic(off) { return 'img/p' + HERO[(Math.floor(Date.now() / 864e5) + (off || 0)) % HERO.length] + '.jpg'; }
-  var BK = ['mt', 'm', 'g', 'p', 'v', 'ok'];
+  var BK = ['mt', 'v', 'g', 'm', 'p', 'ok'];
   function inBank(q, b) { return q.b === b || (q.x && q.x.indexOf(b) >= 0); }
   var BDESC = { mt: 'Правила, сигналы, радио, навигация, погода', m: 'Устройство, спасение, швартовка, аварии', g: 'Устройство, обслуживание, правила, первая помощь', v: 'Знаки и огни на реках, шлюзы, радиосвязь', p: 'Парусные яхты: ветер, паруса, якорь, безопасность', ok: 'Суда особой конструкции' };
   var LEC = [], lecById = {};
@@ -441,12 +448,12 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     return el;
   }
 
-  var PHOTO = { ph_gtx03: 'Sea-Doo GTX в экспедиции', ph_gtxfog: 'Sea-Doo GTX у скал', ph_light2: 'Маяк на острове', ph_bridge: 'Золотой мост, Владивосток', ph_tok: 'Токаревский маяк', ph_pines: 'Скалы с соснами', ph_cliff: 'Скалистый берег', ph_splash: 'Волна у скал', ph_cormor: 'Скалы с бакланами и чайками', ph_wreck: 'Нос старого деревянного судна', ph_07: 'Гидроцикл в движении', ph_fog3: 'Скалы в тумане', ph_wine: 'Привал на берегу', ph_feet: 'Берег с красной галькой', ph_heart: 'Экипировка: спасательный жилет и гидрокостюм', ph_scallops: 'Гребешки в ёмкости', ph_urchins: 'Находки с берега: панцири морских ежей', ph_poster: 'SDK Expedition', ph_walk1: 'Набережная и Золотой мост', ph_walk2: 'Порт и Золотой мост в тумане' };
-  function photo(key) { return h('figure', { class: 'pic' }, [h('img', { src: 'data/sd/' + key + '.webp', alt: PHOTO[key] || '', loading: 'lazy' }), h('figcaption', { text: PHOTO[key] || '' })]); }
-  var DAYPH = ['ph_gtx03', 'ph_light2', 'ph_bridge', 'ph_tok', 'ph_pines', 'ph_fog3', 'ph_cliff', 'ph_07', 'ph_splash', 'ph_cormor', 'ph_gtxfog', 'ph_wine', 'ph_wreck', 'ph_walk1', 'ph_feet', 'ph_walk2', 'ph_heart'];
+  var PHCAP = { ph_gtx03: 'Sea-Doo GTX в экспедиции', ph_gtxfog: 'Sea-Doo GTX у скал', ph_light2: 'Маяк на острове', ph_bridge: 'Золотой мост, Владивосток', ph_tok: 'Токаревский маяк', ph_pines: 'Скалы с соснами', ph_cliff: 'Скалистый берег', ph_splash: 'Волна у скал', ph_cormor: 'Скалы с бакланами и чайками', ph_wreck: 'Нос старого деревянного судна', ph_07: 'Гидроцикл в движении', ph_fog3: 'Скалы в тумане', ph_wine: 'Привал на берегу', ph_feet: 'Берег с красной галькой', ph_heart: 'Экипировка: спасательный жилет и гидрокостюм', ph_scallops: 'Гребешки в ёмкости', ph_urchins: 'Находки с берега: панцири морских ежей', ph_poster: 'SDK Expedition', ph_walk1: 'Набережная и Золотой мост', ph_walk2: 'Порт и Золотой мост в тумане', ph_rods: 'Гидроцикл с удочками на ходу', ph_tuna: 'Улов на борту', ph_dock: 'Гидроциклы у причала вечером', ph_farm1: 'У морской фермы', ph_farm2: 'Работа на морской ферме', ph_farm3: 'Гидроцикл у баржи', ph_gtx10: 'Sea-Doo GTX у фермы', ph_cove: 'Стоянка в бухте', ph_phone: 'Съёмка на ходу', ph_rocks: 'Скалы за кормой', ph_wade: 'Выход на берег', ph_arch: 'Проход под скальной аркой', ph_sand: 'Песчаный берег', ph_two: 'Привал у берега', ph_rockski: 'У скал', ph_bags: 'Выход на берег с вещами', ph_dome1: 'Купола на берегу', ph_dome2: 'Купола на берегу в вечернем свете', ph_table: 'Привал: гребешки и вино', ph_tiburon: 'Парусная яхта на ходу', ph_rosneft: 'Судно у причала, Владивосток', ph_water: 'Возвращение на гидроцикл из воды', ph_top: 'Вид с места водителя', ph_pair: 'Два гидроцикла у берега', ph_ruin: 'Заброшенное здание на склоне' };
+  function photo(key) { return h('figure', { class: 'pic' }, [h('img', { src: 'data/sd/' + key + '.webp', alt: PHCAP[key] || '', loading: 'lazy' }), h('figcaption', { text: PHCAP[key] || '' })]); }
+  var DAYPH = ['ph_gtx03', 'ph_light2', 'ph_bridge', 'ph_tok', 'ph_pines', 'ph_fog3', 'ph_cliff', 'ph_07', 'ph_splash', 'ph_cormor', 'ph_gtxfog', 'ph_wine', 'ph_wreck', 'ph_walk1', 'ph_feet', 'ph_walk2', 'ph_heart', 'ph_rods', 'ph_tuna', 'ph_dock', 'ph_farm1', 'ph_farm2', 'ph_farm3', 'ph_gtx10', 'ph_cove', 'ph_phone', 'ph_rocks', 'ph_wade', 'ph_arch', 'ph_sand', 'ph_two', 'ph_rockski', 'ph_bags', 'ph_dome1', 'ph_dome2', 'ph_table', 'ph_tiburon', 'ph_rosneft', 'ph_water', 'ph_top', 'ph_pair', 'ph_ruin'];
   function photoOfDay() { var f = photo(DAYPH[Math.floor(Date.now() / 86400000) % DAYPH.length]); f.className += ' sm'; return f; }
   function sectionPhoto(name) {
-    var n = norm(name), k = /якор|узл|швартов/.test(n) ? 'ph_wreck' : /шторм|вынужд/.test(n) ? 'ph_splash' : /спасател|сигнальн/.test(n) ? 'ph_heart' : /двигател|топлив|пожар/.test(n) ? 'ph_07' : /управлен|манев/.test(n) ? 'ph_fog3' : /столкнов|огни|знак/.test(n) ? 'ph_bridge' : /навигац|прокладк|карт/.test(n) ? 'ph_tok' : /радио|связ/.test(n) ? 'ph_light2' : /прав|термин/.test(n) ? 'ph_cliff' : /оборудован|рули|устройств/.test(n) ? 'ph_gtx03' : DAYPH[Math.abs(n.length * 7) % DAYPH.length];
+    var n = norm(name), k = /за борт|человек/.test(n) ? 'ph_water' : /парус|яхт/.test(n) ? 'ph_tiburon' : /якор|узл|швартов/.test(n) ? 'ph_wreck' : /шторм|вынужд/.test(n) ? 'ph_splash' : /спасател|сигнальн/.test(n) ? 'ph_heart' : /двигател|топлив|пожар/.test(n) ? 'ph_07' : /управлен|манев/.test(n) ? 'ph_fog3' : /столкнов|огни|знак/.test(n) ? 'ph_bridge' : /навигац|прокладк|карт/.test(n) ? 'ph_tok' : /радио|связ/.test(n) ? 'ph_light2' : /прав|термин/.test(n) ? 'ph_cliff' : /оборудован|рули|устройств/.test(n) ? 'ph_gtx03' : DAYPH[Math.abs(n.length * 7) % DAYPH.length];
     return photo(k);
   }
   var sheetEl = null;
@@ -807,7 +814,6 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
         h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { runToday('Занятие на сегодня', function (ids, t) { startSession({ mode: 'cards', title: t, ids: ids }); }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
       ])
     ]));
-    el.appendChild(photoOfDay());
     el.appendChild(h('div', { class: 'card' }, [
       h('b', { text: 'Версия вопросов' }),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px;flex-wrap:wrap;overflow:visible' }, [['core', 'Основная (краткая) · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], style: 'white-space:nowrap;flex:0 0 auto', onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
@@ -932,7 +938,13 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     if (S.tv === 'l') return lecScreen(el);
     if (S.tv === 'm') return matScreen(el);
     if (S.tv === 'sc') return schemesScreen(el);
-    var chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Банк вопросов' }, BK.map(function (b) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.bank === b), text: BANKS[b], onclick: function () { S.bank = b; render(); } }); }));
+    var chips = h('div', { class: 'btiles', role: 'group', 'aria-label': 'Вид судна и акватория' }, BK.map(function (b) {
+      var cnt = Q.filter(function (q) { return inBank(q, b); }).length;
+      return h('button', { class: 'btile', type: 'button', 'aria-pressed': String(S.bank === b), onclick: function () { S.bank = b; render(); } }, [
+        h('img', { src: PHOTO[b], alt: '', style: 'object-position:50% ' + PPOS[b] }),
+        h('span', { class: 'bt' }, [h('b', { text: BANKS[b] }), h('i', { text: cnt + ' вопр.' })])
+      ]);
+    }));
     el.appendChild(chips);
     var list = Q.filter(function (q) { return inBank(q, S.bank); });
     var ids = list.map(function (q) { return q.id; });
@@ -1309,7 +1321,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
 
   function init(bank, gl, lec) {
     LEC = lec; LEC.forEach(function (c) { lecById[c.id] = c; });
-    Q = bank.q; SEC = bank.sections; BANKS = bank.banks; GL = gl;
+    Q = bank.q; SEC = bank.sections; BANKS = bank.banks; BANKS.p = BANKS.p || 'Парусное судно (яхты)'; BANKS.ok = BANKS.ok || 'Судно особой конструкции'; GL = gl;
     Q.forEach(function (q) { byId[q.id] = q; });
     SEC.forEach(function (s) { secById[s.id] = s; });
     Q.forEach(function (q) { if (q.t !== 'x') return; ALLANS.push({ a: q.a, id: q.id, b: q.b }); (ansBySec[q.s] = ansBySec[q.s] || []).push({ a: q.a, id: q.id, sec: 1 }); (ansByBank[q.b] = ansByBank[q.b] || []).push({ a: q.a, id: q.id, sec: 0 }); });
