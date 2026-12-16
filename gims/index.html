@@ -228,6 +228,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
 .sdm .kv>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.sdm .kv span{color:var(--muted)}.sdm .kv b{text-align:right}
 .sdm .l{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--teal);margin:10px 0 2px}.sdm ul{padding-left:18px;margin:4px 0;font-size:13px;line-height:1.4}
 .note.src{font-size:11px}
+.pic{margin:12px 0;border-radius:16px;overflow:hidden;border-top:3px solid var(--teal);background:var(--surface);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.pic img{width:100%;display:block;max-height:340px;object-fit:cover}.pic.sm img{max-height:190px}.pic figcaption{font-size:12px;color:var(--muted);padding:6px 12px}
 .sdimgs{display:flex;gap:10px;overflow-x:auto;margin:8px 0;padding-bottom:4px}.sdimgs figure{margin:0;flex:none;width:230px}.sdimgs img{width:100%;border-radius:12px;display:block;background:#fff;border:1px solid var(--line)}.sdimgs figcaption{font-size:12px;color:var(--muted);margin-top:4px}
 .sdm summary .th{width:64px;height:40px;object-fit:contain;flex:none;background:#fff;border-radius:8px}.sdm summary b{flex:1}
 </style></head><body>
@@ -440,6 +441,14 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     return el;
   }
 
+  var PHOTO = { ph_gtx03: 'Sea-Doo GTX в экспедиции', ph_gtxfog: 'Sea-Doo GTX у скал', ph_light2: 'Маяк на острове', ph_bridge: 'Золотой мост, Владивосток', ph_tok: 'Токаревский маяк', ph_pines: 'Скалы с соснами', ph_cliff: 'Скалистый берег', ph_splash: 'Волна у скал', ph_cormor: 'Скалы с бакланами и чайками', ph_wreck: 'Нос старого деревянного судна', ph_07: 'Гидроцикл в движении', ph_fog3: 'Скалы в тумане', ph_wine: 'Привал на берегу', ph_feet: 'Берег с красной галькой', ph_heart: 'Экипировка: спасательный жилет и гидрокостюм', ph_scallops: 'Гребешки в ёмкости', ph_urchins: 'Находки с берега: панцири морских ежей', ph_poster: 'SDK Expedition', ph_walk1: 'Набережная и Золотой мост', ph_walk2: 'Порт и Золотой мост в тумане' };
+  function photo(key) { return h('figure', { class: 'pic' }, [h('img', { src: 'data/sd/' + key + '.webp', alt: PHOTO[key] || '', loading: 'lazy' }), h('figcaption', { text: PHOTO[key] || '' })]); }
+  var DAYPH = ['ph_gtx03', 'ph_light2', 'ph_bridge', 'ph_tok', 'ph_pines', 'ph_fog3', 'ph_cliff', 'ph_07', 'ph_splash', 'ph_cormor', 'ph_gtxfog', 'ph_wine', 'ph_wreck', 'ph_walk1', 'ph_feet', 'ph_walk2', 'ph_heart'];
+  function photoOfDay() { var f = photo(DAYPH[Math.floor(Date.now() / 86400000) % DAYPH.length]); f.className += ' sm'; return f; }
+  function sectionPhoto(name) {
+    var n = norm(name), k = /якор|узл|швартов/.test(n) ? 'ph_wreck' : /шторм|вынужд/.test(n) ? 'ph_splash' : /спасател|сигнальн/.test(n) ? 'ph_heart' : /двигател|топлив|пожар/.test(n) ? 'ph_07' : /управлен|манев/.test(n) ? 'ph_fog3' : /столкнов|огни|знак/.test(n) ? 'ph_bridge' : /навигац|прокладк|карт/.test(n) ? 'ph_tok' : /радио|связ/.test(n) ? 'ph_light2' : /прав|термин/.test(n) ? 'ph_cliff' : /оборудован|рули|устройств/.test(n) ? 'ph_gtx03' : DAYPH[Math.abs(n.length * 7) % DAYPH.length];
+    return photo(k);
+  }
   var sheetEl = null;
   function openSheet(title, body) {
     closeSheet();
@@ -729,6 +738,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     body.push(act('Слушать вслух', 'вопрос, ответ и пояснение голосом', 'play', function () { audioSession(shuffle(ids), sec.name); }));
     var lc = chapterFor(sec.id);
     if (lc) body.push(act('Лекция по теме', lc.name + ' · слайды ' + lc.a + '–' + lc.b, 'book', function () { closeSheet(); openLecture(lc.id, 0); }));
+    body.unshift(sectionPhoto(sec.name));
     openSheet(sec.name, body);
   }
   /* ---------- Поиск по всему приложению ---------- */
@@ -797,6 +807,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
         h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { runToday('Занятие на сегодня', function (ids, t) { startSession({ mode: 'cards', title: t, ids: ids }); }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
       ])
     ]));
+    el.appendChild(photoOfDay());
     el.appendChild(h('div', { class: 'card' }, [
       h('b', { text: 'Версия вопросов' }),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px;flex-wrap:wrap;overflow:visible' }, [['core', 'Основная (краткая) · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], style: 'white-space:nowrap;flex:0 0 auto', onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
@@ -1251,6 +1262,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   function progressScreen() {
     var pc = Math.round(ready(Q) * 100), seen = Q.filter(function (q) { return ST.c[q.id]; }).length;
     var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Прогресс' }), h('span', { class: 'tag ' + (pc >= 85 ? 'good' : ''), text: pc + '% готовность' })])]);
+    var pf = photo('ph_cormor'); pf.className += ' sm'; el.appendChild(pf);
     el.appendChild(h('div', { class: 'kpis' }, [kpi('Пройдено', seen + ' из ' + Q.length), kpi('Знаю', String(knownCount(Q))), kpi('Выучено', String(learnedCount(Q))), kpi('Ошибок', String(wrongIds().length)), kpi('Повторить', String(dueIds().length))]));
     var weak = SEC.map(function (s) { var l = Q.filter(function (q) { return q.s === s.id; }); return { s: s, p: ready(l), n: l.length }; }).sort(function (a, b) { return a.p - b.p; });
     el.appendChild(h('div', { class: 'sec', text: 'Что подтянуть в первую очередь' }));
