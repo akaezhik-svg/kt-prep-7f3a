@@ -330,7 +330,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   function wrongIds() { return Q.filter(function (q) { var c = ST.c[q.id]; return c && c.w; }).map(function (q) { return q.id; }); }
   function knownCount(list) { return list.filter(function (q) { var c = ST.c[q.id]; return c && c.b >= 1 && !c.w; }).length; }
   function learnedCount(list) { return list.filter(function (q) { var c = ST.c[q.id]; return c && c.b >= 2 && !c.w; }).length; }
-  function perDayNew() { var d = daysLeft(), un = newIds().length; if (d === null) return Math.min(20, un); return Math.min(un, Math.max(5, Math.ceil(un / Math.max(1, d - 1)))); }
+  function perDayNew() { var d = daysLeft(), un = newIds().length; if (d === null) return Math.min(20, un); return Math.min(un, Math.max(5, Math.ceil(un / (d >= 3 ? d - 1 : Math.max(1, d))))); }
 
   /* ---------- Варианты ответов ---------- */
   function norm(s) { return s.toLowerCase().replace(/[^а-яa-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -448,7 +448,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     return el;
   }
 
-  var PHCAP = { ph_gtx03: 'Sea-Doo GTX в экспедиции', ph_gtxfog: 'Sea-Doo GTX у скал', ph_light2: 'Маяк на острове', ph_bridge: 'Золотой мост, Владивосток', ph_tok: 'Токаревский маяк', ph_pines: 'Скалы с соснами', ph_cliff: 'Скалистый берег', ph_splash: 'Волна у скал', ph_cormor: 'Скалы с бакланами и чайками', ph_wreck: 'Нос старого деревянного судна', ph_07: 'Гидроцикл в движении', ph_fog3: 'Скалы в тумане', ph_wine: 'Привал на берегу', ph_feet: 'Берег с красной галькой', ph_heart: 'Экипировка: спасательный жилет и гидрокостюм', ph_scallops: 'Гребешки в ёмкости', ph_urchins: 'Находки с берега: панцири морских ежей', ph_poster: 'SDK Expedition', ph_walk1: 'Набережная и Золотой мост', ph_walk2: 'Порт и Золотой мост в тумане', ph_rods: 'Гидроцикл с удочками на ходу', ph_tuna: 'Улов на борту', ph_dock: 'Гидроциклы у причала вечером', ph_farm1: 'У морской фермы', ph_farm2: 'Работа на морской ферме', ph_farm3: 'Гидроцикл у баржи', ph_gtx10: 'Sea-Doo GTX у фермы', ph_cove: 'Стоянка в бухте', ph_phone: 'Съёмка на ходу', ph_rocks: 'Скалы за кормой', ph_wade: 'Выход на берег', ph_arch: 'Проход под скальной аркой', ph_sand: 'Песчаный берег', ph_two: 'Привал у берега', ph_rockski: 'У скал', ph_bags: 'Выход на берег с вещами', ph_dome1: 'Купола на берегу', ph_dome2: 'Купола на берегу в вечернем свете', ph_table: 'Привал: гребешки и вино', ph_tiburon: 'Парусная яхта на ходу', ph_rosneft: 'Судно у причала, Владивосток', ph_water: 'Возвращение на гидроцикл из воды', ph_top: 'Вид с места водителя', ph_pair: 'Два гидроцикла у берега', ph_ruin: 'Заброшенное здание на склоне' };
+  var PHCAP = { ph_gtx03: 'Sea-Doo GTX в экспедиции', ph_gtxfog: 'Sea-Doo GTX у скал', ph_light2: 'Маяк на острове', ph_bridge: 'Золотой мост, Владивосток', ph_tok: 'Токаревский маяк', ph_pines: 'Скалы с соснами', ph_cliff: 'Скалистый берег', ph_splash: 'Волна у скал', ph_cormor: 'Скалы с бакланами и чайками', ph_wreck: 'Нос старого деревянного судна', ph_07: 'Гидроцикл в движении', ph_fog3: 'Скалы в тумане', ph_wine: 'Привал на берегу', ph_feet: 'Берег с красной галькой', ph_heart: 'Экипировка: спасательный жилет и гидрокостюм', ph_scallops: 'Гребешки в ёмкости', ph_urchins: 'Находки с берега: панцири морских ежей', ph_poster: 'Гидроцикл на закате', ph_walk1: 'Набережная и Золотой мост', ph_walk2: 'Порт и Золотой мост в тумане', ph_rods: 'Гидроцикл с удочками на ходу', ph_tuna: 'Улов на борту', ph_dock: 'Гидроциклы у причала вечером', ph_farm1: 'У морской фермы', ph_farm2: 'Работа на морской ферме', ph_farm3: 'Гидроцикл у баржи', ph_gtx10: 'Sea-Doo GTX у фермы', ph_cove: 'Стоянка в бухте', ph_phone: 'Съёмка на ходу', ph_rocks: 'Скалы за кормой', ph_wade: 'Выход на берег', ph_arch: 'Проход под скальной аркой', ph_sand: 'Песчаный берег', ph_two: 'Привал у берега', ph_rockski: 'У скал', ph_bags: 'Выход на берег с вещами', ph_dome1: 'Купола на берегу', ph_dome2: 'Купола на берегу в вечернем свете', ph_table: 'Привал: гребешки и вино', ph_tiburon: 'Парусная яхта на ходу', ph_rosneft: 'Судно у причала, Владивосток', ph_water: 'Возвращение на гидроцикл из воды', ph_top: 'Вид с места водителя', ph_pair: 'Два гидроцикла у берега', ph_ruin: 'Заброшенное здание на склоне' };
   function photo(key) { return h('figure', { class: 'pic' }, [h('img', { src: 'data/sd/' + key + '.webp', alt: PHCAP[key] || '', loading: 'lazy' }), h('figcaption', { text: PHCAP[key] || '' })]); }
   var DAYPH = ['ph_gtx03', 'ph_light2', 'ph_bridge', 'ph_tok', 'ph_pines', 'ph_fog3', 'ph_cliff', 'ph_07', 'ph_splash', 'ph_cormor', 'ph_gtxfog', 'ph_wine', 'ph_wreck', 'ph_walk1', 'ph_feet', 'ph_walk2', 'ph_heart', 'ph_rods', 'ph_tuna', 'ph_dock', 'ph_farm1', 'ph_farm2', 'ph_farm3', 'ph_gtx10', 'ph_cove', 'ph_phone', 'ph_rocks', 'ph_wade', 'ph_arch', 'ph_sand', 'ph_two', 'ph_rockski', 'ph_bags', 'ph_dome1', 'ph_dome2', 'ph_table', 'ph_tiburon', 'ph_rosneft', 'ph_water', 'ph_top', 'ph_pair', 'ph_ruin'];
   function photoOfDay() { var f = photo(DAYPH[Math.floor(Date.now() / 86400000) % DAYPH.length]); f.className += ' sm'; return f; }
@@ -644,7 +644,11 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     });
     var T = Math.max(30, Math.min(72, secs.length * 2)), newBudget = Math.max(per, secs.length * 2), usedNew = 0, out = [];
     /* чем ближе экзамен, тем больше вопросов в день: все на повторение + новые по плану; в день экзамена (и позже) — все оставшиеся */
-    if (dl !== null) { T = Math.max(T, due.length + per); newBudget = per; if (dl <= 0) { T = due.length + nw.length; newBudget = nw.length; } }
+    if (dl !== null) {
+      var totalQ = Q.filter(function (q) { return q.a; }).length, goal = Math.min(totalQ, Math.ceil(totalQ * 1.5 / Math.max(1, dl)));
+      T = Math.max(T, due.length + per, goal); newBudget = per;
+      if (dl <= 1) { T = totalQ; newBudget = nw.length; }
+    }
     for (var pass = 0; pass < 400 && out.length < T; pass++) {
       var before = out.length;
       shuffle(secs).forEach(function (k) {
