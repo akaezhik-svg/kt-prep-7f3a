@@ -618,7 +618,8 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     Q.forEach(function (q) { if (q.a && by[q.s] && !ST.c[q.id] === false && by[q.s].due.indexOf(q.id) < 0) by[q.s].rest.push(q.id); });
     /* что показывали за последние 3 суток: такие вопросы ставим в конец очереди, чтобы не повторялись изо дня в день */
     var nowT = Date.now(), TTL = 3 * 86400000, SH = ST.sh || {};
-    var fresh = function (id) { return !(SH[id] && nowT - SH[id] < TTL); };
+    var dl = daysLeft(), crunch = dl !== null && dl <= 1;
+    var fresh = function (id) { return crunch || !(SH[id] && nowT - SH[id] < TTL); };
     secs.forEach(function (k) {
       var g = by[k];
       g.due = shuffle(g.due); g.nw = shuffle(g.nw); g.rest = shuffle(g.rest);
@@ -626,7 +627,10 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       g.restOld = g.rest.filter(function (i) { return !fresh(i); }); g.rest = g.rest.filter(fresh);
     });
     var T = Math.max(30, Math.min(72, secs.length * 2)), newBudget = Math.max(per, secs.length * 2), usedNew = 0, out = [];
-    for (var pass = 0; pass < 6 && out.length < T; pass++) {
+    /* чем ближе экзамен, тем больше вопросов в день: все на повторение + новые по плану; в день экзамена (и позже) — все оставшиеся */
+    if (dl !== null) { T = Math.max(T, due.length + per); newBudget = per; if (dl <= 0) { T = due.length + nw.length; newBudget = nw.length; } }
+    for (var pass = 0; pass < 400 && out.length < T; pass++) {
+      var before = out.length;
       shuffle(secs).forEach(function (k) {
         if (out.length >= T) return; var g = by[k], id = null;
         if (g.due.length) id = g.due.shift();
@@ -637,6 +641,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
         else if (pass >= 4 && g.restOld.length) id = g.restOld.shift();
         if (id) out.push({ id: id, k: k, p: pass });
       });
+      if (out.length === before && pass >= 5) break;
     }
     /* порядок: по кругу по разделам, внутри круга вперемешку; два вопроса подряд из одного раздела не ставим, если можно */
     var seq = [], rest = out.slice();
