@@ -688,21 +688,29 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var AQ = [['all', 'Все акватории', []], ['sea', 'Море', ['mt']], ['vvp', 'ВВП и внутренние воды', ['v']]];
     var BT = [['all', 'Все суда', []], ['m', 'Моторное', ['m']], ['p', 'Парусное', ['p']], ['g', 'Гидроцикл', ['g']], ['ok', 'Особой конструкции', ['ok']]];
     var N = [20, 40];
-    var c = ST.cfg.ex || (ST.cfg.ex = { a: 'all', b: 'all', n: 20 });
+    var c = ST.cfg.ex || (ST.cfg.ex = { a: 'all', b: 'all', n: 20 }); if (!c.s) c.s = [];
     function pool() {
       var a = AQ.filter(function (x) { return x[0] === c.a; })[0][2], b = BT.filter(function (x) { return x[0] === c.b; })[0][2];
       var banks = a.concat(b);
       return Q.filter(function (q) { return q.a && (!banks.length || banks.some(function (k) { return inBank(q, k); })); });
     }
+    function chosen() { var p = pool(), keep = c.s.filter(function (id) { return p.some(function (q) { return q.s === id; }); }); return keep.length ? p.filter(function (q) { return keep.indexOf(q.s) >= 0; }) : p; }
     function draw() {
-      var p = pool();
+      var p = chosen(), pp = pool();
       var panel = sheetEl.querySelector('.panel'); var keep = panel.querySelector('.ph'); panel.textContent = ''; panel.appendChild(keep);
       panel.appendChild(h('p', { class: 'note', text: 'Ответы показываются только в конце. Условный порог зачёта 90%. Если выбрать и акваторию, и судно, вопросы берутся из обеих тем.' }));
       function row(title, list, key) {
         panel.appendChild(h('div', { class: 'sec', text: title }));
         panel.appendChild(h('div', { class: 'chips', style: 'flex-wrap:wrap' }, list.map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c[key] === x[0]), text: x[1], onclick: function () { c[key] = x[0]; save(); draw(); } }); })));
       }
-      row('Акватория', AQ, 'a'); row('Судно', BT, 'b');
+      row('1. Акватория: море или внутренние воды', AQ, 'a'); row('2. Вид судна', BT, 'b');
+      panel.appendChild(h('div', { class: 'sec', text: '3. Темы (подразделы), можно выбрать несколько' }));
+      var secs = [], seen = {}; pp.forEach(function (q) { if (!seen[q.s]) { seen[q.s] = 1; secs.push(q.s); } });
+      var nameOf = {}; (SEC || []).forEach(function (x) { nameOf[x.id] = x.name; });
+      var sel = c.s.filter(function (id) { return seen[id]; });
+      panel.appendChild(h('div', { class: 'chips', style: 'flex-wrap:wrap' }, [h('button', { class: 'chip', type: 'button', 'aria-pressed': String(!sel.length), text: 'Все темы', onclick: function () { c.s = []; save(); draw(); } })].concat(secs.map(function (id) {
+        return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(sel.indexOf(id) >= 0), text: nameOf[id] || id, onclick: function () { var i = c.s.indexOf(id); if (i >= 0) c.s.splice(i, 1); else c.s.push(id); save(); draw(); } });
+      }))));
       panel.appendChild(h('div', { class: 'sec', text: 'Число вопросов' }));
       panel.appendChild(h('div', { class: 'chips' }, N.map(function (n) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(c.n === n), text: String(n), onclick: function () { c.n = n; save(); draw(); } }); })));
       panel.appendChild(h('p', { class: 'note', text: 'В выбранном наборе ' + p.length + ' ' + plural(p.length, 'вопрос', 'вопроса', 'вопросов') + '.' }));
@@ -803,7 +811,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       h('p', { class: 'note', text: dl === null ? 'Укажите дату, и интервалы повторения сожмутся под срок. Без даты план рассчитан на 20 новых вопросов в день.' : 'Чем ближе экзамен, тем чаще возвращаются сложные вопросы.' })
     ]));
     el.appendChild(h('div', { class: 'grid2' }, [
-      tile('target', 'Пробный экзамен', 'акватория и судно на выбор', examSheet),
+      tile('target', 'Пробный экзамен', 'акватория, вид судна, темы на выбор', examSheet),
       tile('alert', 'Работа над ошибками', 'вопросы, где ошиблись', function () { var ids = wrongIds(); if (!ids.length) { toast('Ошибок пока нет'); return; } startSession({ mode: 'test', title: 'Работа над ошибками', ids: shuffle(ids) }); }, wr),
       tile('wheel', 'Симулятор', '3D-тренажёр: огни, знаки, суда', function () { go('drive'); }),
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
