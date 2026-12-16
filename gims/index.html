@@ -595,6 +595,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       h('p', { class: 'note', text: 'Время: ' + Math.floor(secs / 60) + ' мин ' + (secs % 60) + ' с' })
     ]);
     body.appendChild(head);
+    var rp = photo(DAYPH[Math.floor(Math.random() * DAYPH.length)]); rp.className += ' sm'; body.appendChild(rp);
     if (wrong.length) {
       body.appendChild(h('div', { class: 'sec', text: 'Разбор ошибок' }));
       body.appendChild(h('div', { class: 'rev' }, wrong.map(function (r) { var q = byId[r.id]; return h('div', {}, [h('span', { class: 'tag', text: q.c }), h('div', { text: q.q, style: 'margin-top:6px' }), h('small', { text: 'Ответ: ' + q.a }), q.e ? h('p', { class: 'note', style: 'margin-top:6px;white-space:pre-line', text: q.e.length > 260 ? q.e.slice(0, 258) + '…' : q.e }) : null]); })));
@@ -847,6 +848,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       step('2', 'Ночные огни и знаки закрепляйте в симуляторе: там та же логика, что в вопросах с картинками.'),
       step('3', 'За 2–3 дня до экзамена: пробный экзамен, затем «Работа над ошибками».')
     ]));
+    el.appendChild(photoOfDay());
     return el;
   }
   function step(n, t) { return h('div', { class: 'step' }, [h('i', { text: n }), h('p', { text: t })]); }
