@@ -238,6 +238,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
 .btile .bt{position:absolute;left:10px;right:8px;bottom:7px;z-index:1;display:flex;flex-direction:column}
 .btile b{font-size:13.5px;line-height:1.15}.btile i{font-style:normal;font-size:11px;color:#C9D8EE;margin-top:1px}
 .btile[aria-pressed=true]{border-color:#d4283a;box-shadow:0 0 0 2px rgba(212,40,58,.25)}
+.catbox{min-width:0;max-width:100%}.catbox .chips{margin:8px 0;max-width:100%}.catpg{padding:10px;margin:12px 0}.catim{display:block;width:100%;height:auto;aspect-ratio:702/914;background:#e3ecfa;border-radius:8px;cursor:zoom-in}.catru{white-space:pre-wrap;font-size:.9rem;line-height:1.45;margin-top:10px}.catzoom{overflow:auto;max-height:80vh}.catzoom img{width:220%;max-width:none;height:auto}
 </style></head><body>
 
 <div id="app" class="app"></div>
@@ -427,12 +428,40 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     if (b.table) return sdTable(b.table);
     if (b.tl) return h('div', { class: 'tl' }, b.tl.map(function (x) { return h('div', {}, [h('b', { text: x[0] }), h('span', { text: x[1] })]); }));
     if (b.img) return h('div', { class: 'sdimgs' }, b.img.map(function (f, i) { return h('figure', {}, [h('img', { src: 'data/sd/' + f + '.webp', alt: (b.cap && b.cap[i]) || '', loading: 'lazy' }), b.cap && b.cap[i] ? h('figcaption', { text: b.cap[i] }) : h('span')]); }));
+    if (b.cat) return catBlock();
     if (b.models) {
       var box = h('div', {}, []), last = '';
       SD.models.forEach(function (m) { if (m.fam !== last) { last = m.fam; box.appendChild(h('div', { class: 'sec', text: m.fam })); } box.appendChild(sdModel(m)); });
       return box;
     }
     return h('span');
+  }
+  /* ---------- Каталог Sea-Doo 2027 (русский перевод страниц BRP Product Spec Book) ---------- */
+  var CATRU = null, CATG = 0, CATS = 0;
+  var CATGR = [
+    { n: 'Аксессуары', s: [['Комплекты', 13, 13], ['Чехлы', 14, 17], ['LinQ, хранение, сумки', 18, 24], ['Водные виды', 25, 26], ['Управление', 27, 27], ['Аудио', 28, 29], ['Garmin GPS', 30, 31], ['Электроника', 32, 33], ['Кузов', 34, 35], ['Швартовка', 36, 37], ['Безопасность', 38, 38], ['Прицепы, графика', 39, 39]] },
+    { n: 'Запчасти', s: [['Чек-лист ТО', 41, 41], ['Охлаждение, рама', 42, 42], ['Привод', 43, 44], ['Расходники, масла', 45, 47], ['Охлаждающая жидкость', 48, 48], ['XPS', 49, 50], ['Уход', 51, 52]] },
+    { n: 'Одежда', s: [['Размеры', 54, 57], ['Жилеты (PFD)', 58, 63], ['Защита', 64, 69], ['Неопрен', 70, 74], ['Спортивная одежда', 75, 81], ['Обувь, очки', 82, 84]] },
+    { n: 'Play', s: [['Play и лицензии', 85, 91]] }
+  ];
+  function catBlock() {
+    var box = h('div', { class: 'catbox' }, []);
+    function draw() {
+      box.innerHTML = '';
+      box.appendChild(h('p', { class: 'note', text: 'Каталог Sea-Doo, модельный год 2027 (BRP Product Spec Book). Картинки страниц оригинальные, текст переведён на русский. Цены в долларах США. Нажмите на картинку, чтобы увеличить.' }));
+      box.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Группы каталога' }, CATGR.map(function (g, i) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(i === CATG), onclick: function () { CATG = i; CATS = 0; draw(); } }, [g.n]); })));
+      var g = CATGR[CATG];
+      box.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Разделы группы' }, g.s.map(function (s, i) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(i === CATS), onclick: function () { CATS = i; draw(); } }, [s[0]]); })));
+      var s = g.s[CATS];
+      for (var p = s[1]; p <= s[2]; p++) (function (p) {
+        var im = h('img', { class: 'catim', src: 'data/sd/cat/p' + (p < 10 ? '0' + p : p) + '.webp', alt: 'Страница каталога ' + p, loading: 'lazy' });
+        im.addEventListener('click', function () { openSheet('Страница ' + p, [h('div', { class: 'catzoom' }, [h('img', { src: im.src, alt: '' })])]); });
+        box.appendChild(h('div', { class: 'card catpg' }, [h('div', { class: 'note', text: 'Страница ' + p }), im, h('div', { class: 'catru', text: (CATRU && CATRU[p]) || (CATRU ? 'Русский текст этой страницы смотрите на картинке.' : 'Загрузка перевода…') })]));
+      })(p);
+    }
+    draw();
+    if (!CATRU) fetch('data/catalog_ru.json').then(function (r) { return r.json(); }).then(function (d) { CATRU = d; draw(); }).catch(function () { CATRU = {}; draw(); });
+    return box;
   }
   function sdScreen() {
     var el = h('div', { class: 'pad in' }, []);
