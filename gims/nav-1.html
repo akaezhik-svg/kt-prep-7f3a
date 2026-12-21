@@ -1,0 +1,294 @@
+<title>Морская навигация: координаты</title>
+<meta name="claude:search" content="Учебный модуль 1 по морской навигации: широта и долгота, градусы и минуты, рамка карты. Урок, перевод координат, задания на учебной схеме (снять координаты, найти точку по координатам) и короткий тест. Схема условная, не для плавания.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one column lesson with tabs; map is the hero of the practice tabs.
+   Palette: sea blue, signal red, white, black (user's colors). Type: Inter body, Space Grotesk headings. */
+:root{--bg:#f3f6fb;--fg:#0b1530;--muted:#4a5a7a;--card:#ffffff;--line:#c9d4e8;--blue:#0b4fb3;--red:#d6202f;--sea:#dfeaf8;--land:#f4efe1;--ok:#13794a;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;min-width:0}
+h1{font:700 1.5rem/1.2 var(--head);margin:8px 0 4px;text-wrap:balance}
+h2{font:700 1.15rem/1.3 var(--head);margin:22px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 12px}
+.badge{display:inline-block;font:600 .75rem/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--red);padding:5px 8px;border-radius:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:8px 0}
+nav button{flex:0 0 auto;font:600 .9rem var(--font);padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+section{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.key{border-left:4px solid var(--red);padding-left:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+svg.map{width:100%;height:auto;max-width:100%;display:block;background:var(--sea);border:1px solid var(--line);border-radius:6px;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:7.5em;min-height:44px}
+.btn{font:600 1rem var(--font);padding:11px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.msg{margin:10px 0;min-height:1.5em;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+.read{font:600 1rem var(--head);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+small{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+<div class="wrap">
+<span class="badge">Учебная схема · не для плавания</span>
+<h1>Модуль 1. Географические координаты</h1>
+<p class="sub">Урок, перевод координат и задания на условной карте. Район и координаты вымышлены, нужны только чтобы научиться.</p>
+<nav id="tabs" aria-label="Разделы модуля"></nav>
+<div id="view"></div>
+<p><small>Материал составлен как черновик для раздела «Морская навигация». Единицы: широта и долгота в градусах и минутах (1′ = 1/60°), расстояние в морских милях.</small></p>
+</div>
+<script>
+(function(){
+'use strict';
+var X0=40,Y0=40,K=28,N=20,KX=K*0.94,W_=X0*2+N*KX,H_=X0*2+N*K,COS=0.94; /* px per minute; map covers 20′ x 20′ */
+var LAT0=20,LON0=150; /* south-west corner: 20°00′ N, 150°00′ E */
+function px(lonM){return X0+lonM*KX}
+function py(latM){return Y0+(N-latM)*K}
+function lonOf(x){return (x-X0)/KX}
+function latOf(y){return N-(y-Y0)/K}
+var NS='http://www.w3.org/2000/svg';
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(m,deg,hem){var v=Math.abs(m);var d=deg+Math.floor(v/60);return d+'°'+(v-Math.floor(v/60)*60).toFixed(1).padStart(4,'0')+'′ '+hem}
+function fmtLat(m){return (LAT0+0)+'°'+m.toFixed(1).padStart(4,'0')+'′ N'}
+function fmtLon(m){return (LON0)+'°'+m.toFixed(1).padStart(4,'0')+'′ E'}
+var OBJ=[
+ {id:'mayak',name:'Маяк «Северный»',lat:13.0,lon:7.0,shape:'tri'},
+ {id:'mys',name:'Мыс Острый',lat:9.5,lon:11.5,shape:'dot'},
+ {id:'prist',name:'Причал',lat:15.0,lon:13.0,shape:'sq'},
+ {id:'buoy',name:'Буй «Рейд»',lat:5.0,lon:14.0,shape:'buoy'}
+];
+function drawMap(svg,opts){
+ opts=opts||{};
+ svg.setAttribute('viewBox','0 0 '+W_+' '+H_);
+ el('rect',{x:X0,y:Y0,width:N*KX,height:N*K,fill:'var(--sea)'},svg);
+ /* shallow water */
+ el('ellipse',{cx:px(14),cy:py(5),rx:104,ry:90,fill:'none',stroke:'var(--blue)','stroke-width':1,'stroke-dasharray':'5 4',opacity:.7},svg);
+ el('ellipse',{cx:px(9),cy:py(12),rx:170,ry:150,fill:'none',stroke:'var(--blue)','stroke-width':1,'stroke-dasharray':'5 4',opacity:.5},svg);
+ var isl=[[5,15.5],[8,17],[11,16.5],[13,15],[12,12],[11.5,9.5],[9,8.5],[6.5,10],[5,12.5]];
+ el('polygon',{points:isl.map(function(p){return px(p[0])+','+py(p[1])}).join(' '),fill:'var(--land)',stroke:'var(--fg)','stroke-width':1.5},svg);
+ /* grid every 5 minutes */
+ for(var g=0;g<=N;g+=5){
+  el('line',{x1:px(g),y1:Y0,x2:px(g),y2:Y0+N*K,stroke:'var(--fg)','stroke-width':.8,opacity:.45},svg);
+  el('line',{x1:X0,y1:py(g),x2:X0+N*KX,y2:py(g),stroke:'var(--fg)','stroke-width':.8,opacity:.45},svg);
+ }
+ /* frame with alternating minute bars */
+ el('rect',{x:X0,y:Y0,width:N*KX,height:N*K,fill:'none',stroke:'var(--fg)','stroke-width':1.5},svg);
+ for(var i=0;i<N;i++){
+  var f=i%2?'var(--card)':'var(--fg)';
+  el('rect',{x:px(i),y:Y0-9,width:KX,height:9,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:px(i),y:Y0+N*K,width:KX,height:9,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:X0-9,y:py(i+1),width:9,height:K,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:X0+N*KX,y:py(i+1),width:9,height:K,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+ }
+ for(var t=0;t<=N;t+=5){
+  var a=el('text',{x:px(t),y:Y0-14,'text-anchor':'middle','font-size':11,fill:'var(--fg)'},svg);a.textContent=LON0+'°'+String(t).padStart(2,'0')+'′E';
+  var b=el('text',{x:px(t),y:Y0+N*K+24,'text-anchor':'middle','font-size':11,fill:'var(--fg)'},svg);b.textContent=LON0+'°'+String(t).padStart(2,'0')+'′E';
+  var c=el('text',{x:X0-14,y:py(t)+4,'text-anchor':'end','font-size':11,fill:'var(--fg)'},svg);c.textContent=LAT0+'°'+String(t).padStart(2,'0')+'′N';
+  var d=el('text',{x:X0+N*KX+14,y:py(t)+4,'text-anchor':'start','font-size':11,fill:'var(--fg)'},svg);d.textContent=LAT0+'°'+String(t).padStart(2,'0')+'′N';
+ }
+ /* objects */
+ if(!opts.hideObjects)OBJ.forEach(function(o){
+  var x=px(o.lon),y=py(o.lat);
+  if(o.shape==='tri')el('polygon',{points:(x)+','+(y-9)+' '+(x-8)+','+(y+7)+' '+(x+8)+','+(y+7),fill:'var(--red)',stroke:'var(--fg)'},svg);
+  else if(o.shape==='sq')el('rect',{x:x-6,y:y-6,width:12,height:12,fill:'var(--fg)'},svg);
+  else if(o.shape==='buoy'){el('circle',{cx:x,cy:y,r:6,fill:'var(--red)',stroke:'var(--fg)'},svg)}
+  else el('circle',{cx:x,cy:y,r:5,fill:'var(--fg)'},svg);
+  var tx=el('text',{x:x+11,y:y+4,'font-size':12,fill:'var(--fg)','font-weight':600,stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},svg);tx.textContent=o.name;
+ });
+ /* scale note */
+ var s=el('text',{x:X0,y:H_-6,'font-size':11,fill:'var(--muted)'},svg);s.textContent='Учебная схема. 1′ широты = 1 морская миля. Не для плавания.';
+}
+function pointer(svg,cb){
+ function h(ev){var r=svg.getBoundingClientRect();var x=(ev.clientX-r.left)/r.width*W_,y=(ev.clientY-r.top)/r.height*H_;cb(lonOf(x),latOf(y))}
+ svg.addEventListener('click',h);
+}
+function mk(tag,attrs,html){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e}
+var view=document.getElementById('view'),tabsEl=document.getElementById('tabs');
+var TABS=[['lesson','Урок'],['convert','Перевод'],['read','Снять координаты'],['find','Найти точку'],['fix','Где я?'],['quiz','Тест']];
+var cur='lesson';
+try{var s=(location.hash||'').replace('#','');if(TABS.some(function(t){return t[0]===s}))cur=s}catch(e){}
+function setTab(t){cur=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function render(){
+ tabsEl.innerHTML='';
+ TABS.forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(t[0]===cur)},t[1]);b.onclick=function(){setTab(t[0])};tabsEl.appendChild(b)});
+ view.innerHTML='';
+ ({lesson:lesson,convert:convert,read:readTask,find:findTask,fix:fixTab,quiz:quiz})[cur]();
+}
+function lesson(){
+ view.innerHTML=
+ '<h2>Зачем нужны координаты</h2><p>Координаты задают положение точки на Земле двумя числами. Любую точку на карте можно назвать, записать, передать по радио и найти по этим числам.</p>'+
+ '<div class="card"><b>Широта</b> показывает, как далеко точка от экватора на север (N) или на юг (S). От 0° на экваторе до 90° на полюсах.<br><b>Долгота</b> показывает, как далеко точка от нулевого меридиана (Гринвич) на восток (E) или на запад (W). От 0° до 180°.</div>'+
+ '<h2>Градусы и минуты</h2><p>1 градус = 60 минут (60′). На морских картах обычно пишут градусы и минуты с десятыми долями минуты, например <b>20°13,0′ N, 150°07,0′ E</b>. Есть и другие записи: градусы, минуты, секунды (1′ = 60″) и десятичные градусы.</p>'+
+ '<div class="key"><b>Главное для моря.</b> 1 минута широты равна 1 морской миле (1852 м). Поэтому расстояние по вертикали карты можно мерить по рамке слева или справа. Шкалу долготы для измерения расстояний использовать нельзя: её деления не равны миле.</div>'+
+ '<h2>Как читать рамку</h2><p>По краям карты идёт рамка с чередующимися чёрными и белыми делениями, каждое равно одной минуте. Подписи стоят через несколько минут. Широта подписана слева и справа, долгота сверху и снизу. На учебной схеме ниже сетка проведена через 5′.</p>'+
+ '<div class="card"><svg class="map" id="m1" role="img" aria-label="Учебная схема с рамкой координат"></svg></div>'+
+ '<h2>Как снять координаты точки</h2><ol><li>Найдите точку на карте.</li><li>Проведите от неё линию к рамке слева или справа и найдите широту: целые градусы и минуты по подписи, десятые доли на глаз между делениями.</li><li>Проведите линию к рамке сверху или снизу и найдите долготу так же.</li><li>Запишите: широта N/S, затем долгота E/W.</li></ol>'+
+ '<h2>Как найти точку по координатам</h2><ol><li>Найдите на левой рамке нужную широту и проведите по ней линию.</li><li>Найдите на нижней рамке нужную долготу и проведите по ней линию.</li><li>Точка находится там, где линии пересеклись.</li></ol>'+
+ '<h2>Типичные ошибки</h2><ul><li>Перепутать порядок: сначала широта, потом долгота.</li><li>Забыть N/S и E/W.</li><li>Принять 5′ за 0,5°: в градусе 60 минут, а не 100.</li><li>Читать десятые доли минуты как секунды.</li></ul>'+
+ '<p><button class="btn" id="go" type="button">Дальше: перевод координат</button></p>';
+ drawMap(document.getElementById('m1'),{hideObjects:true});
+ document.getElementById('go').onclick=function(){setTab('convert')};
+}
+function convert(){
+ view.innerHTML='<h2>Перевод между записями</h2><p>Введите значение и нажмите кнопку. Пример: 20°13,0′ = 20,2167°.</p>'+
+ '<div class="card"><b>Градусы и минуты → десятичные градусы</b><div class="row"><label>Градусы<input id="a1" inputmode="decimal" value="20"></label><label>Минуты<input id="a2" inputmode="decimal" value="13.0"></label><button class="btn" id="b1" type="button">Перевести</button></div><div class="read" id="r1" aria-live="polite">20,2167°</div></div>'+
+ '<div class="card"><b>Десятичные градусы → градусы и минуты</b><div class="row"><label>Градусы<input id="c1" inputmode="decimal" value="150.1167"></label><button class="btn" id="b2" type="button">Перевести</button></div><div class="read" id="r2" aria-live="polite">150°07,0′</div></div>'+
+ '<div class="card"><b>Минуты и секунды → десятые доли минуты</b><div class="row"><label>Минуты<input id="d1" inputmode="decimal" value="13"></label><label>Секунды<input id="d2" inputmode="decimal" value="30"></label><button class="btn" id="b3" type="button">Перевести</button></div><div class="read" id="r3" aria-live="polite">13,5′</div></div>';
+ function n(id){return parseFloat(document.getElementById(id).value.replace(',','.'))}
+ document.getElementById('b1').onclick=function(){var v=n('a1')+n('a2')/60;document.getElementById('r1').textContent=isFinite(v)?v.toFixed(4).replace('.',',')+'°':'Введите числа'};
+ document.getElementById('b2').onclick=function(){var v=n('c1');if(!isFinite(v)){document.getElementById('r2').textContent='Введите число';return}var d=Math.floor(v),m=(v-d)*60;document.getElementById('r2').textContent=d+'°'+m.toFixed(1).replace('.',',')+'′'};
+ document.getElementById('b3').onclick=function(){var v=n('d1')+n('d2')/60;document.getElementById('r3').textContent=isFinite(v)?v.toFixed(1).replace('.',',')+'′':'Введите числа'};
+}
+var rIdx=0;
+function readTask(){
+ var o=OBJ[rIdx%OBJ.length];
+ view.innerHTML='<h2>Снять координаты</h2><p>Найдите на карте объект и введите его координаты. Допуск ±0,5′. Подсказка: коснитесь карты, под ней появится положение креста.</p>'+
+ '<div class="card"><svg class="map" id="m2" role="img" aria-label="Учебная схема с объектами"></svg><div class="read" id="cur">Коснитесь карты</div></div>'+
+ '<div class="card"><b>Объект: '+o.name+'</b><div class="row"><label>Широта, минуты (20°…′ N)<input id="la" inputmode="decimal" placeholder="13,0"></label><label>Долгота, минуты (150°…′ E)<input id="lo" inputmode="decimal" placeholder="07,0"></label><button class="btn" id="ck" type="button">Проверить</button></div><div class="msg" id="m" aria-live="polite"></div><button class="btn alt" id="nx" type="button">Следующий объект</button></div>';
+ var svg=document.getElementById('m2');drawMap(svg);
+ var cross=null;
+ pointer(svg,function(lon,lat){
+  if(lon<0||lon>N||lat<0||lat>N)return;
+  document.getElementById('cur').textContent=fmtLat(lat)+', '+fmtLon(lon);
+  if(cross)cross.forEach(function(c){c.remove()});
+  cross=[el('line',{x1:px(lon)-10,y1:py(lat),x2:px(lon)+10,y2:py(lat),stroke:'var(--red)','stroke-width':2},svg),el('line',{x1:px(lon),y1:py(lat)-10,x2:px(lon),y2:py(lat)+10,stroke:'var(--red)','stroke-width':2},svg)];
+ });
+ document.getElementById('ck').onclick=function(){
+  var a=parseFloat(document.getElementById('la').value.replace(',','.')),b=parseFloat(document.getElementById('lo').value.replace(',','.'));
+  var m=document.getElementById('m');
+  if(!isFinite(a)||!isFinite(b)){m.className='msg bad';m.textContent='Введите оба числа.';return}
+  var ok=Math.abs(a-o.lat)<=.5&&Math.abs(b-o.lon)<=.5;
+  m.className='msg '+(ok?'ok':'bad');
+  m.textContent=ok?'Верно: '+fmtLat(o.lat)+', '+fmtLon(o.lon)+'.':'Не совпало. Проверьте, какую рамку вы читаете: широту слева или справа, долготу сверху или снизу. Правильный ответ: '+fmtLat(o.lat)+', '+fmtLon(o.lon)+'.';
+ };
+ document.getElementById('nx').onclick=function(){rIdx++;readTask()};
+}
+var TARGETS=[[16.0,8.0],[6.5,3.0],[11.0,17.5],[7.5,12.0],[2.0,10.5],[18.5,15.0],[12.5,6.0],[3.5,18.0]];
+var fIdx=0;
+function findTask(){
+ var t=TARGETS[fIdx%TARGETS.length];var lat=t[0],lon=t[1];
+ view.innerHTML='<h2>Найти точку по координатам</h2><p>Коснитесь карты там, где находится точка. Допуск 1′.</p>'+
+ '<div class="card"><b>Точка: '+fmtLat(lat)+', '+fmtLon(lon)+'</b><svg class="map" id="m3" role="img" aria-label="Учебная схема для поиска точки"></svg><div class="read" id="cur2">Коснитесь карты</div><div class="msg" id="m" aria-live="polite"></div><button class="btn alt" id="nx" type="button">Следующая точка</button></div>';
+ var svg=document.getElementById('m3');drawMap(svg,{hideObjects:true});
+ var mark=[];
+ pointer(svg,function(x,y){
+  if(x<0||x>N||y<0||y>N)return;
+  mark.forEach(function(c){c.remove()});mark=[];
+  document.getElementById('cur2').textContent='Вы выбрали: '+fmtLat(y)+', '+fmtLon(x);
+  var d=Math.hypot(x-lon,y-lat);var ok=d<=1;
+  mark.push(el('circle',{cx:px(x),cy:py(y),r:6,fill:'var(--red)',stroke:'var(--fg)'},svg));
+  if(!ok){mark.push(el('circle',{cx:px(lon),cy:py(lat),r:8,fill:'none',stroke:'var(--ok)','stroke-width':3},svg))}else{mark.push(el('circle',{cx:px(lon),cy:py(lat),r:10,fill:'none',stroke:'var(--ok)','stroke-width':3},svg))}
+  var m=document.getElementById('m');m.className='msg '+(ok?'ok':'bad');
+  m.textContent=ok?'Верно. Отклонение '+d.toFixed(1)+' мили.':'Промах на '+d.toFixed(1)+' мили. Зелёное кольцо показывает правильное место.';
+ });
+ document.getElementById('nx').onclick=function(){fIdx++;findTask()};
+}
+
+function rad(d){return d*Math.PI/180}
+function fmtD(m){return m.toFixed(1).replace('.',',')}
+var DR=[[4,3,60,10,36],[3,16,300,12,30],[18,2,90,8,45]],dIdx=0;
+var FX=[{boat:[4.5,8.0],o:['mayak','mys']},{boat:[3.0,17.0],o:['prist','mys']}],fxIdx=0;
+function objById(id){return OBJ.filter(function(o){return o.id===id})[0]}
+function brg(from,to){var dn=to[0]-from[0],de=(to[1]-from[1])*COS;var b=Math.atan2(de,dn)*180/Math.PI;return (b+360)%360}
+function fixTab(){
+ view.innerHTML=
+ '<h2>Где я, если нет GPS</h2><p>Связь, навигатор или телефон могут отказать. Тогда место судна определяют по карте и приборам. Это отдельный навык: его проверяют на практике и он нужен в море.</p>'+
+ '<div class="key"><b>Сначала.</b> Запишите время и последнюю точку, в которой вы твёрдо знали своё место. Дальше всё считается от неё. Если нет уверенности и видимость плохая, снизьте ход и не заходите на мелководье и к опасностям, пока не поймёте, где вы.</div>'+
+ '<h2>Способы определить место</h2>'+
+ '<div class="scroll"><table><tr><th>Способ</th><th>Что нужно</th><th>Как</th></tr>'+
+ '<tr><td>Счисление</td><td>Последняя точка, курс, скорость, время, журнал</td><td>Расстояние = скорость × время; от точки откладывают курс и расстояние. Это приблизительное место, ошибка растёт со временем.</td></tr>'+
+ '<tr><td>Два пеленга</td><td>Компас с пеленгатором, два ориентира на карте</td><td>Берут пеленги на два ориентира, переводят в обратные (±180°), откладывают от ориентиров. Место на пересечении.</td></tr>'+
+ '<tr><td>Три пеленга</td><td>Три ориентира</td><td>Три линии дают небольшой треугольник. Он показывает ошибку, место берут в его центре, а большой треугольник говорит о грубой ошибке.</td></tr>'+
+ '<tr><td>Пеленг и расстояние</td><td>Компас, дальномер или радар, один ориентир</td><td>Откладывают обратный пеленг и на нём расстояние до ориентира.</td></tr>'+
+ '<tr><td>Створ</td><td>Два знака, видимые в линию</td><td>Вы на линии створа, это одна линия положения. С пеленгом на третий ориентир получается точка.</td></tr>'+
+ '<tr><td>По глубине</td><td>Эхолот, изобаты на карте</td><td>Сверяют измеренную глубину с картой. Помогает проверить место, но одним способом не определяет.</td></tr>'+
+ '<tr><td>Радиолокатор</td><td>Радар, ориентиры</td><td>Расстояния до двух-трёх объектов дают пересечение дуг.</td></tr></table></div>'+
+ '<h2>Приборы для этих способов</h2><ul><li><b>Компас с пеленгатором:</b> истинный пеленг = компасный пеленг + поправка компаса (склонение и девиация). Об этом отдельный урок.</li><li><b>Плоттер или параллельная линейка:</b> откладывают направление на карте.</li><li><b>Циркуль-измеритель:</b> снимает расстояние, его меряют по шкале широты.</li><li><b>Журнал и часы:</b> время, курс и скорость для счисления.</li></ul>'+
+ '<h2>Практика 1. Счисление пути</h2><div id="dr" class="card"></div>'+
+ '<h2>Практика 2. Место по двум пеленгам</h2><div id="fx" class="card"></div>'+
+ '<p><small>Упрощения учебной схемы: 1′ долготы здесь равна 0,94 мили (широта около 20°), поправка компаса не учитывается, пеленги истинные. На настоящих картах нужно учитывать их.</small></p>';
+ /* dead reckoning */
+ var d=DR[dIdx%DR.length],D=d[3]*d[4]/60,dl=D*Math.cos(rad(d[2])),dn=D*Math.sin(rad(d[2]))/COS;
+ var endLat=d[0]+dl,endLon=d[1]+dn;
+ var box=document.getElementById('dr');
+ box.innerHTML='<p>Судно вышло из точки <b>'+fmtLat(d[0])+', '+fmtLon(d[1])+'</b>. Идёт курсом <b>'+d[2]+'°</b> со скоростью <b>'+d[3]+' уз</b> в течение <b>'+d[4]+' мин</b>. Где оно сейчас?</p><svg class="map" id="m4" role="img" aria-label="Схема для счисления"></svg><div class="row"><label>Широта, минуты<input id="ea" inputmode="decimal"></label><label>Долгота, минуты<input id="eo" inputmode="decimal"></label><button class="btn" id="ek" type="button">Проверить</button></div><div class="msg" id="em" aria-live="polite"></div><button class="btn alt" id="en" type="button">Другой пример</button>';
+ var svg=document.getElementById('m4');drawMap(svg,{hideObjects:true});
+ el('circle',{cx:px(d[1]),cy:py(d[0]),r:6,fill:'var(--red)',stroke:'var(--fg)'},svg);
+ document.getElementById('ek').onclick=function(){
+  var a=parseFloat(document.getElementById('ea').value.replace(',','.')),b=parseFloat(document.getElementById('eo').value.replace(',','.'));
+  var m=document.getElementById('em');
+  if(!isFinite(a)||!isFinite(b)){m.className='msg bad';m.textContent='Введите оба числа.';return}
+  var ok=Math.abs(a-endLat)<=.5&&Math.abs(b-endLon)<=.5;
+  m.className='msg '+(ok?'ok':'bad');
+  m.innerHTML=(ok?'Верно. ':'Не совпало. ')+'Решение: расстояние = '+d[3]+' × '+d[4]+' / 60 = '+fmtD(D)+' мили. Изменение широты = '+fmtD(D)+' × cos '+d[2]+'° = '+fmtD(dl)+'′. Изменение долготы = '+fmtD(D)+' × sin '+d[2]+'° / 0,94 = '+fmtD(dn)+'′. Итог: '+fmtLat(endLat)+', '+fmtLon(endLon)+'.';
+  el('circle',{cx:px(endLon),cy:py(endLat),r:7,fill:'none',stroke:'var(--ok)','stroke-width':3},svg);
+  el('line',{x1:px(d[1]),y1:py(d[0]),x2:px(endLon),y2:py(endLat),stroke:'var(--ok)','stroke-width':2},svg);
+ };
+ document.getElementById('en').onclick=function(){dIdx++;fixTab();window.scrollTo(0,0)};
+ /* two bearings */
+ var f=FX[fxIdx%FX.length],A=objById(f.o[0]),B=objById(f.o[1]);
+ var bA=Math.round(brg(f.boat,[A.lat,A.lon])),bB=Math.round(brg(f.boat,[B.lat,B.lon]));
+ var rA=(bA+180)%360,rB=(bB+180)%360;
+ var fb=document.getElementById('fx');
+ fb.innerHTML='<p>Связь потеряна. Вы взяли пеленги: на <b>'+A.name+'</b> — <b>'+bA+'°</b>, на <b>'+B.name+'</b> — <b>'+bB+'°</b>. Обратные пеленги: '+rA+'° и '+rB+'°. Коснитесь карты там, где, по-вашему, судно, затем нажмите «Показать прокладку».</p><svg class="map" id="m5" role="img" aria-label="Схема для определения места по двум пеленгам"></svg><div class="read" id="cur3">Коснитесь карты</div><div class="row"><button class="btn" id="sh" type="button">Показать прокладку</button><button class="btn alt" id="fn" type="button">Другой пример</button></div><div class="msg" id="fm" aria-live="polite"></div>';
+ var s2=document.getElementById('m5');drawMap(s2);
+ var guess=null,gm=[];
+ pointer(s2,function(lon,lat){
+  if(lon<0||lon>N||lat<0||lat>N)return;
+  guess=[lat,lon];gm.forEach(function(c){c.remove()});
+  gm=[el('circle',{cx:px(lon),cy:py(lat),r:6,fill:'var(--red)',stroke:'var(--fg)'},s2)];
+  document.getElementById('cur3').textContent='Ваша точка: '+fmtLat(lat)+', '+fmtLon(lon);
+ });
+ document.getElementById('sh').onclick=function(){
+  /* lines from objects along reverse bearings, in drawing pixel space */
+  function dir(b){return [Math.sin(rad(b)),-Math.cos(rad(b))]}
+  var pa=[px(A.lon),py(A.lat)],pb=[px(B.lon),py(B.lat)],da=dir(rA),db=dir(rB);
+  var det=da[0]*(-db[1])-da[1]*(-db[0]);
+  var rx=pb[0]-pa[0],ry=pb[1]-pa[1];
+  var t=(rx*(-db[1])-ry*(-db[0]))/det;
+  var ix=pa[0]+da[0]*t,iy=pa[1]+da[1]*t;
+  var m=document.getElementById('fm');
+  [[pa,da],[pb,db]].forEach(function(l){el('line',{x1:l[0][0],y1:l[0][1],x2:ix+l[1][0]*40,y2:iy+l[1][1]*40,stroke:'var(--blue)','stroke-width':2},s2)});
+  el('circle',{cx:ix,cy:iy,r:9,fill:'none',stroke:'var(--ok)','stroke-width':3},s2);
+  var lat=latOf(iy),lon=lonOf(ix);
+  var res='Место по пеленгам: '+fmtLat(lat)+', '+fmtLon(lon)+'.';
+  if(guess){var dd=Math.hypot(guess[0]-lat,(guess[1]-lon)*COS);var ok=dd<=1.5;m.className='msg '+(ok?'ok':'bad');m.textContent=(ok?'Верно. ':'Промах на '+dd.toFixed(1).replace('.',',')+' мили. ')+res}
+  else{m.className='msg';m.textContent=res}
+ };
+ document.getElementById('fn').onclick=function(){fxIdx++;fixTab();window.scrollTo(0,0)};
+}
+var QS=[
+ {q:'Что показывает географическая широта?',o:['Расстояние от экватора на север или юг','Расстояние от Гринвича на восток или запад','Высоту над уровнем моря','Направление на магнитный север'],a:0,e:'Широта отсчитывается от экватора, от 0° до 90° N или S.'},
+ {q:'Сколько минут в одном градусе?',o:['100','60','360','30'],a:1,e:'1° = 60′. Поэтому 5′ это не 0,5°.'},
+ {q:'Чему равна одна минута широты?',o:['Одной морской миле','Одному километру','Одному узлу','Одному кабельтову'],a:0,e:'1′ дуги меридиана ≈ 1 морская миля = 1852 м.'},
+ {q:'В каком порядке записывают координаты?',o:['Сначала долгота, потом широта','Сначала широта, потом долгота','Порядок не важен','Сначала меридиан, потом экватор'],a:1,e:'Принято: широта (N/S), затем долгота (E/W).'},
+ {q:'Какую шкалу на карте используют для измерения расстояния в милях?',o:['Шкалу долготы сверху','Шкалу широты слева или справа','Любую рамку','Шкалу глубин'],a:1,e:'Деления широты равны миле, деления долготы нет.'},
+ {q:'Чему равны 20°13,0′ в десятичных градусах?',o:['20,13°','20,2167°','20,5°','20,0130°'],a:1,e:'13,0′ / 60 = 0,2167°, итого 20,2167°.'}
+];
+function quiz(){
+ var i=0,score=0,done=false;
+ function show(){
+  if(i>=QS.length){view.innerHTML='<h2>Результат</h2><div class="card"><b>'+score+' из '+QS.length+'</b><p>'+(score>=5?'Хорошо. Можно переходить к карте и инструментам.':'Повторите урок и вернитесь к тесту.')+'</p><button class="btn" id="again" type="button">Пройти ещё раз</button></div>';document.getElementById('again').onclick=function(){quiz()};return}
+  var q=QS[i];done=false;
+  view.innerHTML='<h2>Вопрос '+(i+1)+' из '+QS.length+'</h2><div class="card"><p><b>'+q.q+'</b></p><div id="os"></div><div class="msg" id="m" aria-live="polite"></div><button class="btn" id="n" type="button" hidden>Дальше</button></div>';
+  var os=document.getElementById('os');
+  q.o.forEach(function(t,k){var b=mk('button',{type:'button',class:'opt'},t);b.onclick=function(){
+   if(done)return;done=true;if(k===q.a)score++;
+   Array.prototype.forEach.call(os.children,function(c,j){c.classList.add(j===q.a?'right':(j===k?'wrong':'x'))});
+   var m=document.getElementById('m');m.className='msg '+(k===q.a?'ok':'bad');m.textContent=(k===q.a?'Верно. ':'Неверно. ')+q.e;
+   document.getElementById('n').hidden=false;
+  };os.appendChild(b)});
+  document.getElementById('n').onclick=function(){i++;show()};
+ }
+ show();
+}
+render();
+})();
+</script>

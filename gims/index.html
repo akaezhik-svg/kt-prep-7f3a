@@ -153,6 +153,9 @@ svg.i { width: 22px; height: 22px; flex: 0 0 auto; }
 .rev small { display: block; color: var(--good); margin-top: 4px; font-size: 13px; }
 .simwrap { position: fixed; inset: 0; z-index: 70; background: #050E1D; }
 .simwrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.navbar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px; background: #0B2A66; color: #fff; }
+.navbar .ib { color: #fff; }
+.simwrap iframe.navfr { inset: auto; top: calc(52px + env(safe-area-inset-top, 0px)); left: 0; right: 0; bottom: 0; height: calc(100% - 52px - env(safe-area-inset-top, 0px)); background: #fff; }
 .slidebox { background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; touch-action: pan-y; }
 .slide { width: 100%; height: 100%; object-fit: contain; display: block; }
 .pfoot .in .full { grid-column: 1 / -1; }
@@ -302,6 +305,9 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     return n;
   }
   function num(n) { return Number(n || 0).toLocaleString('ru-RU'); }
+  /* вперемешку, но самые редко показанные вопросы идут первыми (счётчик показов ST.sc), чтобы одни и те же не повторялись, а редкие попадались */
+  function fair(a) { var SC = (ST && ST.sc) || {}; return shuffle(a).sort(function (x, y) { return (SC[x] || 0) - (SC[y] || 0); }); }
+  function bump(ids) { var sc = ST.sc || (ST.sc = {}); ids.forEach(function (i) { sc[i] = (sc[i] || 0) + 1; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function plural(n, a, b, c) { var m = n % 100, k = n % 10; if (m > 10 && m < 20) return c; if (k === 1) return a; if (k > 1 && k < 5) return b; return c; }
   var toastT = null;
@@ -394,6 +400,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     if (IGN > 0) { IGN--; return; }
     /* системная кнопка «Назад»: сначала закрываем открытый экран, потом возвращаемся по разделам */
     if (typeof simEl !== 'undefined' && simEl) { closeSim(); try { history.pushState({ n: 0 }, ''); } catch (e) {} return; }
+    if (typeof navEl !== 'undefined' && navEl) { closeNav(); try { history.pushState({ n: 0 }, ''); } catch (e) {} return; }
     if (typeof knEl !== 'undefined' && knEl) { knEl.remove(); knEl = null; try { history.pushState({ n: 0 }, ''); } catch (e) {} return; }
     var ov = document.querySelector('.pbar .ib, .sheet .ph .ib, .ph .ib');
     if (ov) { ov.click(); try { history.pushState({ n: 0 }, ''); } catch (e) {} return; }
@@ -652,7 +659,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var secs = Object.keys(bySec).sort(function (a, b) { return bySec[b].length - bySec[a].length; }).filter(function (k) { return bySec[k].length >= 2; });
     if (!secs.length) return [];
     var day = Math.floor(Date.now() / 86400000), sec = secs[day % secs.length];
-    return shuffle(bySec[sec]).slice(0, 5);
+    return fair(bySec[sec]).slice(0, 5);
   }
   function todayIds(mark) {
     /* занятие на час: из КАЖДОГО раздела берём вопросы по очереди (сначала на повторение, потом новые), разделы идут вперемешку */
@@ -668,7 +675,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var fresh = function (id) { return crunch || !(SH[id] && nowT - SH[id] < TTL); };
     secs.forEach(function (k) {
       var g = by[k];
-      g.due = shuffle(g.due); g.nw = shuffle(g.nw); g.rest = shuffle(g.rest);
+      g.due = fair(g.due); g.nw = fair(g.nw); g.rest = fair(g.rest);
       g.dueOld = g.due.filter(function (i) { return !fresh(i); }); g.due = g.due.filter(fresh);
       g.restOld = g.rest.filter(function (i) { return !fresh(i); }); g.rest = g.rest.filter(fresh);
     });
@@ -703,7 +710,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var ids = seq.map(function (x) { return x.id; });
     var kb = keyedBlock(ids);
     if (kb.length) { var at = Math.min(ids.length, Math.max(2, Math.floor(ids.length / 3))); ids = ids.slice(0, at).concat(kb, ids.slice(at)); }
-    if (mark) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); ids.forEach(function (i) { m[i] = t0; }); Object.keys(m).forEach(function (i) { if (t0 - m[i] > 14 * 86400000) delete m[i]; }); save(); }
+    if (mark) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); bump(ids); ids.forEach(function (i) { m[i] = t0; }); Object.keys(m).forEach(function (i) { if (t0 - m[i] > 14 * 86400000) delete m[i]; }); save(); }
     return ids;
   }
   /* большое занятие делим на части (~100 вопросов): в каждой части вопросы из всех разделов */
@@ -725,7 +732,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     return ST.tp;
   }
   function todayCount() { var pl = todayPlan(); if (!pl.parts) return pl.n; return pl.parts.reduce(function (n, a, j) { return n + (pl.done[j] ? 0 : a.length); }, 0); }
-  function markShown(ids) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); ids.forEach(function (i) { m[i] = t0; }); save(); }
+  function markShown(ids) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); bump(ids); ids.forEach(function (i) { m[i] = t0; }); save(); }
   function runToday(title, run) {
     var pl = todayPlan();
     if (!pl.parts) { run(todayIds(true), title); return; }
@@ -872,6 +879,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
     ]));
     el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
+    el.appendChild(act('Морская навигация', 'курс: координаты, карта, плоттер, курсы, знаки и огни', 'wheel', navSheet));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
@@ -1072,6 +1080,26 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     rdEl = h('div', { class: 'prac', role: 'dialog', 'aria-modal': 'true', 'aria-label': it.t }); document.body.appendChild(rdEl); document.body.style.overflow = 'hidden'; drawReader();
   }
   var KNOT3D = { 'Стопорный узел': 'over', 'Выбленочный узел': 'clove', 'Восьмерка': 'eight', 'Беседочный узел': 'bowline', 'Прямой узел': 'reef', 'Рифовый узел': 'reef' };
+  /* ---------- Морская навигация: учебные модули (отдельные страницы в окне поверх приложения) ---------- */
+  var navEl = null;
+  var NAVMOD = [
+    ['nav-1.html', 'Модуль 1. Координаты', 'широта и долгота, перевод, задания на карте, определение места без GPS'],
+    ['nav-2.html', 'Модули 2–3. Карта и плоттер', 'масштаб, глубины, знаки схемы, курсопрокладчик, проложить и определить курс'],
+    ['nav-4.html', 'Модуль 4. Курсы', 'истинный, магнитный и компасный курс, склонение, девиация, курсовой угол'],
+    ['nav-6.html', 'Модуль 6. Знаки и огни', 'знаки IALA, мигающие огни, огни судов, тренировка']
+  ];
+  function openNav(file, title) {
+    if (navEl) return; closeSheet();
+    navEl = h('div', { class: 'simwrap' }, [
+      h('div', { class: 'navbar' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: closeNav }, [ic('back')]), h('b', { text: title })]),
+      h('iframe', { src: file, title: title, class: 'navfr' })
+    ]);
+    document.body.appendChild(navEl);
+  }
+  function closeNav() { if (navEl) { navEl.remove(); navEl = null; } }
+  function navSheet() {
+    openSheet('Морская навигация', [h('p', { class: 'note', text: 'Учебный курс: от координат до знаков и огней. Карты и схемы условные, для плавания не используются. Обучение в своём темпе, результаты в этом окне пока не сохраняются в общий прогресс.' })].concat(NAVMOD.map(function (m) { return act(m[1], m[2], 'wheel', function () { openNav(m[0], m[1]); }); })));
+  }
   var knEl = null;
   function openKnot3d(id) { if (knEl) return; knEl = h('div', { class: 'simwrap' }, [h('iframe', { src: 'knots.html?k=' + id, title: 'Узлы 3D' })]); document.body.appendChild(knEl); }
   window.addEventListener('message', function (e) { if (e.data && e.data.type === 'gims-knots-close' && knEl) { knEl.remove(); knEl = null; } });

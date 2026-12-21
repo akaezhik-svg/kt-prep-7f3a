@@ -1,0 +1,252 @@
+<title>Морская навигация: карта и плоттер</title>
+<meta name="claude:search" content="Учебные модули 2 и 3 по морской навигации: что такое морская карта, масштаб, глубины, условные знаки, навигационный плоттер, определение и прокладка курса на учебной схеме. Схема условная, не для плавания.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one column lesson with tabs; map is the hero of the practice tabs.
+   Palette: sea blue, signal red, white, black (user's colors). Type: Inter body, Space Grotesk headings. */
+:root{--bg:#f3f6fb;--fg:#0b1530;--muted:#4a5a7a;--card:#ffffff;--line:#c9d4e8;--blue:#0b4fb3;--red:#d6202f;--sea:#dfeaf8;--land:#f4efe1;--ok:#13794a;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;min-width:0}
+h1{font:700 1.5rem/1.2 var(--head);margin:8px 0 4px;text-wrap:balance}
+h2{font:700 1.15rem/1.3 var(--head);margin:22px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 12px}
+.badge{display:inline-block;font:600 .75rem/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--red);padding:5px 8px;border-radius:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:8px 0}
+nav button{flex:0 0 auto;font:600 .9rem var(--font);padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+section{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.key{border-left:4px solid var(--red);padding-left:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+svg.map{width:100%;height:auto;max-width:100%;display:block;background:var(--sea);border:1px solid var(--line);border-radius:6px;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:7.5em;min-height:44px}
+.btn{font:600 1rem var(--font);padding:11px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.msg{margin:10px 0;min-height:1.5em;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+.read{font:600 1rem var(--head);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+small{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+<div class="wrap">
+<span class="badge">Учебная схема · не для плавания</span>
+<h1>Модули 2 и 3. Морская карта и плоттер</h1>
+<p class="sub">Как устроена карта, как читать условные знаки и как работать с курсопрокладчиком. Практика на условной схеме.</p>
+<nav id="tabs" aria-label="Разделы модуля"></nav>
+<div id="view"></div>
+<p><small>Материал составлен как черновик для раздела «Морская навигация». Детали работы с конкретным плоттером смотрите в его инструкции.</small></p>
+</div>
+<script>
+(function(){
+'use strict';
+var X0=40,Y0=40,K=28,N=20,KX=K*0.94,W_=X0*2+N*KX,H_=X0*2+N*K,COS=0.94; /* px per minute; map covers 20′ x 20′ */
+var LAT0=20,LON0=150; /* south-west corner: 20°00′ N, 150°00′ E */
+function px(lonM){return X0+lonM*KX}
+function py(latM){return Y0+(N-latM)*K}
+function lonOf(x){return (x-X0)/KX}
+function latOf(y){return N-(y-Y0)/K}
+var NS='http://www.w3.org/2000/svg';
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(m,deg,hem){var v=Math.abs(m);var d=deg+Math.floor(v/60);return d+'°'+(v-Math.floor(v/60)*60).toFixed(1).padStart(4,'0')+'′ '+hem}
+function fmtLat(m){return (LAT0+0)+'°'+m.toFixed(1).padStart(4,'0')+'′ N'}
+function fmtLon(m){return (LON0)+'°'+m.toFixed(1).padStart(4,'0')+'′ E'}
+var OBJ=[
+ {id:'mayak',name:'Маяк «Северный»',lat:13.0,lon:7.0,shape:'tri'},
+ {id:'mys',name:'Мыс Острый',lat:9.5,lon:11.5,shape:'dot'},
+ {id:'prist',name:'Причал',lat:15.0,lon:13.0,shape:'sq'},
+ {id:'buoy',name:'Буй «Рейд»',lat:5.0,lon:14.0,shape:'buoy'}
+];
+function drawMap(svg,opts){
+ opts=opts||{};
+ svg.setAttribute('viewBox','0 0 '+W_+' '+H_);
+ el('rect',{x:X0,y:Y0,width:N*KX,height:N*K,fill:'var(--sea)'},svg);
+ /* shallow water */
+ el('ellipse',{cx:px(14),cy:py(5),rx:104,ry:90,fill:'none',stroke:'var(--blue)','stroke-width':1,'stroke-dasharray':'5 4',opacity:.7},svg);
+ el('ellipse',{cx:px(9),cy:py(12),rx:170,ry:150,fill:'none',stroke:'var(--blue)','stroke-width':1,'stroke-dasharray':'5 4',opacity:.5},svg);
+ var isl=[[5,15.5],[8,17],[11,16.5],[13,15],[12,12],[11.5,9.5],[9,8.5],[6.5,10],[5,12.5]];
+ el('polygon',{points:isl.map(function(p){return px(p[0])+','+py(p[1])}).join(' '),fill:'var(--land)',stroke:'var(--fg)','stroke-width':1.5},svg);
+ /* grid every 5 minutes */
+ for(var g=0;g<=N;g+=5){
+  el('line',{x1:px(g),y1:Y0,x2:px(g),y2:Y0+N*K,stroke:'var(--fg)','stroke-width':.8,opacity:.45},svg);
+  el('line',{x1:X0,y1:py(g),x2:X0+N*KX,y2:py(g),stroke:'var(--fg)','stroke-width':.8,opacity:.45},svg);
+ }
+ /* frame with alternating minute bars */
+ el('rect',{x:X0,y:Y0,width:N*KX,height:N*K,fill:'none',stroke:'var(--fg)','stroke-width':1.5},svg);
+ for(var i=0;i<N;i++){
+  var f=i%2?'var(--card)':'var(--fg)';
+  el('rect',{x:px(i),y:Y0-9,width:KX,height:9,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:px(i),y:Y0+N*K,width:KX,height:9,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:X0-9,y:py(i+1),width:9,height:K,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:X0+N*KX,y:py(i+1),width:9,height:K,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+ }
+ for(var t=0;t<=N;t+=5){
+  var a=el('text',{x:px(t),y:Y0-14,'text-anchor':'middle','font-size':11,fill:'var(--fg)'},svg);a.textContent=LON0+'°'+String(t).padStart(2,'0')+'′E';
+  var b=el('text',{x:px(t),y:Y0+N*K+24,'text-anchor':'middle','font-size':11,fill:'var(--fg)'},svg);b.textContent=LON0+'°'+String(t).padStart(2,'0')+'′E';
+  var c=el('text',{x:X0-14,y:py(t)+4,'text-anchor':'end','font-size':11,fill:'var(--fg)'},svg);c.textContent=LAT0+'°'+String(t).padStart(2,'0')+'′N';
+  var d=el('text',{x:X0+N*KX+14,y:py(t)+4,'text-anchor':'start','font-size':11,fill:'var(--fg)'},svg);d.textContent=LAT0+'°'+String(t).padStart(2,'0')+'′N';
+ }
+ /* objects */
+ if(!opts.hideObjects)OBJ.forEach(function(o){
+  var x=px(o.lon),y=py(o.lat);
+  if(o.shape==='tri')el('polygon',{points:(x)+','+(y-9)+' '+(x-8)+','+(y+7)+' '+(x+8)+','+(y+7),fill:'var(--red)',stroke:'var(--fg)'},svg);
+  else if(o.shape==='sq')el('rect',{x:x-6,y:y-6,width:12,height:12,fill:'var(--fg)'},svg);
+  else if(o.shape==='buoy'){el('circle',{cx:x,cy:y,r:6,fill:'var(--red)',stroke:'var(--fg)'},svg)}
+  else el('circle',{cx:x,cy:y,r:5,fill:'var(--fg)'},svg);
+  var tx=el('text',{x:x+11,y:y+4,'font-size':12,fill:'var(--fg)','font-weight':600,stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},svg);tx.textContent=o.name;
+ });
+ var na=el('g',{},svg);el('polygon',{points:(X0+N*KX-24)+','+(Y0+16)+' '+(X0+N*KX-30)+','+(Y0+40)+' '+(X0+N*KX-18)+','+(Y0+40),fill:'var(--fg)'},na);var nt=el('text',{x:X0+N*KX-24,y:Y0+54,'text-anchor':'middle','font-size':12,fill:'var(--fg)','font-weight':700},na);nt.textContent='N';
+ /* scale note */
+ var s=el('text',{x:X0,y:H_-6,'font-size':11,fill:'var(--muted)'},svg);s.textContent='Учебная схема. 1′ широты = 1 морская миля. Не для плавания.';
+}
+function pointer(svg,cb){
+ function h(ev){var r=svg.getBoundingClientRect();var x=(ev.clientX-r.left)/r.width*W_,y=(ev.clientY-r.top)/r.height*H_;cb(lonOf(x),latOf(y))}
+ svg.addEventListener('click',h);
+}
+function mk(tag,attrs,html){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e}
+function rad(d){return d*Math.PI/180}
+function fmtD(m){return m.toFixed(1).replace('.',',')}
+function brg(from,to){var dn=to[0]-from[0],de=(to[1]-from[1])*COS;return (Math.atan2(de,dn)*180/Math.PI+360)%360}
+function dist(a,b){return Math.hypot(b[0]-a[0],(b[1]-a[1])*COS)}
+function pad3(n){n=Math.round(n)%360;return String(n).padStart(3,'0')+'°'}
+var view=document.getElementById('view'),tabsEl=document.getElementById('tabs');
+var TABS=[['map','Карта'],['sym','Знаки'],['plot','Плоттер'],['course','Определить курс'],['lay','Проложить курс'],['quiz','Тест']];
+var cur='map';
+try{var h0=(location.hash||'').replace('#','');if(TABS.some(function(t){return t[0]===h0}))cur=h0}catch(e){}
+function setTab(t){cur=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function render(){
+ tabsEl.innerHTML='';
+ TABS.forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(t[0]===cur)},t[1]);b.onclick=function(){setTab(t[0])};tabsEl.appendChild(b)});
+ view.innerHTML='';
+ ({map:mapTab,sym:symTab,plot:plotTab,course:courseTab,lay:layTab,quiz:quiz})[cur]();
+}
+function nextBtn(label,to){return '<p><button class="btn" data-go="'+to+'" type="button">'+label+'</button></p>'}
+function wireGo(){Array.prototype.forEach.call(view.querySelectorAll('[data-go]'),function(b){b.onclick=function(){setTab(b.getAttribute('data-go'))}})}
+function mapTab(){
+ view.innerHTML=
+ '<h2>Что такое морская карта</h2><p>Морская навигационная карта — изображение моря и берега для судовождения. На ней показаны глубины, опасности, знаки, огни, берег и ориентиры. Для настоящего плавания нужны только действующие карты с поправками. Здесь мы учимся на условной схеме.</p>'+
+ '<h2>Виды карт</h2><div class="scroll"><table><tr><th>Вид</th><th>Для чего</th></tr><tr><td>Генеральные</td><td>Океаны и моря целиком, дальние переходы, мелкий масштаб.</td></tr><tr><td>Путевые</td><td>Плавание вдоль берега, прокладка маршрута.</td></tr><tr><td>Частные</td><td>Отдельные заливы, проливы, подходы к портам, крупный масштаб.</td></tr><tr><td>Планы</td><td>Порты и гавани, самый крупный масштаб, много подробностей.</td></tr></table></div>'+
+ '<h2>Масштаб</h2><p>Масштаб показывает, во сколько раз карта меньше местности. Масштаб 1:100 000 значит: 1 см на карте = 100 000 см = 1000 м = 1 км на местности. Чем меньше число справа, тем крупнее масштаб и больше подробностей.</p>'+
+ '<div class="card"><b>Калькулятор масштаба</b><div class="row"><label>Знаменатель масштаба (1:…)<input id="sc" inputmode="numeric" value="100000"></label><label>Длина на карте, мм<input id="mm" inputmode="decimal" value="25"></label><button class="btn" id="cc" type="button">Посчитать</button></div><div class="read" id="rc" aria-live="polite">25 мм = 2,5 км = 1,35 мили</div></div>'+
+ '<p><small>1 морская миля = 1852 м. На настоящей карте расстояние чаще всего снимают циркулем по боковой шкале широты (1′ = 1 миля), потому что масштаб карты в проекции Меркатора меняется с широтой.</small></p>'+
+ '<h2>Рамка и сетка</h2><p>Рамка показывает широту (слева и справа) и долготу (сверху и снизу), деления через минуту. Параллели идут вдоль, меридианы поперёк. Верх карты — север.</p>'+
+ '<h2>Глубины и изобаты</h2><p>Числа на воде — глубины. На картах их приводят к нулю глубин (самому низкому уровню воды), поэтому настоящая глубина обычно не меньше. Единицы указаны в заглавии карты: метры или фаты. Линии одинаковой глубины — изобаты. Если они идут густо, дно круто падает; редко — дно пологое. Мелководье и банки выделяют цветом.</p>'+
+ '<div class="card"><svg class="map" id="mm1" role="img" aria-label="Учебная схема с изобатами"></svg></div>'+
+ '<p>На схеме пунктирные овалы — изобаты вокруг острова и буя. Берег показан бежевым, вода голубым.</p>'+
+ nextBtn('Дальше: условные знаки','sym');
+ drawMap(document.getElementById('mm1'),{hideObjects:false});
+ document.getElementById('cc').onclick=function(){var d=parseFloat(document.getElementById('sc').value),m=parseFloat(document.getElementById('mm').value.replace(',','.'));var r=document.getElementById('rc');if(!isFinite(d)||!isFinite(m)||d<=0){r.textContent='Введите числа';return}var meters=m/1000*d;r.textContent=fmtD(m).replace(',0','')+' мм = '+fmtD(meters/1000)+' км = '+fmtD(meters/1852)+' мили'};
+ wireGo();
+}
+var SYMS=[
+ {n:'Маяк',d:'Береговой знак с огнём, виден издалека, помогает определить место. На схеме красный треугольник.',draw:function(g){var t=el('polygon',{points:'20,6 10,30 30,30',fill:'var(--red)',stroke:'var(--fg)'},g)}},
+ {n:'Буй',d:'Плавучий знак на якоре, показывает фарватер, опасность или границу. На схеме красный кружок.',draw:function(g){el('circle',{cx:20,cy:20,r:9,fill:'var(--red)',stroke:'var(--fg)'},g)}},
+ {n:'Береговой ориентир или причал',d:'Постоянный объект на берегу, по которому берут пеленги. На схеме чёрный квадрат.',draw:function(g){el('rect',{x:11,y:11,width:18,height:18,fill:'var(--fg)'},g)}},
+ {n:'Точка на берегу',d:'Мыс или другая береговая точка, по ней можно брать пеленг.',draw:function(g){el('circle',{cx:20,cy:20,r:6,fill:'var(--fg)'},g)}},
+ {n:'Изобата',d:'Линия одинаковой глубины. На схеме синий пунктир.',draw:function(g){el('path',{d:'M4 24 Q20 6 36 24',fill:'none',stroke:'var(--blue)','stroke-width':2,'stroke-dasharray':'5 4'},g)}},
+ {n:'Береговая линия',d:'Граница суши и воды. Суша на схеме бежевая.',draw:function(g){el('path',{d:'M4 30 L12 14 L28 10 L36 22',fill:'var(--land)',stroke:'var(--fg)','stroke-width':2},g)}}
+];
+function symTab(){
+ view.innerHTML='<h2>Условные знаки на нашей схеме</h2><p>Настоящие условные знаки приведены в справочнике «Условные знаки морских карт» (его издаёт гидрографическая служба). Здесь используются упрощённые знаки схемы.</p><div id="sl"></div>'+'<h2>Проверка</h2><div class="card" id="sq"></div>'+nextBtn('Дальше: плоттер','plot');
+ var sl=document.getElementById('sl');
+ SYMS.forEach(function(s){var r=mk('div',{class:'card row'},'');var sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 40 40');sv.setAttribute('width','48');sv.setAttribute('height','48');sv.setAttribute('aria-hidden','true');s.draw(sv);r.appendChild(sv);r.appendChild(mk('div',{style:'flex:1;min-width:160px'},'<b>'+s.n+'</b><br>'+s.d));sl.appendChild(r)});
+ var q=SYMS[Math.floor(Math.random()*SYMS.length)],box=document.getElementById('sq');
+ var sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 40 40');sv.setAttribute('width','64');sv.setAttribute('height','64');q.draw(sv);
+ box.appendChild(mk('p',{},'<b>Как называется этот знак?</b>'));box.appendChild(sv);
+ var opts=SYMS.slice().sort(function(){return Math.random()-.5}).slice(0,4);if(opts.indexOf(q)<0)opts[0]=q;opts.sort(function(){return Math.random()-.5});
+ var done=false,msg=mk('div',{class:'msg','aria-live':'polite'},'');
+ opts.forEach(function(o){var b=mk('button',{type:'button',class:'opt'},o.n);b.onclick=function(){if(done)return;done=true;var ok=o===q;b.classList.add(ok?'right':'wrong');msg.className='msg '+(ok?'ok':'bad');msg.textContent=ok?'Верно.':'Неверно. Это: '+q.n+'.'};box.appendChild(b)});
+ box.appendChild(msg);wireGo();
+}
+function plotTab(){
+ view.innerHTML=
+ '<h2>Навигационный плоттер (курсопрокладчик)</h2><p>Плоттер — прозрачная линейка с вращающимся диском-транспортиром. Им определяют курс по линии на карте и откладывают курс от точки. Это главный прибор прокладки на малом судне.</p>'+
+ '<div class="card"><svg id="pl" viewBox="0 0 300 150" width="100%" role="img" aria-label="Схема плоттера"></svg><small>Схема: линейка с краем для линии, диск с делениями 0–360° и параллельные линии на диске. Реальные плоттеры (Breton, Portland и другие) устроены похоже, но шкалы и отметки отличаются.</small></div>'+
+ '<h2>Как определить курс по линии на карте</h2><ol><li>Положите длинный край плоттера вдоль линии пути так, чтобы он проходил через обе точки.</li><li>Вращайте диск, пока его линии не станут параллельны меридианам карты (вертикальным линиям рамки), а стрелка или метка севера на диске не покажет на север.</li><li>Прочтите курс по шкале диска в месте, которое указано в инструкции (отметка курса по ходу движения). Читать надо по направлению движения от первой точки ко второй.</li></ol>'+
+ '<h2>Как отложить курс от точки</h2><ol><li>Поставьте диск так, чтобы нужный курс стоял на отметке курса.</li><li>Поверните весь плоттер так, чтобы линии диска стали параллельны меридианам, север на диске был наверх.</li><li>Сдвиньте плоттер, не поворачивая, чтобы его край проходил через начальную точку.</li><li>Проведите линию вдоль края. От точки отложите нужное расстояние циркулем по шкале широты.</li></ol>'+
+ '<div class="key"><b>Важно.</b> Курс и обратный курс отличаются на 180°. Если плоттер показывает 045°, в обратную сторону курс 225°. Частая ошибка: прочесть шкалу с противоположного конца.</div>'+
+ '<h2>Типичные ошибки</h2><ul><li>Диск не выровнен по меридианам, курс «плывёт» на несколько градусов.</li><li>Сдвинули плоттер с поворотом, и линия пошла не туда.</li><li>Перепутали курс и обратный курс.</li><li>Взяли курс по магнитной розе на карте, но не учли, что нужен истинный или магнитный (поправки будут в уроке про курсы).</li></ul>'+
+ nextBtn('Дальше: определить курс','course');
+ var s=document.getElementById('pl');
+ el('rect',{x:10,y:95,width:280,height:40,rx:3,fill:'var(--sea)',stroke:'var(--fg)','stroke-width':1.5},s);
+ for(var i=0;i<=28;i++)el('line',{x1:10+i*10,y1:135,x2:10+i*10,y2:i%5?129:122,stroke:'var(--fg)'},s);
+ el('circle',{cx:150,cy:70,r:60,fill:'var(--card)',stroke:'var(--fg)','stroke-width':1.5},s);
+ el('circle',{cx:150,cy:70,r:44,fill:'none',stroke:'var(--line)'},s);
+ for(var a=0;a<360;a+=10){var x1=150+60*Math.sin(rad(a)),y1=70-60*Math.cos(rad(a)),r2=a%30?54:49,x2=150+r2*Math.sin(rad(a)),y2=70-r2*Math.cos(rad(a));el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'var(--fg)'},s)}
+ [-15,0,15].forEach(function(o){el('line',{x1:150+o,y1:28,x2:150+o,y2:112,stroke:'var(--blue)','stroke-width':1},s)});
+ var t0=el('text',{x:150,y:22,'text-anchor':'middle','font-size':12,fill:'var(--fg)','font-weight':700},s);t0.textContent='N';
+ el('polygon',{points:'150,32 145,44 155,44',fill:'var(--red)'},s);
+ wireGo();
+}
+var CT=[[[2,3],[8,9]],[[18,3],[10,3]],[[3,17],[14,6]],[[16,17],[15,5]],[[2,4],[12,16]]],cI=0;
+function courseTab(){
+ var t=CT[cI%CT.length],A=t[0],B=t[1],c=brg(A,B),D=dist(A,B);
+ view.innerHTML='<h2>Определить курс</h2><p>Судно идёт из точки A в точку B. Найдите истинный курс (направление от севера по часовой стрелке). Допуск ±3°. Подсказка: север наверху, восток справа, юг 180°, запад 270°.</p>'+
+ '<div class="card"><svg class="map" id="mc" role="img" aria-label="Схема для определения курса"></svg><div class="row"><label>Курс, градусы<input id="cv" inputmode="numeric" placeholder="045"></label><button class="btn" id="ck" type="button">Проверить</button><button class="btn alt" id="nx" type="button">Другой пример</button></div><div class="msg" id="cm" aria-live="polite"></div></div>'+nextBtn('Дальше: проложить курс','lay');
+ var s=document.getElementById('mc');drawMap(s,{hideObjects:true});
+ var ax=px(A[1]),ay=py(A[0]),bx=px(B[1]),by=py(B[0]);
+ el('line',{x1:ax,y1:ay,x2:bx,y2:by,stroke:'var(--blue)','stroke-width':2.5},s);
+ el('circle',{cx:ax,cy:ay,r:7,fill:'var(--red)',stroke:'var(--fg)'},s);el('circle',{cx:bx,cy:by,r:7,fill:'var(--fg)'},s);
+ var ta=el('text',{x:ax+10,y:ay-8,'font-size':14,fill:'var(--fg)','font-weight':700,stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},s);ta.textContent='A';
+ var tb=el('text',{x:bx+10,y:by-8,'font-size':14,fill:'var(--fg)','font-weight':700,stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},s);tb.textContent='B';
+ document.getElementById('ck').onclick=function(){var v=parseFloat(document.getElementById('cv').value.replace(',','.'));var m=document.getElementById('cm');if(!isFinite(v)){m.className='msg bad';m.textContent='Введите курс числом.';return}
+  var df=Math.abs(((v-c)%360+540)%360-180);var ok=df<=3;m.className='msg '+(ok?'ok':'bad');
+  m.textContent=(ok?'Верно. ':'Не совпало (разница '+Math.round(df)+'°). ')+'Курс A→B: '+pad3(c)+', обратный курс '+pad3(c+180)+', расстояние '+fmtD(D)+' мили.'};
+ document.getElementById('nx').onclick=function(){cI++;courseTab()};
+ wireGo();
+}
+var LT=[[[4,4],45,6],[[17,4],300,7],[[3,12],110,8],[[15,17],200,9]],lI=0;
+function layTab(){
+ var t=LT[lI%LT.length],A=t[0],C=t[1],D=t[2];
+ var dn=D*Math.cos(rad(C)),de=D*Math.sin(rad(C))/COS,B=[A[0]+dn,A[1]+de];
+ view.innerHTML='<h2>Проложить курс</h2><p>Из точки A проложите курс <b>'+pad3(C)+'</b> и отложите <b>'+D+' мили</b>. Коснитесь карты там, где окажется точка B. Допуск 1 миля. Подсказка: 1′ по широте (по вертикали) = 1 миле.</p>'+
+ '<div class="card"><svg class="map" id="ml" role="img" aria-label="Схема для прокладки курса"></svg><div class="read" id="cl">Коснитесь карты</div><div class="msg" id="lm" aria-live="polite"></div><button class="btn alt" id="nx" type="button">Другой пример</button></div>'+nextBtn('Дальше: тест','quiz');
+ var s=document.getElementById('ml');drawMap(s,{hideObjects:true});
+ el('circle',{cx:px(A[1]),cy:py(A[0]),r:7,fill:'var(--red)',stroke:'var(--fg)'},s);
+ var ta=el('text',{x:px(A[1])+10,y:py(A[0])-8,'font-size':14,fill:'var(--fg)','font-weight':700,stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},s);ta.textContent='A';
+ var mk2=[];
+ pointer(s,function(lon,lat){
+  if(lon<0||lon>N||lat<0||lat>N)return;
+  mk2.forEach(function(c){c.remove()});mk2=[];
+  var d=Math.hypot(lat-B[0],(lon-B[1])*COS),ok=d<=1;
+  mk2.push(el('circle',{cx:px(lon),cy:py(lat),r:6,fill:'var(--red)',stroke:'var(--fg)'},s));
+  mk2.push(el('line',{x1:px(A[1]),y1:py(A[0]),x2:px(B[1]),y2:py(B[0]),stroke:'var(--ok)','stroke-width':2.5},s));
+  mk2.push(el('circle',{cx:px(B[1]),cy:py(B[0]),r:9,fill:'none',stroke:'var(--ok)','stroke-width':3},s));
+  document.getElementById('cl').textContent='Ваш курс от A: '+pad3(brg(A,[lat,lon]))+', расстояние '+fmtD(dist(A,[lat,lon]))+' мили';
+  var m=document.getElementById('lm');m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Верно. Точка B: '+fmtLat(B[0])+', '+fmtLon(B[1])+'.':'Промах на '+fmtD(d)+' мили. Зелёная линия показывает правильный курс.';
+ });
+ document.getElementById('nx').onclick=function(){lI++;layTab()};
+ wireGo();
+}
+var QS=[
+ {q:'Что показывает масштаб карты 1:100 000?',o:['1 см на карте = 1 км на местности','1 см на карте = 100 м','1 мм на карте = 1 км','1 см на карте = 10 км'],a:0,e:'100 000 см = 1000 м = 1 км.'},
+ {q:'Какая карта самая подробная и крупномасштабная?',o:['Генеральная','Путевая','План порта','Карта океана'],a:2,e:'Планы портов и гаваней имеют самый крупный масштаб.'},
+ {q:'Что такое изобата?',o:['Линия одинаковой глубины','Линия берега','Линия курса','Граница порта'],a:0,e:'Изобаты — линии равных глубин.'},
+ {q:'Курс из A в B равен 045°. Каков обратный курс?',o:['135°','225°','315°','180°'],a:1,e:'Обратный курс = курс ± 180°: 45 + 180 = 225.'},
+ {q:'Какой шкалой на карте меряют расстояния в милях?',o:['Шкалой долготы','Шкалой широты','Любой рамкой','Масштабной линейкой любой карты'],a:1,e:'1′ широты = 1 миля. Деления долготы миле не равны.'},
+ {q:'Первый шаг при определении курса плоттером:',o:['Положить край вдоль линии пути','Повернуть диск на 180°','Измерить глубину','Включить эхолот'],a:0,e:'Сначала край совмещают с линией, затем выравнивают диск по меридианам и читают курс.'}
+];
+function quiz(){
+ var i=0,score=0,done=false;
+ function show(){
+  if(i>=QS.length){view.innerHTML='<h2>Результат</h2><div class="card"><b>'+score+' из '+QS.length+'</b><p>'+(score>=5?'Хорошо.':'Повторите уроки и вернитесь к тесту.')+'</p><button class="btn" id="again" type="button">Ещё раз</button></div>';document.getElementById('again').onclick=function(){quiz()};return}
+  var q=QS[i];done=false;
+  view.innerHTML='<h2>Вопрос '+(i+1)+' из '+QS.length+'</h2><div class="card"><p><b>'+q.q+'</b></p><div id="os"></div><div class="msg" id="m" aria-live="polite"></div><button class="btn" id="n" type="button" hidden>Дальше</button></div>';
+  var os=document.getElementById('os');
+  q.o.forEach(function(t,k){var b=mk('button',{type:'button',class:'opt'},t);b.onclick=function(){if(done)return;done=true;if(k===q.a)score++;
+   Array.prototype.forEach.call(os.children,function(c,j){c.classList.add(j===q.a?'right':(j===k?'wrong':'x'))});
+   var m=document.getElementById('m');m.className='msg '+(k===q.a?'ok':'bad');m.textContent=(k===q.a?'Верно. ':'Неверно. ')+q.e;document.getElementById('n').hidden=false};os.appendChild(b)});
+  document.getElementById('n').onclick=function(){i++;show()};
+ }
+ show();
+}
+render();
+})();
+</script>
