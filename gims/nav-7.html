@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Морская навигация: симулятор прокладки</title>
+<meta name="claude:search" content="Симулятор прокладки маршрута на условной морской карте: виртуальные плоттер, циркуль-измеритель и параллельная линейка, прокладка маршрута между точками с обходом опасностей, курсы, расстояния, время и проверка безопасности. Схема условная, не для плавания.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one column lesson with tabs; map is the hero of the practice tabs.
+   Palette: sea blue, signal red, white, black (user's colors). Type: Inter body, Space Grotesk headings. */
+:root{--bg:#f3f6fb;--fg:#0b1530;--muted:#4a5a7a;--card:#ffffff;--line:#c9d4e8;--blue:#0b4fb3;--red:#d6202f;--sea:#dfeaf8;--land:#f4efe1;--ok:#13794a;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;min-width:0}
+h1{font:700 1.5rem/1.2 var(--head);margin:8px 0 4px;text-wrap:balance}
+h2{font:700 1.15rem/1.3 var(--head);margin:22px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 12px}
+.badge{display:inline-block;font:600 .75rem/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--red);padding:5px 8px;border-radius:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:8px 0}
+nav button{flex:0 0 auto;font:600 .9rem var(--font);padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+.chip{flex:0 0 auto;font:600 .85rem var(--font);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:40px;margin:0 4px 6px 0}
+.chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+section{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.key{border-left:4px solid var(--red);padding-left:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+svg.map{width:100%;height:auto;max-width:100%;display:block;background:var(--sea);border:1px solid var(--line);border-radius:6px;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:7.5em;min-height:44px}
+.btn{font:600 1rem var(--font);padding:11px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.msg{margin:10px 0;min-height:1.5em;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+.read{font:600 1rem var(--head);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+small{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head><body>
+<div class="wrap">
+<span class="badge">Учебная схема · не для плавания</span>
+<h1>Симулятор прокладки маршрута</h1>
+<p class="sub">Проложите маршрут по карте, снимите курсы и расстояния виртуальными приборами и проверьте безопасность.</p>
+<nav id="tabs" aria-label="Разделы"></nav>
+<div id="view"></div>
+<p><small>Условная карта, опасности вымышлены. Склонение и девиация заданы для примера. Симулятор учебный и не заменяет практику.</small></p>
+</div>
+<script>
+(function(){
+'use strict';
+var X0=40,Y0=40,K=28,N=20,KX=K*0.94,W_=X0*2+N*KX,H_=X0*2+N*K,COS=0.94; /* px per minute; map covers 20′ x 20′ */
+var LAT0=20,LON0=150; /* south-west corner: 20°00′ N, 150°00′ E */
+function px(lonM){return X0+lonM*KX}
+function py(latM){return Y0+(N-latM)*K}
+function lonOf(x){return (x-X0)/KX}
+function latOf(y){return N-(y-Y0)/K}
+var NS='http://www.w3.org/2000/svg';
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function fmt(m,deg,hem){var v=Math.abs(m);var d=deg+Math.floor(v/60);return d+'°'+(v-Math.floor(v/60)*60).toFixed(1).padStart(4,'0')+'′ '+hem}
+function fmtLat(m){return (LAT0+0)+'°'+m.toFixed(1).padStart(4,'0')+'′ N'}
+function fmtLon(m){return (LON0)+'°'+m.toFixed(1).padStart(4,'0')+'′ E'}
+var OBJ=[
+ {id:'mayak',name:'Маяк «Северный»',lat:13.0,lon:7.0,shape:'tri'},
+ {id:'mys',name:'Мыс Острый',lat:9.5,lon:11.5,shape:'dot'},
+ {id:'prist',name:'Причал',lat:15.0,lon:13.0,shape:'sq'},
+ {id:'buoy',name:'Буй «Рейд»',lat:5.0,lon:14.0,shape:'buoy'}
+];
+function drawMap(svg,opts){
+ opts=opts||{};
+ svg.setAttribute('viewBox','0 0 '+W_+' '+H_);
+ el('rect',{x:X0,y:Y0,width:N*KX,height:N*K,fill:'var(--sea)'},svg);
+ /* shallow water */
+ el('ellipse',{cx:px(14),cy:py(5),rx:104,ry:90,fill:'none',stroke:'var(--blue)','stroke-width':1,'stroke-dasharray':'5 4',opacity:.7},svg);
+ el('ellipse',{cx:px(9),cy:py(12),rx:170,ry:150,fill:'none',stroke:'var(--blue)','stroke-width':1,'stroke-dasharray':'5 4',opacity:.5},svg);
+ var isl=[[5,15.5],[8,17],[11,16.5],[13,15],[12,12],[11.5,9.5],[9,8.5],[6.5,10],[5,12.5]];
+ el('polygon',{points:isl.map(function(p){return px(p[0])+','+py(p[1])}).join(' '),fill:'var(--land)',stroke:'var(--fg)','stroke-width':1.5},svg);
+ /* grid every 5 minutes */
+ for(var g=0;g<=N;g+=5){
+  el('line',{x1:px(g),y1:Y0,x2:px(g),y2:Y0+N*K,stroke:'var(--fg)','stroke-width':.8,opacity:.45},svg);
+  el('line',{x1:X0,y1:py(g),x2:X0+N*KX,y2:py(g),stroke:'var(--fg)','stroke-width':.8,opacity:.45},svg);
+ }
+ /* frame with alternating minute bars */
+ el('rect',{x:X0,y:Y0,width:N*KX,height:N*K,fill:'none',stroke:'var(--fg)','stroke-width':1.5},svg);
+ for(var i=0;i<N;i++){
+  var f=i%2?'var(--card)':'var(--fg)';
+  el('rect',{x:px(i),y:Y0-9,width:KX,height:9,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:px(i),y:Y0+N*K,width:KX,height:9,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:X0-9,y:py(i+1),width:9,height:K,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+  el('rect',{x:X0+N*KX,y:py(i+1),width:9,height:K,fill:f,stroke:'var(--fg)','stroke-width':.6},svg);
+ }
+ for(var t=0;t<=N;t+=5){
+  var a=el('text',{x:px(t),y:Y0-14,'text-anchor':'middle','font-size':11,fill:'var(--fg)'},svg);a.textContent=LON0+'°'+String(t).padStart(2,'0')+'′E';
+  var b=el('text',{x:px(t),y:Y0+N*K+24,'text-anchor':'middle','font-size':11,fill:'var(--fg)'},svg);b.textContent=LON0+'°'+String(t).padStart(2,'0')+'′E';
+  var c=el('text',{x:X0-14,y:py(t)+4,'text-anchor':'end','font-size':11,fill:'var(--fg)'},svg);c.textContent=LAT0+'°'+String(t).padStart(2,'0')+'′N';
+  var d=el('text',{x:X0+N*KX+14,y:py(t)+4,'text-anchor':'start','font-size':11,fill:'var(--fg)'},svg);d.textContent=LAT0+'°'+String(t).padStart(2,'0')+'′N';
+ }
+ /* objects */
+ if(!opts.hideObjects)OBJ.forEach(function(o){
+  var x=px(o.lon),y=py(o.lat);
+  if(o.shape==='tri')el('polygon',{points:(x)+','+(y-9)+' '+(x-8)+','+(y+7)+' '+(x+8)+','+(y+7),fill:'var(--red)',stroke:'var(--fg)'},svg);
+  else if(o.shape==='sq')el('rect',{x:x-6,y:y-6,width:12,height:12,fill:'var(--fg)'},svg);
+  else if(o.shape==='buoy'){el('circle',{cx:x,cy:y,r:6,fill:'var(--red)',stroke:'var(--fg)'},svg)}
+  else el('circle',{cx:x,cy:y,r:5,fill:'var(--fg)'},svg);
+  var tx=el('text',{x:x+11,y:y+4,'font-size':12,fill:'var(--fg)','font-weight':600,stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},svg);tx.textContent=o.name;
+ });
+ var na=el('g',{},svg);el('polygon',{points:(X0+N*KX-24)+','+(Y0+16)+' '+(X0+N*KX-30)+','+(Y0+40)+' '+(X0+N*KX-18)+','+(Y0+40),fill:'var(--fg)'},na);var nt=el('text',{x:X0+N*KX-24,y:Y0+54,'text-anchor':'middle','font-size':12,fill:'var(--fg)','font-weight':700},na);nt.textContent='N';
+ /* scale note */
+ var s=el('text',{x:X0,y:H_-6,'font-size':11,fill:'var(--muted)'},svg);s.textContent='Учебная схема. 1′ широты = 1 морская миля. Не для плавания.';
+}
+function pointer(svg,cb){
+ function h(ev){var r=svg.getBoundingClientRect();var x=(ev.clientX-r.left)/r.width*W_,y=(ev.clientY-r.top)/r.height*H_;cb(lonOf(x),latOf(y))}
+ svg.addEventListener('click',h);
+}
+function mk(tag,attrs,html){var e=document.createElement(tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e}
+function rad(d){return d*Math.PI/180}
+function n360(a){return ((a%360)+360)%360}
+function p3(a){return String(Math.round(n360(a))).padStart(3,'0')+'°'}
+function fd(m){return m.toFixed(1).replace('.',',')}
+function brg(a,b){return n360(Math.atan2((b[1]-a[1])*COS,b[0]-a[0])*180/Math.PI)}
+function dist(a,b){return Math.hypot((b[1]-a[1])*COS,b[0]-a[0])}
+function nm(p){return [p[1]*COS,p[0]]} /* [lat,lon] -> plane in miles */
+var ISLLL=[[5,15.5],[8,17],[11,16.5],[13,15],[12,12],[11.5,9.5],[9,8.5],[6.5,10],[5,12.5]]; /* lon,lat */
+var ISL=ISLLL.map(function(p){return [p[0]*COS,p[1]]});
+function pSeg(p,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function cr(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+function inter(a,b,c,d){var d1=cr(a,b,c),d2=cr(a,b,d),d3=cr(c,d,a),d4=cr(c,d,b);return ((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0))}
+function inPoly(p,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))c=!c}return c}
+function segPoly(a,b,poly){
+ if(inPoly(a,poly)||inPoly(b,poly))return 0;var m=1e9;
+ for(var i=0;i<poly.length;i++){var c=poly[i],d=poly[(i+1)%poly.length];if(inter(a,b,c,d))return 0;m=Math.min(m,pSeg(a,c,d),pSeg(b,c,d),pSeg(c,a,b),pSeg(d,a,b))}
+ return m;
+}
+var DK=-6; /* поправка компаса: d=-8, δ=+2 */
+var SC=[
+ {n:'1. Из порта на рейд',A:[15,14.5],B:[5,14],spd:10,haz:[{c:[10,13.5],r:1,n:'Камень'}],ref:[[10,16]],tx:'Выйдите из порта и дойдите до буя «Рейд». На прямой линии лежит камень.'},
+ {n:'2. Обход острова с юга',A:[16,2],B:[3,16],spd:12,haz:[{c:[4,9],r:1.5,n:'Банка'}],ref:[[8,3]],tx:'Дойдите из северо-западной точки до юго-востока. Остров и банка на пути.'},
+ {n:'3. Длинный переход',A:[18,18],B:[2,2],spd:10,haz:[{c:[12,16.5],r:1,n:'Камень'},{c:[5,10],r:1.5,n:'Банка'}],ref:[[8,17.5],[3,16]],tx:'Пройдите с северо-востока на юго-запад мимо камня, острова и банки.'}
+];
+function legIssues(a,b,sc){
+ var A=nm(a),B=nm(b),iss=[],d=segPoly(A,B,ISL);
+ if(d===0)iss.push('проходит по суше');else if(d<1)iss.push('ближе 1 мили до берега ('+fd(d)+')');
+ sc.haz.forEach(function(h){if(pSeg(nm(h.c),A,B)<h.r)iss.push('опасность: '+h.n)});
+ return iss;
+}
+function routeLen(pts){var l=0;for(var i=1;i<pts.length;i++)l+=dist(pts[i-1],pts[i]);return l}
+function maxNm(sc){return routeLen([sc.A].concat(sc.ref,[sc.B]))*1.25}
+window.__nav={SC:SC,legIssues:legIssues,routeLen:routeLen,maxNm:maxNm};
+var view=document.getElementById('view'),tabsEl=document.getElementById('tabs');
+var TABS=[['route','Прокладка'],['tools','Приборы'],['help','Справка']];
+var cur='route';
+try{var h0=(location.hash||'').replace('#','');if(TABS.some(function(t){return t[0]===h0}))cur=h0}catch(e){}
+function setTab(t){cur=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function render(){tabsEl.innerHTML='';TABS.forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(t[0]===cur)},t[1]);b.onclick=function(){setTab(t[0])};tabsEl.appendChild(b)});view.innerHTML='';({route:routeTab,tools:toolsTab,help:helpTab})[cur]()}
+function mark(svg,p,kind,label){
+ var x=px(p[1]),y=py(p[0]);
+ if(kind==='s')el('circle',{cx:x,cy:y,r:7,fill:'var(--red)',stroke:'var(--fg)','stroke-width':1.5},svg);
+ else if(kind==='f')el('rect',{x:x-6,y:y-6,width:12,height:12,fill:'var(--fg)'},svg);
+ else el('circle',{cx:x,cy:y,r:4.5,fill:'var(--blue)',stroke:'var(--card)','stroke-width':1.5},svg);
+ if(label){var t=el('text',{x:x+10,y:y-8,'font-size':12,'font-weight':700,fill:'var(--fg)',stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},svg);t.textContent=label}
+}
+function hazards(svg,sc){
+ sc.haz.forEach(function(h){
+  var x=px(h.c[1]),y=py(h.c[0]);
+  el('circle',{cx:x,cy:y,r:h.r*K,fill:'color-mix(in srgb,var(--red) 14%,transparent)',stroke:'var(--red)','stroke-width':1.5,'stroke-dasharray':'4 3'},svg);
+  el('line',{x1:x-6,y1:y-6,x2:x+6,y2:y+6,stroke:'var(--red)','stroke-width':2.5},svg);el('line',{x1:x-6,y1:y+6,x2:x+6,y2:y-6,stroke:'var(--red)','stroke-width':2.5},svg);
+  var t=el('text',{x:x+h.r*K*.7+4,y:y-h.r*K*.7,'font-size':11,'font-weight':700,fill:'var(--red)',stroke:'var(--sea)','stroke-width':3,'paint-order':'stroke'},svg);t.textContent=h.n;
+ });
+}
+function line(svg,a,b,col,w,dash){return el('line',{x1:px(a[1]),y1:py(a[0]),x2:px(b[1]),y2:py(b[0]),stroke:col,'stroke-width':w,'stroke-dasharray':dash||'none','stroke-linecap':'round'},svg)}
+var scIdx=0;
+function routeTab(){
+ var sc=SC[scIdx],pts=[];
+ view.innerHTML='<h2>Прокладка маршрута</h2><div class="chips" id="sc" style="flex-wrap:wrap;overflow:visible"></div><p>'+sc.tx+' Скорость <b>'+sc.spd+' уз</b>. Склонение 8° W, девиация 2° E: поправка компаса <b>−6°</b>, КК = ИК + 6°. Коснитесь карты, чтобы ставить путевые точки по порядку. Береговую линию и опасности оставьте на расстоянии не менее мили.</p>'+
+ '<div class="card"><svg class="map" id="rm" role="img" aria-label="Карта для прокладки маршрута"></svg><div class="row" style="margin-top:8px"><button class="btn alt" id="un" type="button">Отменить точку</button><button class="btn alt" id="cl" type="button">Очистить</button><button class="btn" id="ck" type="button">Проверить маршрут</button></div><div class="msg" id="mg" aria-live="polite"></div><div class="scroll" id="tb"></div></div>';
+ var ch=document.getElementById('sc');
+ SC.forEach(function(x,i){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(i===scIdx)},x.n);b.onclick=function(){scIdx=i;routeTab()};ch.appendChild(b)});
+ var svg=document.getElementById('rm'),layer=null,checked=false;
+ drawMap(svg,{hideObjects:true});hazards(svg,sc);mark(svg,sc.A,'s','Старт');mark(svg,sc.B,'f','Финиш');
+ function draw(){
+  if(layer)layer.remove();layer=el('g',{},svg);
+  var all=[sc.A].concat(pts);
+  for(var i=1;i<all.length;i++){var bad=checked&&legIssues(all[i-1],all[i],sc).length;line(layer,all[i-1],all[i],bad?'var(--red)':'var(--blue)',3)}
+  pts.forEach(function(p,i){if(i<pts.length)mark(layer,p,'w',String(i+1))});
+  var rows='';var tot=0,all2=all;
+  for(var j=1;j<all2.length;j++){var a=all2[j-1],b=all2[j],d=dist(a,b);tot+=d;rows+='<tr><td>'+j+'</td><td>'+p3(brg(a,b))+'</td><td>'+p3(brg(a,b)-DK)+'</td><td>'+fd(d)+'</td><td>'+Math.round(d/sc.spd*60)+' мин</td></tr>'}
+  document.getElementById('tb').innerHTML=pts.length?'<table><tr><th>Отрезок</th><th>ИК</th><th>КК</th><th>Мили</th><th>Время</th></tr>'+rows+'<tr><td colspan="3"><b>Итого</b></td><td><b>'+fd(tot)+'</b></td><td><b>'+Math.round(tot/sc.spd*60)+' мин</b></td></tr></table>':'';
+ }
+ pointer(svg,function(lon,lat){if(lon<0||lon>N||lat<0||lat>N)return;if(pts.length&&pts[pts.length-1]===sc.B)return;pts.push([lat,lon]);checked=false;document.getElementById('mg').textContent='';draw()});
+ document.getElementById('un').onclick=function(){pts.pop();checked=false;document.getElementById('mg').textContent='';draw()};
+ document.getElementById('cl').onclick=function(){pts.length=0;checked=false;document.getElementById('mg').textContent='';draw()};
+ document.getElementById('ck').onclick=function(){
+  var m=document.getElementById('mg');
+  if(!pts.length){m.className='msg bad';m.textContent='Поставьте хотя бы одну точку. Последней ставьте точку у Финиша.';return}
+  var last=pts[pts.length-1];
+  if(dist(last,sc.B)>1){m.className='msg bad';m.textContent='Маршрут не доходит до Финиша (осталось '+fd(dist(last,sc.B))+' мили). Последнюю точку поставьте не дальше мили от него.';return}
+  var all=[sc.A].concat(pts),bad=[];checked=true;
+  for(var i=1;i<all.length;i++){var is=legIssues(all[i-1],all[i],sc);if(is.length)bad.push('отрезок '+i+': '+is.join(', '))}
+  var tot=routeLen(all),lim=maxNm(sc);
+  if(bad.length){m.className='msg bad';m.innerHTML='Маршрут небезопасен.<br>'+bad.join('<br>')}
+  else if(tot>lim){m.className='msg bad';m.textContent='Безопасно, но слишком длинно: '+fd(tot)+' мили, а можно пройти примерно за '+fd(lim/1.25)+'. Спрямите маршрут.'}
+  else{m.className='msg ok';m.textContent='Маршрут безопасен. Длина '+fd(tot)+' мили, время в пути '+Math.round(tot/sc.spd*60)+' мин. Курсы по компасу в таблице.'}
+  draw();
+ };
+ draw();
+}
+var TOOL='plotter',TP=[];
+function toolsTab(){
+ TP=[];
+ view.innerHTML='<h2>Приборы на карте</h2><div class="chips" id="tl" style="flex-wrap:wrap;overflow:visible"></div><p id="tt"></p><div class="card"><svg class="map" id="tm" role="img" aria-label="Карта для работы с приборами"></svg><div class="row" id="ir" hidden style="margin-top:8px"><label id="il">Ответ<input id="iv" inputmode="decimal"></label><button class="btn" id="ik" type="button">Проверить</button></div><div class="msg" id="tmsg" aria-live="polite"></div><button class="btn alt" id="rs" type="button">Начать заново</button></div>';
+ var T=[['plotter','Плоттер'],['divider','Циркуль'],['ruler','Параллельная линейка']];
+ var tl=document.getElementById('tl');
+ T.forEach(function(t){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(TOOL===t[0])},t[1]);b.onclick=function(){TOOL=t[0];toolsTab()};tl.appendChild(b)});
+ var txt={plotter:'Плоттер. Поставьте две точки на карте: A и B. Прибор ляжет вдоль линии. Прочтите по диску курс от A к B и введите его.',divider:'Циркуль-измеритель. Поставьте две точки. Ножки циркуля встанут на них. Снимите расстояние по шкале широты (1′ по вертикали = 1 миля) и введите в милях.',ruler:'Параллельная линейка. Поставьте точки A и B (линия курса), затем точку C. Линия перенесётся параллельно через C. Определите курс.'};
+ document.getElementById('tt').textContent=txt[TOOL];
+ var svg=document.getElementById('tm'),ov=null,ans=null,kind=null;
+ drawMap(svg,{hideObjects:true});
+ function show(){
+  if(ov)ov.remove();ov=el('g',{},svg);
+  TP.forEach(function(p,i){mark(ov,p,i===0?'s':(i===1?'f':'w'),['A','B','C'][i])});
+  var A=TP[0],B=TP[1],C=TP[2];
+  if(TOOL==='plotter'&&B){
+   var ax=px(A[1]),ay=py(A[0]),bx=px(B[1]),by=py(B[0]),ang=Math.atan2(by-ay,bx-ax)*180/Math.PI,len=Math.hypot(bx-ax,by-ay);
+   var g=el('g',{transform:'translate('+ax+' '+ay+') rotate('+ang+')'},ov);
+   el('rect',{x:-16,y:-13,width:len+32,height:26,rx:3,fill:'color-mix(in srgb,var(--card) 60%,transparent)',stroke:'var(--fg)','stroke-width':1.2},g);
+   for(var i=0;i<=len;i+=K)el('line',{x1:i,y1:13,x2:i,y2:6,stroke:'var(--fg)','stroke-width':.8},g);
+   var d=el('g',{transform:'translate('+(len/2)+' 0) rotate('+(-ang)+')'},ov?g:g);
+   el('circle',{cx:0,cy:0,r:36,fill:'color-mix(in srgb,var(--card) 55%,transparent)',stroke:'var(--fg)','stroke-width':1.2},d);
+   for(var a=0;a<360;a+=10)el('line',{x1:36*Math.sin(rad(a)),y1:-36*Math.cos(rad(a)),x2:(a%30?31:27)*Math.sin(rad(a)),y2:-(a%30?31:27)*Math.cos(rad(a)),stroke:'var(--fg)','stroke-width':.8},d);
+   [-12,0,12].forEach(function(o){el('line',{x1:o,y1:-28,x2:o,y2:28,stroke:'var(--blue)','stroke-width':.8},d)});
+   var t=el('text',{x:0,y:-39,'text-anchor':'middle','font-size':10,'font-weight':700,fill:'var(--fg)'},d);t.textContent='N';
+   line(ov,A,B,'var(--blue)',2.5);ans=brg(A,B);kind='плоттер';
+   document.getElementById('il').firstChild.nodeValue='Курс A→B, °';
+  }
+  if(TOOL==='divider'&&B){
+   line(ov,A,B,'var(--fg)',1.5,'4 3');
+   var mx=(px(A[1])+px(B[1]))/2,my=(py(A[0])+py(B[0]))/2,dx=px(B[1])-px(A[1]),dy=py(B[0])-py(A[0]),l=Math.hypot(dx,dy)||1,hx=mx-dy/l*34,hy=my+dx/l*34;
+   el('line',{x1:px(A[1]),y1:py(A[0]),x2:hx,y2:hy,stroke:'var(--fg)','stroke-width':3,'stroke-linecap':'round'},ov);el('line',{x1:px(B[1]),y1:py(B[0]),x2:hx,y2:hy,stroke:'var(--fg)','stroke-width':3,'stroke-linecap':'round'},ov);el('circle',{cx:hx,cy:hy,r:5,fill:'var(--red)'},ov);
+   ans=dist(A,B);kind='расстояние';document.getElementById('il').firstChild.nodeValue='Расстояние, мили';
+  }
+  if(TOOL==='ruler'&&B){
+   line(ov,A,B,'var(--blue)',2.5);
+   if(C){var dlat=B[0]-A[0],dlon=B[1]-A[1];var D=[C[0]+dlat,C[1]+dlon];line(ov,[C[0]-dlat*.2,C[1]-dlon*.2],[D[0]+dlat*.2,D[1]+dlon*.2],'var(--red)',2.5);line(ov,A,C,'var(--muted)',1.2,'3 3');ans=brg(A,B);kind='курс';document.getElementById('il').firstChild.nodeValue='Курс линии через C, °'}
+  }
+  var need=(TOOL==='ruler')?3:2;
+  document.getElementById('ir').hidden=!(TP.length>=need);
+ }
+ pointer(svg,function(lon,lat){var need=(TOOL==='ruler')?3:2;if(lon<0||lon>N||lat<0||lat>N)return;if(TP.length>=need)TP=[];document.getElementById('tmsg').textContent='';document.getElementById('iv').value='';TP.push([lat,lon]);show()});
+ document.getElementById('rs').onclick=function(){TP=[];document.getElementById('tmsg').textContent='';show()};
+ document.getElementById('ik').onclick=function(){
+  var v=parseFloat(document.getElementById('iv').value.replace(',','.')),m=document.getElementById('tmsg');
+  if(!isFinite(v)){m.className='msg bad';m.textContent='Введите число.';return}
+  var ok;
+  if(kind==='расстояние'){ok=Math.abs(v-ans)<=.6;m.className='msg '+(ok?'ok':'bad');m.textContent=(ok?'Верно. ':'Не совпало. ')+'Расстояние '+fd(ans)+' мили (по вертикали '+fd(Math.abs(TP[1][0]-TP[0][0]))+' и по горизонтали '+fd(Math.abs(TP[1][1]-TP[0][1])*COS)+' мили).'}
+  else{var df=Math.abs(((v-ans)%360+540)%360-180);ok=df<=3;m.className='msg '+(ok?'ok':'bad');m.textContent=(ok?'Верно. ':'Не совпало (разница '+Math.round(df)+'°). ')+'Курс '+p3(ans)+', обратный '+p3(ans+180)+'. По компасу: '+p3(ans-DK)+'.'}
+ };
+ show();
+}
+function helpTab(){
+ view.innerHTML='<h2>Как пользоваться</h2><div class="card"><b>Прокладка</b><ol><li>Выберите задание.</li><li>Коснитесь карты, чтобы ставить путевые точки от Старта к Финишу по порядку.</li><li>В таблице под картой появятся истинный курс (ИК), компасный курс (КК), расстояние и время для каждого отрезка.</li><li>Нажмите «Проверить маршрут». Красным отмечены отрезки, которые идут по суше, ближе мили до берега или через опасность.</li></ol></div>'+
+ '<div class="card"><b>Приборы</b><p>Плоттер показывает курс по диску, циркуль-измеритель снимает расстояние, параллельная линейка переносит линию курса. Поставьте точки на карте, прибор встанет на место, введите показание и проверьте.</p></div>'+
+ '<div class="card"><b>Правила задач</b><ul><li>Расстояние в милях: 1′ по вертикали равна 1 миле.</li><li>Курс считается от севера по часовой стрелке.</li><li>КК = ИК − поправка компаса. В заданиях поправка равна −6°, значит КК = ИК + 6°.</li><li>От береговой линии держитесь дальше 1 мили, от опасностей дальше красного круга.</li></ul></div>';
+}
+render();
+})();
+</script>
+
+</body></html>
