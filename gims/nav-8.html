@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Экспедиции: топливо и маршрут</title>
+<meta name="claude:search" content="Учебный планировщик морской экспедиции на гидроцикле: карточки BRP GTX 160 и FishPro 170, топливный калькулятор с резервом, расчёт курса, расстояния в морских милях, времени и топлива между точками по координатам.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one column lesson with tabs; map is the hero of the practice tabs.
+   Palette: sea blue, signal red, white, black (user's colors). Type: Inter body, Space Grotesk headings. */
+:root{--bg:#f3f6fb;--fg:#0b1530;--muted:#4a5a7a;--card:#ffffff;--line:#c9d4e8;--blue:#0b4fb3;--red:#d6202f;--sea:#dfeaf8;--land:#f4efe1;--ok:#13794a;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;min-width:0}
+h1{font:700 1.5rem/1.2 var(--head);margin:8px 0 4px;text-wrap:balance}
+h2{font:700 1.15rem/1.3 var(--head);margin:22px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 12px}
+.badge{display:inline-block;font:600 .75rem/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--red);padding:5px 8px;border-radius:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:8px 0}
+nav button{flex:0 0 auto;font:600 .9rem var(--font);padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+.chip{flex:0 0 auto;font:600 .85rem var(--font);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:40px;margin:0 4px 6px 0}
+.chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+section{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.key{border-left:4px solid var(--red);padding-left:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+svg.map{width:100%;height:auto;max-width:100%;display:block;background:var(--sea);border:1px solid var(--line);border-radius:6px;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:7.5em;min-height:44px}
+.btn{font:600 1rem var(--font);padding:11px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.msg{margin:10px 0;min-height:1.5em;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+.read{font:600 1rem var(--head);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+small{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+.fld{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.fld label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.fld input,.fld select{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);min-width:0;width:100%;box-sizing:border-box}
+.big{font-size:1.6rem;font-weight:800}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.kv small{display:block;color:var(--muted)}
+.warn{border-left:4px solid var(--red);padding:8px 12px;background:color-mix(in srgb,var(--red) 10%,transparent);border-radius:8px;margin:8px 0}
+</style>
+</head><body>
+<div class="wrap">
+<span class="badge">Учебный расчёт · не для плавания</span>
+<h1>Экспедиции: топливо и маршрут</h1>
+<p class="sub">Карточки гидроциклов, топливный калькулятор с резервом и расчёт перехода по координатам.</p>
+<nav id="tabs" aria-label="Разделы"></nav>
+<div id="view"></div>
+<p><small>Значения по умолчанию взяты из ваших замеров и меняются. Заводские параметры сверяйте с документацией комплектации. Расчёт по прямой между точками не учитывает берег, глубины, течение и погоду, это не безопасная прокладка.</small></p>
+</div>
+<script>
+(function(){
+var view=document.getElementById('view'),tabsEl=document.getElementById('tabs');
+function mk(t,a,h){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
+function fx(n,d){return (isFinite(n)?n:0).toFixed(d==null?1:d).replace('.',',')}
+function num(id){var v=parseFloat(String(document.getElementById(id).value).replace(',','.'));return isFinite(v)?v:NaN}
+var DEF={gtx:{name:'BRP GTX 160',year:'2025',tank:70,rate:58,speed:'',can:20,note:'Бак 70 л и расход 56–60 л/100 км взяты из вашего замера (70 л и ещё 20 л, 150–160 км). Уточните, к одному или к двум аппаратам он относится, и сверьте объём бака с документацией.'},
+ fish:{name:'BRP FishPro 170',year:'2026',tank:70,rate:58,speed:'',can:20,note:'Значения такие же, как у GTX 160, пока нет замеров. Замените на свои и сверьте с документацией.'}};
+var P=JSON.parse(JSON.stringify(DEF));
+try{var sv=JSON.parse(localStorage.getItem('nav8')||'null');if(sv)for(var k in sv)if(P[k])for(var f in sv[k])P[k][f]=sv[k][f]}catch(e){}
+function save(){try{localStorage.setItem('nav8',JSON.stringify(P))}catch(e){}}
+var TABS=[['fuel','Топливо'],['cards','Гидроциклы'],['route','Маршрут']],cur='fuel',M='gtx';
+try{var h0=(location.hash||'').replace('#','');if(TABS.some(function(t){return t[0]===h0}))cur=h0}catch(e){}
+function setTab(t){cur=t;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+function render(){tabsEl.innerHTML='';TABS.forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(t[0]===cur)},t[1]);b.onclick=function(){setTab(t[0])};tabsEl.appendChild(b)});view.innerHTML='';({fuel:fuelTab,cards:cardsTab,route:routeTab})[cur]()}
+function sel(){return '<label>Гидроцикл<select id="mdl"><option value="gtx"'+(M==='gtx'?' selected':'')+'>BRP GTX 160 (2025)</option><option value="fish"'+(M==='fish'?' selected':'')+'>BRP FishPro 170 (2026)</option></select></label>'}
+function fuelTab(){
+ var p=P[M];
+ view.innerHTML='<h2>Топливный калькулятор</h2><div class="card"><div class="fld">'+sel()+
+ '<label>Пассажиры<select id="pax"><option>1</option><option>2</option></select></label>'+
+ '<label>Доп. груз, кг<input id="cg" inputmode="decimal" value="0"></label>'+
+ '<label>Бак, л<input id="tk" inputmode="decimal" value="'+p.tank+'"></label>'+
+ '<label>Канистры, шт.<input id="cn" inputmode="numeric" value="1"></label>'+
+ '<label>Объём канистры, л<input id="cv" inputmode="decimal" value="'+p.can+'"></label>'+
+ '<label>Расход, л/100 км<input id="rt" inputmode="decimal" value="'+p.rate+'"></label>'+
+ '<label>Переход, км<input id="ln" inputmode="decimal" value="100"></label>'+
+ '<label>Резерв, % от топлива<input id="rs" inputmode="decimal" value="20"></label>'+
+ '<label>Скорость, км/ч (по желанию)<input id="sp" inputmode="decimal" value="'+p.speed+'"></label></div>'+
+ '<p><small>Расход зависит от пассажиров, груза и скорости. Поле «Расход» меняйте по своим замерам. Резерв задаёте сами, переход с пустым баком не планируется.</small></p><div id="out"></div><button class="btn alt" id="sv" type="button">Запомнить бак, расход и скорость</button></div>';
+ var ids=['pax','cg','tk','cn','cv','rt','ln','rs','sp'];
+ function calc(){
+  var tk=num('tk'),cn=num('cn')||0,cv=num('cv')||0,rt=num('rt'),ln=num('ln'),rs=num('rs'),sp=num('sp'),o=document.getElementById('out');
+  if(!(tk>=0)||!(rt>0)||!(ln>=0)||!(rs>=0&&rs<100)){o.innerHTML='<div class="msg bad">Заполните бак, расход, длину перехода и резерв (от 0 до 99%).</div>';return}
+  var tot=tk+cn*cv,need=ln*rt/100,left=tot-need,rng=tot/rt*100,safe=rng*(1-rs/100),nm=ln/1.852,mustR=tot*rs/100;
+  var h='<div class="kv"><div><small>Всего топлива</small><span class="big">'+fx(tot,0)+' л</span></div><div><small>Нужно на переход</small><span class="big">'+fx(need)+' л</span></div><div><small>Остаток</small><span class="big">'+fx(left)+' л</span></div><div><small>Запас хода</small><span class="big">'+fx(rng,0)+' км</span></div><div><small>Безопасная дальность</small><span class="big">'+fx(safe,0)+' км</span></div><div><small>Переход</small><span class="big">'+fx(nm)+' миль</span></div>'+(sp>0?'<div><small>Время хода</small><span class="big">'+fx(ln/sp)+' ч</span></div>':'')+'</div>';
+  if(left<0)h+='<div class="warn"><b>Топлива не хватит.</b> Не хватает '+fx(-left)+' л. Сократите переход или планируйте дозаправку.</div>';
+  else if(left<mustR)h+='<div class="warn"><b>Резерв нарушен.</b> После перехода останется '+fx(left)+' л, а резерв '+fx(mustR)+' л. Нужна дозаправка или переход короче: не больше '+fx(safe,0)+' км.</div>';
+  else h+='<div class="msg ok">Резерв сохраняется: останется '+fx(left)+' л, нужно оставить не меньше '+fx(mustR)+' л.</div>';
+  o.innerHTML=h;
+ }
+ ids.concat(['mdl']).forEach(function(i){document.getElementById(i).addEventListener('input',calc)});
+ document.getElementById('mdl').onchange=function(){M=this.value;fuelTab()};
+ document.getElementById('sv').onclick=function(){var q=P[M];q.tank=num('tk')||q.tank;q.rate=num('rt')||q.rate;q.can=num('cv')||q.can;q.speed=isFinite(num('sp'))?num('sp'):'';save();document.getElementById('sv').textContent='Сохранено'};
+ calc();
+}
+function cardsTab(){
+ var h='<h2>Гидроциклы</h2>';
+ ['gtx','fish'].forEach(function(k){var p=P[k];h+='<div class="card"><b>'+p.name+'</b> <small>'+p.year+'</small><div class="kv"><div><small>Бак</small>'+p.tank+' л</div><div><small>Расход</small>'+p.rate+' л/100 км</div><div><small>Канистра</small>'+p.can+' л</div><div><small>Скорость</small>'+(p.speed?p.speed+' км/ч':'не задана')+'</div><div><small>Пассажиры</small>1 или 2</div></div><p><small>'+p.note+'</small></p><button class="btn alt" data-k="'+k+'" type="button">Считать топливо</button></div>'});
+ h+='<p><small>Точные заводские параметры, число пассажиров и допустимый груз берите из документации вашей комплектации.</small></p>';
+ view.innerHTML=h;
+ view.querySelectorAll('button[data-k]').forEach(function(b){b.onclick=function(){M=b.getAttribute('data-k');setTab('fuel')}});
+}
+function parse(s){ /* 42 38.45 или 42.640917 или 42°38,45′ */
+ s=String(s).trim().replace(',','.').replace(/[°′'"]/g,' ').replace(/[NnEeСсВв]/g,' ').trim();var a=s.split(/\s+/).map(parseFloat).filter(function(x){return isFinite(x)});
+ if(!a.length)return NaN;return a.length>1?a[0]+a[1]/60:a[0]}
+function fmt(d){var g=Math.floor(d),m=(d-g)*60;return g+'° '+fx(m,2)+'′'}
+var WP=[['Джугди (бухта Алеут), по документу','42.640917','131.006910'],['Бухта Петрова (Преображение), по документу','42.874296','133.803304']];
+function routeTab(){
+ view.innerHTML='<h2>Маршрут по координатам</h2><div class="card"><p>Введите точки по порядку, широту и долготу в градусах (42.64) или в градусах и минутах (42 38.45). Две точки уже заполнены координатами береговых объектов из вашего документа. Это точки на берегу, не места подхода с воды. Добавьте свои.</p><div class="fld">'+sel()+'<label>Скорость, км/ч<input id="rsp" inputmode="decimal" value="'+(P[M].speed||'')+'"></label></div><div id="wl"></div><div class="row"><button class="btn alt" id="ad" type="button">Добавить точку</button><button class="btn" id="go" type="button">Рассчитать</button></div><div id="ro"></div></div>';
+ var wl=document.getElementById('wl');
+ function row(n,a,b){var d=mk('div',{class:'fld'},'<label>Название<input value="'+n+'"></label><label>Широта N<input inputmode="decimal" value="'+a+'"></label><label>Долгота E<input inputmode="decimal" value="'+b+'"></label>');wl.appendChild(d)}
+ WP.forEach(function(w){row(w[0],w[1],w[2])});
+ document.getElementById('ad').onclick=function(){row('Точка '+(wl.children.length+1),'','')};
+ document.getElementById('mdl').onchange=function(){M=this.value;routeTab()};
+ document.getElementById('go').onclick=function(){
+  var pts=[],bad=0;Array.prototype.forEach.call(wl.children,function(d){var i=d.querySelectorAll('input'),la=parse(i[1].value),lo=parse(i[2].value);if(!isFinite(la)||!isFinite(lo)||la<0||la>90||lo<0||lo>180){bad++;return}pts.push({n:i[0].value||'точка',la:la,lo:lo})});
+  var o=document.getElementById('ro');if(bad||pts.length<2){o.innerHTML='<div class="msg bad">Нужно минимум две точки с верными координатами (широта 0–90, долгота 0–180). Неверных строк: '+bad+'.</div>';return}
+  var sp=num('rsp'),rt=P[M].rate,tot=0,rows='';
+  for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i],dla=(b.la-a.la)*60,dlo=(b.lo-a.lo)*60*Math.cos((a.la+b.la)/2*Math.PI/180),d=Math.hypot(dla,dlo),c=(Math.atan2(dlo,dla)*180/Math.PI+360)%360;tot+=d;
+   rows+='<tr><td>'+a.n+' → '+b.n+'</td><td>'+String(Math.round(c)).padStart(3,'0')+'°</td><td>'+fx(d)+'</td><td>'+fx(d*1.852,0)+'</td>'+(sp>0?'<td>'+fx(d*1.852/sp)+' ч</td>':'')+'<td>'+fx(d*1.852*rt/100)+' л</td></tr>'}
+  var km=tot*1.852;
+  o.innerHTML='<div class="scroll"><table><tr><th>Отрезок</th><th>Курс (истинный)</th><th>Мили</th><th>км</th>'+(sp>0?'<th>Время</th>':'')+'<th>Топливо</th></tr>'+rows+'<tr><td><b>Итого</b></td><td></td><td><b>'+fx(tot)+'</b></td><td><b>'+fx(km,0)+'</b></td>'+(sp>0?'<td><b>'+fx(km/sp)+' ч</b></td>':'')+'<td><b>'+fx(km*rt/100)+' л</b></td></tr></table></div><div class="warn"><b>Это расстояние по прямой между точками.</b> Берег, глубины, течение, ветер и волну оно не учитывает, и безопасной прокладкой не является. Топливо посчитано по расходу '+rt+' л/100 км и без резерва, резерв проверьте на вкладке «Топливо» (длина перехода '+fx(km,0)+' км).</div>';
+ };
+}
+render();
+})();
+</script>
+
+</body></html>
