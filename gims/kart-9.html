@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Карты Приморья</title>
+<meta name="claude:search" content="Просмотр исторических карт Приморья и залива Петра Великого с приближением и перемещением.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one column lesson with tabs; map is the hero of the practice tabs.
+   Palette: sea blue, signal red, white, black (user's colors). Type: Inter body, Space Grotesk headings. */
+:root{--bg:#f3f6fb;--fg:#0b1530;--muted:#4a5a7a;--card:#ffffff;--line:#c9d4e8;--blue:#0b4fb3;--red:#d6202f;--sea:#dfeaf8;--land:#f4efe1;--ok:#13794a;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;min-width:0}
+h1{font:700 1.5rem/1.2 var(--head);margin:8px 0 4px;text-wrap:balance}
+h2{font:700 1.15rem/1.3 var(--head);margin:22px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 12px}
+.badge{display:inline-block;font:600 .75rem/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--red);padding:5px 8px;border-radius:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:8px 0}
+nav button{flex:0 0 auto;font:600 .9rem var(--font);padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+.chip{flex:0 0 auto;font:600 .85rem var(--font);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:40px;margin:0 4px 6px 0}
+.chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+section{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.key{border-left:4px solid var(--red);padding-left:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+svg.map{width:100%;height:auto;max-width:100%;display:block;background:var(--sea);border:1px solid var(--line);border-radius:6px;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:7.5em;min-height:44px}
+.btn{font:600 1rem var(--font);padding:11px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.msg{margin:10px 0;min-height:1.5em;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+.read{font:600 1rem var(--head);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+small{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+.fld{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.fld label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.fld input,.fld select{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);min-width:0;width:100%;box-sizing:border-box}
+.big{font-size:1.6rem;font-weight:800}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.kv small{display:block;color:var(--muted)}
+.warn{border-left:4px solid var(--red);padding:8px 12px;background:color-mix(in srgb,var(--red) 10%,transparent);border-radius:8px;margin:8px 0}
+
+#vw{position:relative;height:56vh;min-height:300px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8e4d8;touch-action:none;user-select:none}
+#st{position:absolute;left:0;top:0;transform-origin:0 0}
+#st img{display:block;max-width:none;pointer-events:none}
+#st svg{position:absolute;left:0;top:0;pointer-events:none}
+.zb{position:absolute;right:8px;display:flex;flex-direction:column;gap:6px}
+.zb button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1.4rem;font-weight:700}
+#rd{margin:8px 0;font-weight:700}
+</style>
+</head><body>
+<div class="wrap">
+<span class="badge">Учебная карта · не для плавания</span>
+<h1>Карты Приморья</h1>
+<p class="sub">Приближайте карту двумя пальцами и рассматривайте берег, заливы и бухты.</p>
+<div class="chips" id="mp" style="display:flex;flex-wrap:wrap"></div>
+<p id="inf"></p>
+<nav id="tabs" aria-label="Режим"></nav>
+<div id="view"></div>
+<div class="card" id="mapcard"><div id="vw"><div id="st"><img id="im" alt="Карта"><svg id="ov"></svg></div><div class="zb" style="top:8px"><button id="zi" type="button" aria-label="Приблизить">+</button><button id="zo" type="button" aria-label="Отдалить">−</button><button id="zf" type="button" aria-label="Вся карта" style="font-size:.8rem">всё</button></div></div><div id="rd" aria-live="polite"></div></div>
+<p><small>Источник файлов: присланные вами сканы (сайт etomesto.com). Состояние, издатель и корректура карт не подтверждены, поэтому это учебный материал, а не навигационная карта. Не распространяйте файлы публично, пока не проверены права.</small></p>
+</div>
+<script>
+(function(){
+var K=3600/7236,MA=61424.38067503203,MB=-72752.39071356802;
+function mer(la){return Math.log(Math.tan(Math.PI/4+la*Math.PI/360))}
+var MAPS=[
+ {id:'z1897',n:'Залив Петра Великого, 1897',f:'data/maps/zaliv-1897.jpg',w:2345,h:1568,cal:false,info:'Историческая карта 1897 года, издана Главным гидрографическим управлением Морского министерства. Глубины, знаки и берега устарели. Только для просмотра: привязки координат нет.'},
+ {id:'k1936',n:'Карта 1936 г.',f:'data/maps/karta-1936.jpg',w:2576,h:1223,cal:false,info:'Историческая топографическая карта, подписана в файле как 1936 год. Сетка в километрах, не в градусах. Только для просмотра.'},
+ {id:'k1962',n:'Приморский край 1:1 000 000',f:'data/maps/primorsky-1962.jpg',w:2008,h:1848,cal:false,info:'Общегеографическая карта Приморского края, масштаб 1:1 000 000, на листе указан 1962 год, Главное управление геодезии и картографии. На листе пометка «для служебного пользования». Видны Владивосток, Находка и побережье до Тернея. Морских глубин и знаков нет, только для обзора и просмотра.'},
+ {id:'shot',n:'Скриншот: Владивосток и север',f:'data/maps/screenshot-route.jpg',w:1080,h:2400,cal:false,info:'Ваш скриншот карты в приложении: Владивосток внизу, флажок севернее, масштабная линейка 100 км. Только для просмотра, привязки координат нет.'}
+];
+var cur=MAPS[0],mode='view',T={x:0,y:0,k:1},pts=[],task=null;
+var vw=document.getElementById('vw'),st=document.getElementById('st'),im=document.getElementById('im'),ov=document.getElementById('ov'),rd=document.getElementById('rd'),view=document.getElementById('view'),tabs=document.getElementById('tabs');
+function mk(t,a,h){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
+function fx(n,d){return n.toFixed(d==null?1:d).replace('.',',')}
+function p3(a){return String(Math.round(((a%360)+360)%360)).padStart(3,'0')+'°'}
+/* калибровка порта: 51′ E на x=509, 54′ на x=1469 (320 px в минуте); 43°06′ N на y=390, 43°04′ на y=1268 (439 px в минуте) */
+function toLL(x,y){return cur.ll(x,y)}
+function toXY(la,lo){return cur.xy(la,lo)}
+function dm(d){var g=Math.floor(d+1e-9),m=(d-g)*60;if(m>=59.995){g++;m=0}return g+'° '+fx(m,2)+'′'}
+function fmt(l){return dm(l.la)+' N, '+dm(l.lo)+' E'}
+function calc(a,b){var d=toLL(a.x,a.y),e=toLL(b.x,b.y),dla=(e.la-d.la)*60,dlo=(e.lo-d.lo)*60*Math.cos((d.la+e.la)/2*Math.PI/180);return {nm:Math.hypot(dla,dlo),c:(Math.atan2(dlo,dla)*180/Math.PI+360)%360}}
+function apply(){st.style.transform='translate('+T.x+'px,'+T.y+'px) scale('+T.k+')';draw()}
+function fit(){var r=vw.getBoundingClientRect();T.k=Math.min(r.width/cur.w,r.height/cur.h);T.x=(r.width-cur.w*T.k)/2;T.y=(r.height-cur.h*T.k)/2;apply()}
+function zoom(f,cx,cy){var r=vw.getBoundingClientRect();cx=cx==null?r.width/2:cx;cy=cy==null?r.height/2:cy;var k=Math.max(.05,Math.min(4,T.k*f));T.x=cx-(cx-T.x)*k/T.k;T.y=cy-(cy-T.y)*k/T.k;T.k=k;apply()}
+function el(t,a){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);ov.appendChild(e);return e}
+function dot(p,c,lab){var r=9/T.k;el('circle',{cx:p.x,cy:p.y,r:r,fill:c,stroke:'#fff','stroke-width':2/T.k});if(lab){var t=el('text',{x:p.x+r+2/T.k,y:p.y-r,'font-size':16/T.k,'font-weight':700,fill:'#111',stroke:'#fff','stroke-width':4/T.k,'paint-order':'stroke'});t.textContent=lab}}
+function draw(){
+ ov.innerHTML='';ov.setAttribute('width',cur.w);ov.setAttribute('height',cur.h);
+ if(task&&task.show)task.show();
+ if(mode==='view'){
+  if(pts.length===2)el('line',{x1:pts[0].x,y1:pts[0].y,x2:pts[1].x,y2:pts[1].y,stroke:'#c1121f','stroke-width':3/T.k});
+  pts.forEach(function(p,i){dot(p,i?'#0b4aa8':'#c1121f',i?'B':'A')});
+ }
+}
+var ptr={},last=null,down=null;
+vw.addEventListener('pointerdown',function(e){vw.setPointerCapture(e.pointerId);ptr[e.pointerId]={x:e.clientX,y:e.clientY};down={x:e.clientX,y:e.clientY,t:Date.now(),n:Object.keys(ptr).length};last=null});
+vw.addEventListener('pointermove',function(e){
+ if(!ptr[e.pointerId])return;var ids=Object.keys(ptr),old=ptr[e.pointerId];
+ if(ids.length===1){T.x+=e.clientX-old.x;T.y+=e.clientY-old.y;ptr[e.pointerId]={x:e.clientX,y:e.clientY};apply()}
+ else if(ids.length===2){var o=ids.map(function(i){return ptr[i]});var d0=Math.hypot(o[0].x-o[1].x,o[0].y-o[1].y);ptr[e.pointerId]={x:e.clientX,y:e.clientY};var n=ids.map(function(i){return ptr[i]});var d1=Math.hypot(n[0].x-n[1].x,n[0].y-n[1].y);if(d0>0){var r=vw.getBoundingClientRect();zoom(d1/d0,(n[0].x+n[1].x)/2-r.left,(n[0].y+n[1].y)/2-r.top)}}
+});
+function up(e){
+ if(!ptr[e.pointerId])return;var wasOne=Object.keys(ptr).length===1;delete ptr[e.pointerId];
+ if(e.type==='pointerup'&&wasOne&&down&&down.n===1&&Date.now()-down.t<600&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8){var r=vw.getBoundingClientRect();tap((e.clientX-r.left-T.x)/T.k,(e.clientY-r.top-T.y)/T.k)}
+}
+vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',up);
+vw.addEventListener('wheel',function(e){e.preventDefault();var r=vw.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+document.getElementById('zi').onclick=function(){zoom(1.4)};document.getElementById('zo').onclick=function(){zoom(1/1.4)};document.getElementById('zf').onclick=fit;
+function tap(x,y){
+ if(x<0||y<0||x>cur.w||y>cur.h)return;
+ if(mode==='view'){
+  if(pts.length>=2)pts=[];pts.push({x:x,y:y});
+  if(!cur.cal){rd.textContent='Карта без привязки, координаты не определяются.';draw();return}
+  var l=toLL(x,y),h=['Точка '+(pts.length===1?'A':'B')+': '+fmt(l)];
+  if(pts.length===2){var c=calc(pts[0],pts[1]);h.push('A → B: курс '+p3(c.c)+', расстояние '+fx(c.nm,2)+' мили, обратный курс '+p3(c.c+180))}
+  rd.innerHTML=h.join('<br>');draw();
+ } else if(task&&task.tap)task.tap({x:x,y:y});
+}
+function setMap(m){cur=m;pts=[];task=null;im.src=m.f;im.width=m.w;im.height=m.h;st.style.width=m.w+'px';st.style.height=m.h+'px';document.getElementById('inf').textContent=m.info;rd.textContent='';
+ var mp=document.getElementById('mp');mp.innerHTML='';MAPS.forEach(function(x){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(x===m)},x.n);b.onclick=function(){setMap(x);setMode(m.cal?mode:'view')};mp.appendChild(b)});
+ if(!m.cal)mode='view';renderTabs();renderView();fit()}
+function renderTabs(){tabs.innerHTML='';var L=[['view','Просмотр']];if(cur.cal)L.push(['find','Найти точку'],['read','Снять координаты'],['meas','Курс и расстояние']);L.forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(mode===t[0])},t[1]);b.onclick=function(){setMode(t[0])};tabs.appendChild(b)})}
+function setMode(m){mode=m;pts=[];task=null;rd.textContent='';renderTabs();renderView();draw()}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function msg(c,t){var m=document.getElementById('mg');if(m){m.className='msg '+c;m.innerHTML=t}}
+function renderView(){
+ if(mode==='view'){view.innerHTML='<p>Перемещайте карту пальцем, приближайте двумя пальцами или кнопками. Коснитесь карты, чтобы поставить точку A, затем B: покажу координаты, курс и расстояние.</p>';return}
+ var b=cur.box,tol=cur.tol,tl=fx(tol,2);
+ function inp(id,pl){return '<input id="'+id+'" inputmode="decimal" placeholder="'+pl+'">'}
+ function four(){return '<div class="fld"><label>Широта, градусы'+inp('g1','43')+'</label><label>минуты'+inp('m1','5,8')+'</label><label>Долгота, градусы'+inp('g2','131')+'</label><label>минуты'+inp('m2','51,9')+'</label></div>'}
+ function val(id){return parseFloat(document.getElementById(id).value.replace(',','.'))}
+ function errTo(la,lo,L){return Math.hypot((la-L.la)*60,(lo-L.lo)*60*Math.cos(L.la*Math.PI/180))}
+ if(mode==='find'){
+  var la=Math.round(rnd(b[0],b[1])*600)/600,lo=Math.round(rnd(b[2],b[3])*600)/600,got=null;
+  view.innerHTML='<div class="card"><p><b>Найдите точку</b> '+fmt({la:la,lo:lo})+' и коснитесь её на карте. Широту читайте по боковой рамке, долготу по верхней или нижней.</p><div class="row"><button class="btn" id="ck" type="button">Проверить</button><button class="btn alt" id="nx" type="button">Другая точка</button></div><div class="msg" id="mg"></div></div>';
+  task={tap:function(p){got=p;draw()},show:function(){if(got)dot(got,'#0b4aa8','вы')}};
+  document.getElementById('ck').onclick=function(){if(!got){msg('bad','Сначала коснитесь карты.');return}var t=toXY(la,lo),l=toLL(got.x,got.y),err=errTo(la,lo,l);task.show=function(){dot(got,'#0b4aa8','вы');dot(t,'#c1121f','верно')};draw();msg(err<=tol?'ok':'bad',(err<=tol?'Верно. ':'Не попали. ')+'Ошибка '+fx(err,2)+' мили (допуск '+tl+'). Вы поставили '+fmt(l)+'.')};
+  document.getElementById('nx').onclick=renderMode;
+ }
+ if(mode==='read'){
+  var A,L;do{L={la:rnd(b[0],b[1]),lo:rnd(b[2],b[3])};A=toXY(L.la,L.lo)}while(false);
+  view.innerHTML='<div class="card"><p><b>Снимите координаты</b> красной точки. Введите градусы и минуты (широта N, долгота E).</p>'+four()+'<div class="row"><button class="btn" id="ck" type="button">Проверить</button><button class="btn alt" id="nx" type="button">Другая точка</button></div><div class="msg" id="mg"></div></div>';
+  task={show:function(){dot(A,'#c1121f','?')}};
+  document.getElementById('ck').onclick=function(){var g1=val('g1'),m1=val('m1'),g2=val('g2'),m2=val('m2');if(![g1,m1,g2,m2].every(isFinite)){msg('bad','Заполните все четыре поля.');return}var err=errTo(g1+m1/60,g2+m2/60,L);msg(err<=tol?'ok':'bad',(err<=tol?'Верно. ':'Не совпало. ')+'Точка: '+fmt(L)+'. Ваша ошибка '+fx(err,2)+' мили (допуск '+tl+').')};
+  document.getElementById('nx').onclick=renderMode;
+ }
+ if(mode==='meas'){
+  var P1=toXY(rnd(b[0]+(b[1]-b[0])*.2,b[1]-(b[1]-b[0])*.2),rnd(b[2],b[2]+(b[3]-b[2])*.5)),P2=toXY(rnd(b[0]+(b[1]-b[0])*.2,b[1]-(b[1]-b[0])*.2),rnd(b[2]+(b[3]-b[2])*.5,b[3])),c=calc(P1,P2);
+  view.innerHTML='<div class="card"><p><b>Измерьте</b> курс от A к B (истинный) и расстояние. Расстояние в милях: 1′ широты равна 1 миле.</p><div class="fld"><label>Курс, °<input id="a1" inputmode="decimal"></label><label>Расстояние, мили<input id="a2" inputmode="decimal"></label></div><div class="row"><button class="btn" id="ck" type="button">Проверить</button><button class="btn alt" id="nx" type="button">Другая пара</button></div><div class="msg" id="mg"></div></div>';
+  task={show:function(){el('line',{x1:P1.x,y1:P1.y,x2:P2.x,y2:P2.y,stroke:'#c1121f','stroke-width':3/T.k});dot(P1,'#c1121f','A');dot(P2,'#0b4aa8','B')}};
+  document.getElementById('ck').onclick=function(){var a=val('a1'),d=val('a2');if(!isFinite(a)||!isFinite(d)){msg('bad','Введите оба числа.');return}var dc=Math.abs(((a-c.c)%360+540)%360-180),dd=Math.abs(d-c.nm),ok=dc<=3&&dd<=Math.max(.2,c.nm*.05);msg(ok?'ok':'bad',(ok?'Верно. ':'Не совпало. ')+'Курс '+p3(c.c)+', расстояние '+fx(c.nm,2)+' мили. Ваша разница: '+Math.round(dc)+'° и '+fx(dd,2)+' мили (допуск 3° и 5% расстояния).')};
+  document.getElementById('nx').onclick=renderMode;
+ }
+}
+function renderMode(){renderView();draw()}
+window.addEventListener('resize',fit);
+setMap(MAPS[0]);
+im.onload=fit;
+})();
+</script>
+
+</body></html>
