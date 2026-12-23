@@ -692,6 +692,12 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
       if (dl <= 1) { T = totalQ; newBudget = nw.length; }
       else dueCap = Math.max(0, T - Math.min(per, nw.length));
     }
+    if (crunch) {
+      /* в последний день: сначала то, что ещё ни разу не отвечали, затем ошибочные, затем самые редкие из остальных (а не всё подряд) */
+      var un = [], wr = [], ot = [];
+      Q.forEach(function (q) { if (!q.a) return; var c = ST.c[q.id]; if (!c || !c.n) un.push(q.id); else if (c.w) wr.push(q.id); else ot.push(q.id); });
+      out = un.concat(wr, fair(ot).slice(0, 30)).map(function (id) { return { id: id, k: byId[id].s }; }); T = 0;
+    }
     var usedDue = 0;
     for (var pass = 0; pass < 400 && out.length < T; pass++) {
       var before = out.length;
@@ -729,7 +735,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   }
   /* большое занятие делим на части (~100 вопросов): в каждой части вопросы из всех разделов */
   var PARTSZ = 100;
-  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '|' + (ST.cfg.date || ''); }
+  function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '|' + (ST.cfg.date || '') + '|b2'; }
   function todayPlan() {
     var key = dayKey();
     if (ST.tp && ST.tp.key === key) { patchPlan(ST.tp); return ST.tp; }
