@@ -901,6 +901,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     ]));
     el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
     el.appendChild(act('Морская навигация', 'курс: координаты, карта, плоттер, курсы, знаки и огни', 'wheel', navSheet));
+    el.appendChild(act('SDK Expeditions · гидроциклы', 'экспедиции на гидроциклах: маршрут 9-й вал — Терней, топливо, карточки BRP', 'wheel', expSheet));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
@@ -1124,6 +1125,14 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   function closeNav() { if (navEl) { navEl.remove(); navEl = null; } }
   function navSheet() {
     openSheet('Морская навигация', [h('p', { class: 'note', text: 'Учебный курс: от координат до знаков и огней. Карты и схемы условные, для плавания не используются. Обучение в своём темпе, результаты в этом окне пока не сохраняются в общий прогресс.' })].concat(NAVMOD.map(function (m) { return act(m[1], m[2], 'wheel', function () { openNav(m[0], m[1]); }); })));
+  }
+  var EXPMOD = [
+    ['exp-1.html', 'Маршрут: 9-й вал — Терней, 4 дня', 'этапы по дням, мили, время, топливо, проверка запаса хода, места остановок'],
+    ['nav-8.html', 'Топливо и карточки техники', 'калькулятор с резервом, BRP GTX 160 и FishPro 170, переход по координатам, маршрут до Джугди'],
+    ['nav-10.html', 'Прокладка на настоящей карте', 'линейка, транспортир и измеритель на карте, можно загрузить свою']
+  ];
+  function expSheet() {
+    openSheet('SDK Expeditions · гидроциклы', [h('p', { class: 'note', text: 'Планирование морских экспедиций на гидроциклах. Всё расчётное и предварительное: маршруты и остановки нужно проверить по актуальным картам, прогнозу погоды и на месте.' })].concat(EXPMOD.map(function (m) { return act(m[1], m[2], 'wheel', function () { openNav(m[0], m[1]); }); })));
   }
   var knEl = null;
   function openKnot3d(id) { if (knEl) return; knEl = h('div', { class: 'simwrap' }, [h('iframe', { src: 'knots.html?k=' + id, title: 'Узлы 3D' })]); document.body.appendChild(knEl); }

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Маршрут 9-й вал — Терней</title>
+<meta name="claude:search" content="План морской экспедиции на гидроциклах из района 9-й вал во Владивостоке до Тернея за четыре дня. Таблица этапов с расчётом миль, времени и топлива, проверка запаса хода, список мест остановок и чек-лист проверки.">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--fg:#0e1b2e;--mut:#5a6b85;--line:#d4dcea;--blue:#0b4aa8;--red:#c1121f;--ok:#0d7a3d;--warn:#b25e00;--okbg:#e2f5ea;--warnbg:#fff1dc;--badbg:#fde4e4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1524;--card:#14223a;--fg:#e8eef8;--mut:#9fb0cc;--line:#2a3b5a;--blue:#6aa2ff;--red:#ff6b76;--ok:#59d38b;--warn:#ffb255;--okbg:#10301f;--warnbg:#3a2a0f;--badbg:#3a1518;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1524;--card:#14223a;--fg:#e8eef8;--mut:#9fb0cc;--line:#2a3b5a;--blue:#6aa2ff;--red:#ff6b76;--ok:#59d38b;--warn:#ffb255;--okbg:#10301f;--warnbg:#3a2a0f;--badbg:#3a1518;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.35rem;margin:6px 0}h2{font-size:1.1rem;margin:0 0 8px}.sub{color:var(--mut);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;min-width:0}
+.warn{border-left:5px solid var(--warn);background:var(--warnbg)}
+label{display:block;font-size:.85rem;color:var(--mut);min-width:0}input{width:100%;min-height:44px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.day h3{margin:0 0 6px;font-size:1rem}.row{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:600}
+.ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--red)}.wr{background:var(--warnbg);color:var(--warn)}
+.chk label{display:flex;gap:10px;align-items:center;color:var(--fg);font-size:1rem;min-height:40px}.chk input{width:22px;min-height:22px}
+.t{width:100%;border-collapse:collapse;font-size:.92rem}.t th,.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.sc{overflow-x:auto}
+small{color:var(--mut)}
+</style></head><body>
+<h1>9-й вал — Терней, 4 дня</h1>
+<p class="sub">План экспедиции на гидроциклах. Расчётный, черновой.</p>
+<div class="card warn"><b>Это предварительный план, а не проверенная прокладка.</b> Координаты ниже ориентировочные: перенесите точки на настоящую карту (раздел «Симулятор прокладки маршрута», можно загрузить свою карту) и поправьте. Подход к берегу, высадку, место для гидроцикла и топливо нужно проверить по каждой остановке. Для плавания нужны актуальные официальные карты и прогноз погоды.</div>
+
+<div class="card"><h2>Параметры</h2><div class="g">
+<label>Бак, л<input id="tank" inputmode="decimal" value="70"></label>
+<label>Канистры, л<input id="can" inputmode="decimal" value="20"></label>
+<label>Расход, л/100 км<input id="rate" inputmode="decimal" value="58"></label>
+<label>Резерв, %<input id="res" inputmode="decimal" value="20"></label>
+<label>Скорость, км/ч<input id="spd" inputmode="decimal" value="50"></label>
+<label>Извилистость берега<input id="win" inputmode="decimal" value="1.25"></label>
+</div><small>Расход 56–60 л/100 км взят из вашего наблюдения (90 л на 150–160 км), неясно, на один гидроцикл или на два. Замените на свой замер. Извилистость увеличивает прямую линию между точками, пока нет точной прокладки.</small></div>
+
+<div class="card"><h2>Точки остановок</h2><div class="sc"><table class="t" id="pts"></table></div><small>Широта и долгота в десятичных градусах. Поправьте под себя, расчёт обновится.</small></div>
+<div id="days"></div>
+
+<div class="card"><h2>Где останавливаться</h2><p class="sub">Из вашего ТЗ. Ничего из этого не подтверждено, пока не отмечено ниже.</p><div id="bases"></div></div>
+
+<div class="card"><h2>Вопросы к вам</h2><ol>
+<li>Идёте на одном гидроцикле или на двух, и что у вас: GTX 160 или FishPro 170?</li>
+<li>Есть ли сопровождение по берегу (машина с топливом) или только канистры?</li>
+<li>Где вы обычно останавливаетесь в Преображении, Ольге и Тернее?</li>
+<li>Какую волну и ветер считаете предельными для перехода?</li>
+</ol></div>
+<script>
+(function(){
+var D=[['Старт: район 9-го вала',43.25,132.10],['Ночь 1: залив Восток, Волчанец',42.88,132.75],['Ночь 2: Преображение',42.90,133.90],['Ночь 3: Ольга, район мыса Балюзек',43.74,135.28],['Финиш: Терней',45.05,136.60]];
+var B=[['«Песчаная»','Ночь 1 или 2?'],['«Духово»','Ночь 1 или 2?'],['«Мыс Балюзек»','Ночь 3'],['«Бухта Петрова»','Ночь 3 или заправка?'],['«Орлан»','Ночь 3 или 4?'],['Гостиницы и базы в Тернее','Финиш']];
+var Q=['Подход с воды безопасен','Есть место высадки','Можно оставить гидроцикл','Есть топливо рядом','Есть связь'];
+var st={};try{st=JSON.parse(localStorage.getItem('exp1')||'{}')}catch(e){}
+function sv(){try{localStorage.setItem('exp1',JSON.stringify(st))}catch(e){}}
+function n(id){return parseFloat(String(document.getElementById(id).value).replace(',','.'))}
+function f(x,d){return x.toFixed(d).replace('.',',')}
+function leg(a,b){var dla=(b[1]-a[1])*60,dlo=(b[2]-a[2])*60*Math.cos((a[1]+b[1])/2*Math.PI/180);return {nm:Math.hypot(dla,dlo),c:(Math.atan2(dlo,dla)*180/Math.PI+360)%360}}
+function pts(){var t=document.getElementById('pts');t.innerHTML='<tr><th>Точка</th><th>Широта</th><th>Долгота</th></tr>';D.forEach(function(p,i){var r=document.createElement('tr');r.innerHTML='<td>'+p[0]+'</td><td><input data-i="'+i+'" data-k="1" inputmode="decimal" value="'+String(p[1]).replace('.',',')+'"></td><td><input data-i="'+i+'" data-k="2" inputmode="decimal" value="'+String(p[2]).replace('.',',')+'"></td>';t.appendChild(r)});
+ t.oninput=function(e){var i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;var v=parseFloat(e.target.value.replace(',','.'));if(!isNaN(v)){D[i][k]=v;calc()}}}
+function calc(){var tank=n('tank'),can=n('can'),rate=n('rate'),res=n('res'),spd=n('spd'),win=n('win');var cap=tank+can,safe=cap*(1-res/100)/rate*100;var h='',tot=0,totL=0;
+ for(var i=1;i<D.length;i++){var l=leg(D[i-1],D[i]),nm=l.nm*win,km=nm*1.852,hh=km/spd,lit=km*rate/100,ok=km<=safe;tot+=km;totL+=lit;
+  var need=Math.max(0,lit*(1+res/100)-cap);
+  h+='<div class="day"><h3>День '+i+'. '+D[i-1][0].replace(/^(Старт|Ночь \d): /,'')+' → '+D[i][0].replace(/^(Финиш|Ночь \d): /,'')+'</h3><div class="row"><span>Курс по прямой ≈ '+String(Math.round(l.c)).padStart(3,'0')+'°</span><span>Прямая '+f(l.nm,0)+' миль</span><span>С учётом берега ≈ '+f(nm,0)+' миль ('+f(km,0)+' км)</span></div><div class="row"><span>Время ≈ '+f(hh,1)+' ч</span><span>Топливо ≈ '+f(lit,0)+' л</span><span>Запас хода с резервом '+f(safe,0)+' км</span></div>'+
+  (ok?'<span class="pill ok">Хватает топлива с резервом</span>':'<span class="pill bad">Не хватает: нужна дозаправка или ещё около '+f(need,0)+' л</span>')+' <span class="pill wr">Курс и мили приблизительные</span></div>'}
+ h+='<div class="card"><b>Всего ≈ '+f(tot/1.852,0)+' миль ('+f(tot,0)+' км), топлива ≈ '+f(totL,0)+' л.</b> Вместимость '+f(cap,0)+' л, безопасная дальность без дозаправки '+f(safe,0)+' км.</div>';document.getElementById('days').innerHTML=h}
+function bases(){var c=document.getElementById('bases');c.innerHTML='';B.forEach(function(b,i){var d=document.createElement('div');d.className='chk';d.innerHTML='<p style="margin:10px 0 2px"><b>'+b[0]+'</b> <small>'+b[1]+'</small></p>';Q.forEach(function(q,j){var k=i+'-'+j,l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=!!st[k];x.onchange=function(){st[k]=x.checked;sv()};l.appendChild(x);l.appendChild(document.createTextNode(q));d.appendChild(l)});c.appendChild(d)})}
+['tank','can','rate','res','spd','win'].forEach(function(i){document.getElementById(i).oninput=calc});
+pts();calc();bases();
+})();
+</script></body></html>
