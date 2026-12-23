@@ -63,6 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 <h1>Практика на карте</h1>
 <p class="sub">Приближайте карту двумя пальцами, касанием ставьте точки, снимайте координаты, курсы и расстояния.</p>
 <div class="chips" id="mp" style="display:flex;flex-wrap:wrap"></div>
+<input type="file" id="fu" accept="image/*" hidden>
 <p id="inf"></p>
 <nav id="tabs" aria-label="Режим"></nav>
 <div id="view"></div>
@@ -134,7 +135,7 @@ function tap(x,y){
  } else if(task&&task.tap)task.tap({x:x,y:y});
 }
 function setMap(m){cur=m;pts=[];task=null;im.src=m.f;im.width=m.w;im.height=m.h;st.style.width=m.w+'px';st.style.height=m.h+'px';document.getElementById('inf').textContent=m.info;rd.textContent='';
- var mp=document.getElementById('mp');mp.innerHTML='';MAPS.forEach(function(x){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(x===m)},x.n);b.onclick=function(){setMap(x);setMode(m.cal?mode:'view')};mp.appendChild(b)});
+ var mp=document.getElementById('mp');mp.innerHTML='';MAPS.forEach(function(x){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(x===m)},x.n);b.onclick=function(){setMap(x);setMode(m.cal?mode:'view')};mp.appendChild(b)});var ub=mk('button',{type:'button',class:'chip',style:'border-style:dashed'},'+ Загрузить свою карту');ub.onclick=function(){document.getElementById('fu').click()};mp.appendChild(ub);
  if(!m.cal)mode='view';renderTabs();renderView();fit()}
 function renderTabs(){tabs.innerHTML='';var L=[['view','Просмотр']];if(cur.cal)L.push(['find','Найти точку'],['read','Снять координаты'],['meas','Курс и расстояние']);L.forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(mode===t[0])},t[1]);b.onclick=function(){setMode(t[0])};tabs.appendChild(b)})}
 function setMode(m){mode=m;pts=[];task=null;rd.textContent='';renderTabs();renderView();draw()}
@@ -171,6 +172,7 @@ function renderView(){
 }
 function renderMode(){renderView();draw()}
 window.addEventListener('resize',fit);
+document.getElementById('fu').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),i=new Image();i.onload=function(){var m={id:'user'+Date.now(),n:'Моя: '+f.name.slice(0,24),f:u,w:i.naturalWidth,h:i.naturalHeight,cal:false,info:'Ваша карта открыта только в этом окне и никуда не отправляется. Для измерений курсов и расстояний откройте «Симулятор прокладки маршрута» и загрузите карту там: она привязывается по двум точкам.'};MAPS.push(m);mode='view';setMap(m)};i.src=u;e.target.value=''});
 setMap(MAPS[0]);
 im.onload=fit;
 })();

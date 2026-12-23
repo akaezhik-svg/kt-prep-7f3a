@@ -71,6 +71,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600;min-height:44px;disp
 <h1>Симулятор прокладки маршрута</h1>
 <p class="sub">Настоящие карты. Двигайте линейку, транспортир и измеритель пальцем, снимайте истинный курс и расстояние и записывайте в таблицу.</p>
 <div class="chips" id="mp" style="display:flex;flex-wrap:wrap"></div>
+<input type="file" id="fu" accept="image/*" hidden>
 <p id="inf" class="sub"></p>
 <nav id="tabs" aria-label="Режим"></nav>
 <div class="tools" id="tl"></div>
@@ -158,10 +159,11 @@ function drawDiv(){
  var D=TOOL.div;if(!D)return;el('line',{x1:D.p.x,y1:D.p.y,x2:D.q.x,y2:D.q.y,stroke:'#555','stroke-width':1.4/T.k,'stroke-dasharray':(6/T.k)+' '+(4/T.k)});
  [D.p,D.q].forEach(function(p,i){el('polygon',{points:p.x+','+p.y+' '+(p.x-9/T.k)+','+(p.y-30/T.k)+' '+(p.x+9/T.k)+','+(p.y-30/T.k),fill:'#d0d4dc',stroke:'#111','stroke-width':1.2/T.k});el('circle',{cx:p.x,cy:p.y,r:3/T.k,fill:'#c1121f'})});}
 function dot(p,c,lab){var r=7/T.k;el('circle',{cx:p.x,cy:p.y,r:r,fill:c,stroke:'#fff','stroke-width':2/T.k});if(lab){var t=el('text',{x:p.x+r+3/T.k,y:p.y-r,'font-size':16/T.k,'font-weight':700,fill:'#111',stroke:'#fff','stroke-width':4/T.k,'paint-order':'stroke'});t.textContent=lab}}
-var taskPts=[],showLine=false;
+var taskPts=[],showLine=false,calPts=[];
 function draw(){
  ov.innerHTML='';ov.setAttribute('width',cur.w);ov.setAttribute('height',cur.h);
- if(mode==='task'){
+ if(mode==='calib'){calPts.forEach(function(p,i){dot(p,'#c1121f','Т'+(i+1))})}
+ else if(mode==='task'){
   if(showLine&&taskPts.length>1)el('polyline',{points:taskPts.map(function(p){return p.x+','+p.y}).join(' '),fill:'none',stroke:'#c1121f','stroke-width':2.5/T.k});
   taskPts.forEach(function(p){dot(p,'#c1121f',p.n)})}
  else{if(free.length>1)el('polyline',{points:free.map(function(p){return p.x+','+p.y}).join(' '),fill:'none',stroke:'#c1121f','stroke-width':2.5/T.k});free.forEach(function(p,i){dot(p,i?'#0b4aa8':'#c1121f',String.fromCharCode(65+i))})}
@@ -201,17 +203,19 @@ vw.addEventListener('pointermove',function(e){
  else if(ids.length===2){drag=null;var o=ids.map(function(i){return ptr[i]});var d0=Math.hypot(o[0].x-o[1].x,o[0].y-o[1].y);ptr[e.pointerId]={x:e.clientX,y:e.clientY};var n=ids.map(function(i){return ptr[i]});var d1=Math.hypot(n[0].x-n[1].x,n[0].y-n[1].y);if(d0>0){var r=vw.getBoundingClientRect();zoom(d1/d0,(n[0].x+n[1].x)/2-r.left,(n[0].y+n[1].y)/2-r.top)}}});
 function up(e){
  if(!ptr[e.pointerId])return;var wasOne=Object.keys(ptr).length===1;delete ptr[e.pointerId];var had=drag;drag=null;
- if(e.type==='pointerup'&&wasOne&&!had&&down&&down.n===1&&Date.now()-down.t<600&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8){var m=mp(e);if(mode==='free'&&m.x>=0&&m.y>=0&&m.x<=cur.w&&m.y<=cur.h){free.push({x:m.x,y:m.y});draw()}}}
+ if(e.type==='pointerup'&&wasOne&&!had&&down&&down.n===1&&Date.now()-down.t<600&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8){var m=mp(e);if(mode==='calib'&&m.x>=0&&m.y>=0&&m.x<=cur.w&&m.y<=cur.h){if(calPts.length>=2)calPts=[];calPts.push({x:m.x,y:m.y});renderView();draw()}else if(mode==='free'&&m.x>=0&&m.y>=0&&m.x<=cur.w&&m.y<=cur.h){free.push({x:m.x,y:m.y});draw()}}}
 vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',up);
 vw.addEventListener('wheel',function(e){e.preventDefault();var r=vw.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 document.getElementById('zi').onclick=function(){zoom(1.4)};document.getElementById('zo').onclick=function(){zoom(1/1.4)};document.getElementById('zf').onclick=fit;
-function setMap(m){cur=m;ti=0;free=[];TOOL={ruler:null,prot:null,div:null};im.src=m.f;im.width=m.w;im.height=m.h;st.style.width=m.w+'px';st.style.height=m.h+'px';document.getElementById('inf').textContent=m.info;
+function setMap(m){cur=m;ti=0;free=[];calPts=[];if(m.user&&!m.cal)mode='calib';else if(mode==='calib')mode='task';if(m.user&&m.cal&&mode==='task')mode='free';TOOL={ruler:null,prot:null,div:null};im.src=m.f;im.width=m.w;im.height=m.h;st.style.width=m.w+'px';st.style.height=m.h+'px';document.getElementById('inf').textContent=m.info;
  var mpn=document.getElementById('mp');mpn.innerHTML='';MAPS.forEach(function(x){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(x===m)},x.n);b.onclick=function(){setMap(x)};mpn.appendChild(b)});
+ var ub=mk('button',{type:'button',class:'chip',style:'border-style:dashed'},'+ Загрузить свою карту');ub.onclick=function(){document.getElementById('fu').click()};mpn.appendChild(ub);
  loadTask();renderTabs();renderTools();renderView();fit()}
-function loadTask(){var t=cur.tasks[ti%cur.tasks.length];taskPts=t.p.map(function(q){var xy=cur.xy(q[1],q[2]);return {x:xy.x,y:xy.y,n:q[0]}});showLine=false}
-function renderTabs(){tabs.innerHTML='';[['task','Задание'],['free','Свободная прокладка']].forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(mode===t[0])},t[1]);b.onclick=function(){mode=t[0];free=[];renderTabs();renderView();draw()};tabs.appendChild(b)})}
+function loadTask(){if(!cur.tasks||!cur.tasks.length){taskPts=[];return}var t=cur.tasks[ti%cur.tasks.length];taskPts=t.p.map(function(q){var xy=cur.xy(q[1],q[2]);return {x:xy.x,y:xy.y,n:q[0]}});showLine=false}
+function renderTabs(){tabs.innerHTML='';[['task','Задание'],['free','Свободная прокладка']].filter(function(t){return !(cur.user&&t[0]==='task')}).forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(mode===t[0])},t[1]);b.onclick=function(){mode=t[0];free=[];renderTabs();renderView();draw()};tabs.appendChild(b)})}
 function num(v){return parseFloat(String(v).replace(',','.'))}
 function renderView(){
+ if(mode==='calib'){renderCalib();return}
  if(mode==='free'){view.innerHTML='<div class="card"><p><b>Свободная прокладка.</b> Коснитесь карты, чтобы ставить точки маршрута A, B, C… Под картой появятся курсы и расстояния по участкам. Сравните их со своими измерениями инструментами.</p><div class="row"><button class="btn alt" id="clr" type="button">Очистить точки</button><button class="btn alt" id="und" type="button">Убрать последнюю</button></div></div>';
   document.getElementById('clr').onclick=function(){free=[];draw()};document.getElementById('und').onclick=function(){free.pop();draw()};return}
  var t=cur.tasks[ti%cur.tasks.length],rows='';
@@ -221,6 +225,36 @@ function renderView(){
  document.getElementById('nx').onclick=function(){ti++;loadTask();renderView();draw();var c=taskPts[0],r=vw.getBoundingClientRect();T.x=r.width/2-c.x*T.k;T.y=r.height/2-c.y*T.k;apply()};
  document.getElementById('ck').onclick=function(){var ok=0,tot=0,out=[];for(var i=1;i<taskPts.length;i++){var e=calc(taskPts[i-1],taskPts[i]),c=num(document.getElementById('c'+i).value),d=num(document.getElementById('d'+i).value);tot++;var dc=Math.abs(((c-e.c+540)%360)-180),okc=!isNaN(c)&&dc<=3,okd=!isNaN(d)&&Math.abs(d-e.nm)<=Math.max(cur.tol,e.nm*.06);if(okc&&okd)ok++;out.push(taskPts[i-1].n+'→'+taskPts[i].n+': '+(okc?'курс верный':'курс неверный')+', '+(okd?'расстояние верное':'расстояние неверное')+' (по карте ИК '+p3(e.c)+', '+fx(e.nm,2)+' мили)')}
   var m=document.getElementById('mg');m.className='msg '+(ok===tot?'ok':'bad');m.innerHTML=(ok===tot?'Все участки верно. ':'Верно '+ok+' из '+tot+'. ')+'<br><small>'+out.join('<br>')+'</small>'}}
+
+function inpf(id,pl){return '<input id="'+id+'" inputmode="decimal" placeholder="'+pl+'">'}
+function renderCalib(){
+ var n=calPts.length,meth=cal_meth;
+ var h='<div class="card"><p><b>Привязка своей карты.</b> Карта считается направленной на север (вверх). Коснитесь на карте двух точек, которые знаете, и укажите, как их задать.</p><div class="row" style="margin-bottom:8px"><button class="chip" type="button" id="m1" aria-pressed="'+(meth==='ll')+'">По координатам</button><button class="chip" type="button" id="m2" aria-pressed="'+(meth==='sc')+'">По масштабной линейке</button></div>';
+ if(meth==='ll'){h+='<p class="sub">Точки должны отличаться и по широте, и по долготе. Лучше брать две точки в противоположных углах карты (пересечения линий рамки).</p>';
+  for(var i=0;i<2;i++)h+='<p style="margin:8px 0 2px"><b>Точка '+(i+1)+(calPts[i]?' · выбрана':' · коснитесь карты')+'</b></p><div class="fld"><label>Широта °'+inpf('a'+i,'43')+'</label><label>мин′'+inpf('b'+i,'5,0')+'</label><label>Долгота °'+inpf('c'+i,'131')+'</label><label>мин′'+inpf('d'+i,'52,0')+'</label></div>'}
+ else h+='<p class="sub">Коснитесь двух концов отрезка масштабной линейки или двух точек с известным расстоянием.</p><div class="fld"><label>Расстояние между точками, морские мили'+inpf('sc','10')+'</label></div>';
+ h+='<div class="row"><button class="btn" id="ok" type="button">Привязать</button></div><div class="msg" id="mg"></div></div>';
+ view.innerHTML=h;
+ document.getElementById('m1').onclick=function(){cal_meth='ll';renderView()};document.getElementById('m2').onclick=function(){cal_meth='sc';renderView()};
+ document.getElementById('ok').onclick=function(){var m=document.getElementById('mg');m.className='msg bad';
+  if(calPts.length<2){m.textContent='Коснитесь на карте двух точек.';return}
+  var p=calPts[0],q=calPts[1];
+  if(cal_meth==='sc'){var mi=num(document.getElementById('sc').value),d=Math.hypot(q.x-p.x,q.y-p.y);if(!(mi>0)){m.textContent='Введите расстояние в милях.';return}
+   var pn=d/mi,L0=45,c0=Math.cos(L0*Math.PI/180);cur.ll=function(x,y){return {la:L0-(y/pn)/60,lo:30+(x/pn)/60/c0}};cur.xy=function(la,lo){return {x:((lo-30)*60*c0)*pn,y:(L0-la)*60*pn}};cur.tol=Math.max(.05,mi*.03);
+  }else{
+   function g(id){return num(document.getElementById(id).value)}
+   var la=[0,1].map(function(i){return g('a'+i)+g('b'+i)/60}),lo=[0,1].map(function(i){return g('c'+i)+g('d'+i)/60});
+   if([la[0],la[1],lo[0],lo[1]].some(isNaN)){m.textContent='Заполните градусы и минуты у обеих точек.';return}
+   if(Math.abs(la[0]-la[1])<1e-4||Math.abs(lo[0]-lo[1])<1e-4||Math.abs(p.x-q.x)<5||Math.abs(p.y-q.y)<5){m.textContent='Точки должны отличаться по широте и долготе, возьмите их дальше друг от друга.';return}
+   var m1=mer(la[0]),m2=mer(la[1]),kx=(q.x-p.x)/(lo[1]-lo[0]),ky=(q.y-p.y)/(m2-m1);
+   cur.ll=function(x,y){var mm=m1+(y-p.y)/ky;return {la:(2*Math.atan(Math.exp(mm))-Math.PI/2)*180/Math.PI,lo:lo[0]+(x-p.x)/kx}};cur.xy=function(la2,lo2){return {x:p.x+(lo2-lo[0])*kx,y:p.y+(mer(la2)-m1)*ky}};cur.tol=.1;
+   var c=toLL(p.x+(q.x-p.x)/2,p.y+(q.y-p.y)/2);var sc=pxnm(p.x,p.y);if(!(sc>0)||sc!==sc){m.textContent='Не удалось привязать, проверьте значения.';return}}
+  cur.cal=true;cur.info='Ваша карта: '+cur.n+'. Привязка выполнена вами по двум точкам (север вверху). Точность зависит от выбранных точек.';mode='free';free=[];renderTabs();renderView();draw();document.getElementById('inf').textContent=cur.info}}
+var cal_meth='ll';
+document.getElementById('fu').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),i=new Image();
+ i.onload=function(){var m={id:'user'+Date.now(),user:true,cal:false,n:'Моя: '+f.name.slice(0,24),f:u,w:i.naturalWidth,h:i.naturalHeight,tol:.1,tasks:[],info:'Ваша карта загружена только в этом окне и никуда не отправляется. Привяжите её, чтобы измерять курсы и расстояния.'};MAPS.push(m);mode='calib';setMap(m)};
+ i.onerror=function(){alert&&0;document.getElementById('inf').textContent='Не удалось открыть файл. Подойдут JPG, PNG, WebP.'};i.src=u;e.target.value=''});
+
 setMap(MAPS[0]);
 window.addEventListener('resize',function(){draw()});
 })();
