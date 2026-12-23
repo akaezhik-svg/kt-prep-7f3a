@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Симулятор прокладки маршрута</title>
+<meta name="claude:search" content="Морской тренажёр прокладки курса на настоящих картах: порт Владивосток 1:25 000 и залив Петра Великого 1:250 000. Двигаемые пальцем линейка с миллиметровой шкалой в милях, транспортир-градусный круг, измеритель. Задания: снять истинный курс и расстояние по каждому участку маршрута.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one column lesson with tabs; map is the hero of the practice tabs.
+   Palette: sea blue, signal red, white, black (user's colors). Type: Inter body, Space Grotesk headings. */
+:root{--bg:#f3f6fb;--fg:#0b1530;--muted:#4a5a7a;--card:#ffffff;--line:#c9d4e8;--blue:#0b4fb3;--red:#d6202f;--sea:#dfeaf8;--land:#f4efe1;--ok:#13794a;--font:'Inter',system-ui,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1226;--fg:#eaf0fb;--muted:#9fb0d0;--card:#121c38;--line:#2a3a64;--blue:#6aa3ff;--red:#ff6670;--sea:#10254a;--land:#2b2a24;--ok:#53d08f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--font);padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;min-width:0}
+h1{font:700 1.5rem/1.2 var(--head);margin:8px 0 4px;text-wrap:balance}
+h2{font:700 1.15rem/1.3 var(--head);margin:22px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 12px}
+.badge{display:inline-block;font:600 .75rem/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--red);padding:5px 8px;border-radius:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:8px 0}
+nav button{flex:0 0 auto;font:600 .9rem var(--font);padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:44px}
+.chip{flex:0 0 auto;font:600 .85rem var(--font);padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;min-height:40px;margin:0 4px 6px 0}
+.chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+section{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.key{border-left:4px solid var(--red);padding-left:12px;margin:12px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+.scroll{overflow-x:auto}
+svg.map{width:100%;height:auto;max-width:100%;display:block;background:var(--sea);border:1px solid var(--line);border-radius:6px;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);min-width:0}
+input{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:7.5em;min-height:44px}
+.btn{font:600 1rem var(--font);padding:11px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.msg{margin:10px 0;min-height:1.5em;font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--red)}
+.read{font:600 1rem var(--head);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+small{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+.fld{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.fld label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.fld input,.fld select{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);min-width:0;width:100%;box-sizing:border-box}
+.big{font-size:1.6rem;font-weight:800}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.kv small{display:block;color:var(--muted)}
+.warn{border-left:4px solid var(--red);padding:8px 12px;background:color-mix(in srgb,var(--red) 10%,transparent);border-radius:8px;margin:8px 0}
+
+#vw{position:relative;height:56vh;min-height:300px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#e8e4d8;touch-action:none;user-select:none}
+#st{position:absolute;left:0;top:0;transform-origin:0 0}
+#st img{display:block;max-width:none;pointer-events:none}
+#st svg{position:absolute;left:0;top:0;pointer-events:none}
+.zb{position:absolute;right:8px;display:flex;flex-direction:column;gap:6px}
+.zb button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1.4rem;font-weight:700}
+#rd{margin:8px 0;font-weight:700}
+
+#vw{height:62vh;min-height:340px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tools .chip{margin:0}
+.tab2{display:flex;gap:8px;margin:8px 0}
+table.leg input{width:5.2em;min-height:40px;padding:6px}
+table.leg td,table.leg th{text-align:center}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+</head><body>
+<div class="wrap">
+<span class="badge">Учебная карта · не для плавания</span>
+<h1>Симулятор прокладки маршрута</h1>
+<p class="sub">Настоящие карты. Двигайте линейку, транспортир и измеритель пальцем, снимайте истинный курс и расстояние и записывайте в таблицу.</p>
+<div class="chips" id="mp" style="display:flex;flex-wrap:wrap"></div>
+<p id="inf" class="sub"></p>
+<nav id="tabs" aria-label="Режим"></nav>
+<div class="tools" id="tl"></div>
+<div class="card" id="mapcard" style="padding:8px"><div id="vw"><div id="st"><img id="im" alt="Карта"><svg id="ov"></svg></div><div class="zb" style="top:8px"><button id="zi" type="button" aria-label="Приблизить">+</button><button id="zo" type="button" aria-label="Отдалить">−</button><button id="zf" type="button" aria-label="Вся карта" style="font-size:.8rem">всё</button></div></div><div id="rd" aria-live="polite"></div></div>
+<div id="view"></div>
+<details class="card"><summary>Как работать с инструментами</summary>
+<p><b>Карта.</b> Один палец двигает карту, два пальца приближают и отдаляют. Лучше приблизить участок, который измеряете.</p>
+<p><b>Линейка.</b> Тяните за любой конец, чтобы повернуть и растянуть, за середину, чтобы сдвинуть. На линейке деления в морских милях, подписи подстраиваются под приближение. Расстояние читается по делениям от нуля (левый нижний конец, отмечен красным) до второй точки.</p>
+<p><b>Транспортир.</b> Круг с делениями от 0° до 360°. Нулевое деление направлено на север, когда стрелка «С» смотрит вверх. Поставьте центр (внутри круга) на точку A: тяните за середину. Кольцо вращается пальцем, как диск. Кнопка «По меридиану» ставит 0° ровно на север. Курс читается там, где линейка, проведённая из A к B, пересекает кольцо.</p>
+<p><b>Измеритель.</b> Две ножки. Поставьте на A и B, затем перенесите раствор на боковую рамку карты и прочитайте минуты широты: одна минута широты равна одной миле. Для расстояний вдоль широты берите минуты только на уровне линии.</p>
+<p><b>Подсказка.</b> Кнопка «Показания» выводит под картой цифры инструментов, чтобы проверить себя.</p>
+<p>Курсы здесь истинные (ИК), без поправок на склонение и девиацию. Мили морские.</p></details>
+</div>
+
+<script>
+(function(){
+var K=3600/7236,MA=61424.38067503203,MB=-72752.39071356802;
+function mer(la){return Math.log(Math.tan(Math.PI/4+la*Math.PI/360))}
+function P(la,lm,lo,om){return {la:la+lm/60,lo:lo+om/60}}
+var MAPS=[
+ {id:'port',n:'Порт Владивосток 1:25 000',f:'data/maps/port-vladivostok.jpg',w:2541,h:1787,tol:.1,
+  ll:function(x,y){return {la:43+(6-(y-390)/439)/60,lo:131+(51+(x-509)/320)/60}},xy:function(la,lo){return {x:509+((lo-131)*60-51)*320,y:390+(6-(la-43)*60)*439}},
+  info:'Рамка 43°03′–43°06′ N, 131°50′–131°57′ E. Одна минута широты равна одной миле. Год издания и актуальность не подтверждены.',
+  tasks:[
+   {t:'Босфор Восточный: переход A → B',p:[['A',43+4.6/60,131+52/60],['B',43+4.4/60,131+53.5/60]]},
+   {t:'Босфор Восточный: A → B → C',p:[['A',43+4.6/60,131+52/60],['B',43+4.4/60,131+53.5/60],['C',43+3.9/60,131+52.5/60]]}]},
+ {id:'z250',n:'Залив Петра Великого 1:250 000',f:'data/maps/zaliv-petra-250k.jpg',w:3600,h:2606,tol:.3,
+  ll:function(x,y){var m=(y-MA)/MB;return {la:(2*Math.atan(Math.exp(m))-Math.PI/2)*180/Math.PI,lo:131+(x-1376*K)/(42.7*K)/60}},xy:function(la,lo){return {x:1376*K+(lo-131)*60*42.7*K,y:MA+MB*mer(la)}},
+  info:'Рамка 42°00′–43°27′ N, 130°30′–133°15′ E, проекция Меркатора. Масштаб по широте: одна минута широты равна одной миле. Издатель и актуальность не подтверждены.',
+  tasks:[
+   {t:'Амурский залив → вход в Уссурийский залив',p:[['A',42+58/60,131+45/60],['B',42+50/60,132+10/60]]},
+   {t:'Маршрут из трёх точек: A → B → C',p:[['A',43+10/60,132],['B',42+50/60,132+10/60],['C',42+40/60,131+50/60]]}]}
+];
+var cur=MAPS[0],mode='task',T={x:0,y:0,k:1},free=[],ti=0,hint=false;
+var vw=document.getElementById('vw'),st=document.getElementById('st'),im=document.getElementById('im'),ov=document.getElementById('ov'),rd=document.getElementById('rd'),view=document.getElementById('view'),tabs=document.getElementById('tabs'),tl=document.getElementById('tl');
+function mk(t,a,h){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
+function fx(n,d){return n.toFixed(d==null?1:d).replace('.',',')}
+function p3(a){return String(Math.round(((a%360)+360)%360)).padStart(3,'0')+'°'}
+function toLL(x,y){return cur.ll(x,y)}
+function calc(a,b){var d=toLL(a.x,a.y),e=toLL(b.x,b.y),dla=(e.la-d.la)*60,dlo=(e.lo-d.lo)*60*Math.cos((d.la+e.la)/2*Math.PI/180);return {nm:Math.hypot(dla,dlo),c:(Math.atan2(dlo,dla)*180/Math.PI+360)%360}}
+function pxnm(x,y){var l=toLL(x,y),a=cur.xy(l.la,l.lo),b=cur.xy(l.la+1/60,l.lo);return Math.abs(a.y-b.y)}
+function apply(){st.style.transform='translate('+T.x+'px,'+T.y+'px) scale('+T.k+')';draw()}
+function fit(){var r=vw.getBoundingClientRect();T.k=Math.min(r.width/cur.w,r.height/cur.h);T.x=(r.width-cur.w*T.k)/2;T.y=(r.height-cur.h*T.k)/2;apply()}
+function zoom(f,cx,cy){var r=vw.getBoundingClientRect();cx=cx==null?r.width/2:cx;cy=cy==null?r.height/2:cy;var k=Math.max(.05,Math.min(6,T.k*f));T.x=cx-(cx-T.x)*k/T.k;T.y=cy-(cy-T.y)*k/T.k;T.k=k;apply()}
+function el(t,a,par){var e=document.createElementNS('http://www.w3.org/2000/svg',t);for(var k in a)e.setAttribute(k,a[k]);(par||ov).appendChild(e);return e}
+function center(){var r=vw.getBoundingClientRect();return {x:(r.width/2-T.x)/T.k,y:(r.height/2-T.y)/T.k}}
+/* инструменты: координаты в пикселях карты */
+var TOOL={ruler:null,prot:null,div:null};
+function toggleTool(n){
+ if(TOOL[n]){TOOL[n]=null}else{var c=center(),r=vw.getBoundingClientRect(),w=r.width/T.k;
+  if(n==='ruler')TOOL.ruler={a:{x:c.x-w*.3,y:c.y+w*.05},b:{x:c.x+w*.3,y:c.y-w*.05}};
+  if(n==='prot')TOOL.prot={c:{x:c.x,y:c.y},th:0};
+  if(n==='div')TOOL.div={p:{x:c.x-w*.1,y:c.y},q:{x:c.x+w*.1,y:c.y}}}
+ renderTools();draw()}
+function renderTools(){tl.innerHTML='';
+ [['ruler','Линейка'],['prot','Транспортир'],['div','Измеритель']].forEach(function(t){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(!!TOOL[t[0]])},t[1]);b.onclick=function(){toggleTool(t[0])};tl.appendChild(b)});
+ var m=mk('button',{type:'button',class:'chip'},'По меридиану');m.onclick=function(){if(TOOL.prot){TOOL.prot.th=0;draw()}};tl.appendChild(m);
+ var h=mk('button',{type:'button',class:'chip','aria-pressed':String(hint)},'Показания');h.onclick=function(){hint=!hint;renderTools();draw()};tl.appendChild(h)}
+function niceStep(pxPerNm){var S=[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50],mi=null,ma=null;for(var i=0;i<S.length;i++){var s=S[i]*pxPerNm*T.k;if(mi===null&&s>=7)mi=S[i];if(ma===null&&s>=48)ma=S[i]}return [mi||50,ma||50]}
+function drawRuler(){
+ var R=TOOL.ruler;if(!R)return;var a=R.a,b=R.b,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,hw=17/T.k;
+ var mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},s=pxnm(mid.x,mid.y),ns=niceStep(s),mi=ns[0],ma=ns[1];
+ var q=function(t,o){return (a.x+ux*t+nx*o)+','+(a.y+uy*t+ny*o)};
+ el('polygon',{points:[q(0,-hw),q(L,-hw),q(L,hw),q(0,hw)].join(' '),fill:'rgba(255,248,200,.62)',stroke:'#222','stroke-width':1.5/T.k});
+ el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#c1121f','stroke-width':1.2/T.k});
+ var n=Math.floor(L/(s*mi)+1e-6);
+ for(var i=0;i<=n;i++){var v=i*mi,t=v*s,isMa=Math.abs(v/ma-Math.round(v/ma))<1e-6,ln=isMa?13:6;
+  el('line',{x1:a.x+ux*t+nx*hw,y1:a.y+uy*t+ny*hw,x2:a.x+ux*t+nx*(hw-ln/T.k),y2:a.y+uy*t+ny*(hw-ln/T.k),stroke:'#111','stroke-width':(isMa?1.6:1)/T.k});
+  if(isMa){var tx=el('text',{x:a.x+ux*t+nx*(hw-23/T.k),y:a.y+uy*t+ny*(hw-23/T.k),'font-size':11/T.k,'text-anchor':'middle','dominant-baseline':'middle',fill:'#111',transform:'rotate('+(ux<0?Math.atan2(uy,ux)*180/Math.PI+180:Math.atan2(uy,ux)*180/Math.PI)+' '+(a.x+ux*t+nx*(hw-23/T.k))+' '+(a.y+uy*t+ny*(hw-23/T.k))+')'});tx.textContent=(v<1&&v>0?String(v).replace('.',','):String(Math.round(v*100)/100).replace('.',','))}}
+ el('circle',{cx:a.x,cy:a.y,r:9/T.k,fill:'#c1121f',stroke:'#fff','stroke-width':2/T.k});
+ el('circle',{cx:b.x,cy:b.y,r:9/T.k,fill:'#0b4aa8',stroke:'#fff','stroke-width':2/T.k});
+ var u=el('text',{x:a.x+nx*(-hw-12/T.k),y:a.y+ny*(-hw-12/T.k),'font-size':11/T.k,fill:'#111',stroke:'#fff','stroke-width':3/T.k,'paint-order':'stroke','text-anchor':'middle'});u.textContent='мили'}
+function drawProt(){
+ var Pr=TOOL.prot;if(!Pr)return;var g=el('g',{transform:'translate('+Pr.c.x+','+Pr.c.y+') scale('+(1/T.k)+')'}),Rr=128,Rh=58;
+ el('circle',{r:Rr,fill:'rgba(255,255,255,.35)',stroke:'#222','stroke-width':1.5},g);
+ el('circle',{r:Rh,fill:'rgba(255,255,255,.10)',stroke:'#222','stroke-width':1},g);
+ var rg=el('g',{transform:'rotate('+Pr.th+')'},g);
+ for(var d=0;d<360;d++){var big=d%10===0,mid=d%5===0,ln=big?15:(mid?10:6),a=d*Math.PI/180,sn=Math.sin(a),cs=-Math.cos(a);
+  el('line',{x1:sn*Rr,y1:cs*Rr,x2:sn*(Rr-ln),y2:cs*(Rr-ln),stroke:d===0?'#c1121f':'#111','stroke-width':big?1.4:.8},rg);
+  if(d%10===0){var t=el('text',{x:sn*(Rr-26),y:cs*(Rr-26),'font-size':d%30===0?10.5:8,'text-anchor':'middle','dominant-baseline':'middle',fill:d===0?'#c1121f':'#111','font-weight':d%30===0?700:400,transform:'rotate('+d+' '+sn*(Rr-26)+' '+cs*(Rr-26)+')'},rg);t.textContent=String(d)}}
+ el('line',{x1:0,y1:-Rr,x2:0,y2:Rr,stroke:'#c1121f','stroke-width':1},rg);el('line',{x1:-Rr,y1:0,x2:Rr,y2:0,stroke:'#0b4aa8','stroke-width':1},rg);
+ var n=el('text',{x:0,y:-Rr-10,'font-size':14,'font-weight':800,'text-anchor':'middle',fill:'#c1121f',stroke:'#fff','stroke-width':3,'paint-order':'stroke'},rg);n.textContent='▲ 0°';
+ el('circle',{r:5,fill:'#c1121f'},g);el('line',{x1:-12,y1:0,x2:12,y2:0,stroke:'#c1121f'},g);el('line',{x1:0,y1:-12,x2:0,y2:12,stroke:'#c1121f'},g)}
+function drawDiv(){
+ var D=TOOL.div;if(!D)return;el('line',{x1:D.p.x,y1:D.p.y,x2:D.q.x,y2:D.q.y,stroke:'#555','stroke-width':1.4/T.k,'stroke-dasharray':(6/T.k)+' '+(4/T.k)});
+ [D.p,D.q].forEach(function(p,i){el('polygon',{points:p.x+','+p.y+' '+(p.x-9/T.k)+','+(p.y-30/T.k)+' '+(p.x+9/T.k)+','+(p.y-30/T.k),fill:'#d0d4dc',stroke:'#111','stroke-width':1.2/T.k});el('circle',{cx:p.x,cy:p.y,r:3/T.k,fill:'#c1121f'})});}
+function dot(p,c,lab){var r=7/T.k;el('circle',{cx:p.x,cy:p.y,r:r,fill:c,stroke:'#fff','stroke-width':2/T.k});if(lab){var t=el('text',{x:p.x+r+3/T.k,y:p.y-r,'font-size':16/T.k,'font-weight':700,fill:'#111',stroke:'#fff','stroke-width':4/T.k,'paint-order':'stroke'});t.textContent=lab}}
+var taskPts=[],showLine=false;
+function draw(){
+ ov.innerHTML='';ov.setAttribute('width',cur.w);ov.setAttribute('height',cur.h);
+ if(mode==='task'){
+  if(showLine&&taskPts.length>1)el('polyline',{points:taskPts.map(function(p){return p.x+','+p.y}).join(' '),fill:'none',stroke:'#c1121f','stroke-width':2.5/T.k});
+  taskPts.forEach(function(p){dot(p,'#c1121f',p.n)})}
+ else{if(free.length>1)el('polyline',{points:free.map(function(p){return p.x+','+p.y}).join(' '),fill:'none',stroke:'#c1121f','stroke-width':2.5/T.k});free.forEach(function(p,i){dot(p,i?'#0b4aa8':'#c1121f',String.fromCharCode(65+i))})}
+ drawProt();drawRuler();drawDiv();readout()}
+function readout(){
+ var h=[];
+ if(mode==='free'&&free.length){var tot=0;free.forEach(function(p,i){if(!i)return;var c=calc(free[i-1],p);tot+=c.nm;h.push(String.fromCharCode(64+i)+'→'+String.fromCharCode(65+i)+': ИК '+p3(c.c)+', '+fx(c.nm,2)+' мили')});h.push('Всего '+fx(tot,2)+' мили')}
+ if(hint){
+  if(TOOL.ruler){var c=calc(TOOL.ruler.a,TOOL.ruler.b);h.push('Линейка: от красного конца к синему курс '+p3(c.c)+', длина '+fx(c.nm,2)+' мили')}
+  if(TOOL.prot)h.push('Транспортир: нуль повёрнут на '+p3(TOOL.prot.th)+' от севера');
+  if(TOOL.div){var c2=calc(TOOL.div.p,TOOL.div.q);h.push('Измеритель: раствор '+fx(c2.nm,2)+' мили')}}
+ rd.innerHTML=h.join('<br>')}
+/* жесты */
+var ptr={},drag=null,down=null;
+function mp(e){var r=vw.getBoundingClientRect();return {x:(e.clientX-r.left-T.x)/T.k,y:(e.clientY-r.top-T.y)/T.k,sx:e.clientX-r.left,sy:e.clientY-r.top}}
+function near(p,m,rad){return Math.hypot((p.x-m.x)*T.k,(p.y-m.y)*T.k)<rad}
+function segDist(m,a,b){var dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((m.x-a.x)*dx+(m.y-a.y)*dy)/(dx*dx+dy*dy))),px=a.x+t*dx,py=a.y+t*dy;return Math.hypot((m.x-px)*T.k,(m.y-py)*T.k)}
+function hit(m){
+ if(TOOL.div){if(near(TOOL.div.p,m,30))return {k:'dp'};if(near(TOOL.div.q,m,30))return {k:'dq'}}
+ if(TOOL.ruler){if(near(TOOL.ruler.a,m,28))return {k:'ra'};if(near(TOOL.ruler.b,m,28))return {k:'rb'}}
+ if(TOOL.prot){var d=Math.hypot((m.x-TOOL.prot.c.x)*T.k,(m.y-TOOL.prot.c.y)*T.k);if(d<58)return {k:'pc',ox:m.x-TOOL.prot.c.x,oy:m.y-TOOL.prot.c.y};if(d<132&&!(TOOL.ruler&&segDist(m,TOOL.ruler.a,TOOL.ruler.b)<17))return {k:'pr',a0:Math.atan2(m.x-TOOL.prot.c.x,-(m.y-TOOL.prot.c.y))*180/Math.PI,th0:TOOL.prot.th}}
+ if(TOOL.ruler&&segDist(m,TOOL.ruler.a,TOOL.ruler.b)<20)return {k:'rm',x0:m.x,y0:m.y,a:{x:TOOL.ruler.a.x,y:TOOL.ruler.a.y},b:{x:TOOL.ruler.b.x,y:TOOL.ruler.b.y}};
+ return null}
+vw.addEventListener('pointerdown',function(e){vw.setPointerCapture(e.pointerId);ptr[e.pointerId]={x:e.clientX,y:e.clientY};var n=Object.keys(ptr).length,m=mp(e);
+ down={x:e.clientX,y:e.clientY,t:Date.now(),n:n};drag=null;if(n===1)drag=hit(m)});
+vw.addEventListener('pointermove',function(e){
+ if(!ptr[e.pointerId])return;var ids=Object.keys(ptr),old=ptr[e.pointerId];
+ if(ids.length===1){
+  if(drag){var m=mp(e);
+   if(drag.k==='ra')TOOL.ruler.a={x:m.x,y:m.y};else if(drag.k==='rb')TOOL.ruler.b={x:m.x,y:m.y};
+   else if(drag.k==='rm'){var dx=m.x-drag.x0,dy=m.y-drag.y0;TOOL.ruler.a={x:drag.a.x+dx,y:drag.a.y+dy};TOOL.ruler.b={x:drag.b.x+dx,y:drag.b.y+dy}}
+   else if(drag.k==='pc')TOOL.prot.c={x:m.x-drag.ox,y:m.y-drag.oy};
+   else if(drag.k==='pr'){var a1=Math.atan2(m.x-TOOL.prot.c.x,-(m.y-TOOL.prot.c.y))*180/Math.PI;TOOL.prot.th=((drag.th0+a1-drag.a0)%360+360)%360}
+   else if(drag.k==='dp')TOOL.div.p={x:m.x,y:m.y};else if(drag.k==='dq')TOOL.div.q={x:m.x,y:m.y};
+   ptr[e.pointerId]={x:e.clientX,y:e.clientY};draw()}
+  else{T.x+=e.clientX-old.x;T.y+=e.clientY-old.y;ptr[e.pointerId]={x:e.clientX,y:e.clientY};apply()}}
+ else if(ids.length===2){drag=null;var o=ids.map(function(i){return ptr[i]});var d0=Math.hypot(o[0].x-o[1].x,o[0].y-o[1].y);ptr[e.pointerId]={x:e.clientX,y:e.clientY};var n=ids.map(function(i){return ptr[i]});var d1=Math.hypot(n[0].x-n[1].x,n[0].y-n[1].y);if(d0>0){var r=vw.getBoundingClientRect();zoom(d1/d0,(n[0].x+n[1].x)/2-r.left,(n[0].y+n[1].y)/2-r.top)}}});
+function up(e){
+ if(!ptr[e.pointerId])return;var wasOne=Object.keys(ptr).length===1;delete ptr[e.pointerId];var had=drag;drag=null;
+ if(e.type==='pointerup'&&wasOne&&!had&&down&&down.n===1&&Date.now()-down.t<600&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<8){var m=mp(e);if(mode==='free'&&m.x>=0&&m.y>=0&&m.x<=cur.w&&m.y<=cur.h){free.push({x:m.x,y:m.y});draw()}}}
+vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',up);
+vw.addEventListener('wheel',function(e){e.preventDefault();var r=vw.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+document.getElementById('zi').onclick=function(){zoom(1.4)};document.getElementById('zo').onclick=function(){zoom(1/1.4)};document.getElementById('zf').onclick=fit;
+function setMap(m){cur=m;ti=0;free=[];TOOL={ruler:null,prot:null,div:null};im.src=m.f;im.width=m.w;im.height=m.h;st.style.width=m.w+'px';st.style.height=m.h+'px';document.getElementById('inf').textContent=m.info;
+ var mpn=document.getElementById('mp');mpn.innerHTML='';MAPS.forEach(function(x){var b=mk('button',{type:'button',class:'chip','aria-pressed':String(x===m)},x.n);b.onclick=function(){setMap(x)};mpn.appendChild(b)});
+ loadTask();renderTabs();renderTools();renderView();fit()}
+function loadTask(){var t=cur.tasks[ti%cur.tasks.length];taskPts=t.p.map(function(q){var xy=cur.xy(q[1],q[2]);return {x:xy.x,y:xy.y,n:q[0]}});showLine=false}
+function renderTabs(){tabs.innerHTML='';[['task','Задание'],['free','Свободная прокладка']].forEach(function(t){var b=mk('button',{type:'button','aria-pressed':String(mode===t[0])},t[1]);b.onclick=function(){mode=t[0];free=[];renderTabs();renderView();draw()};tabs.appendChild(b)})}
+function num(v){return parseFloat(String(v).replace(',','.'))}
+function renderView(){
+ if(mode==='free'){view.innerHTML='<div class="card"><p><b>Свободная прокладка.</b> Коснитесь карты, чтобы ставить точки маршрута A, B, C… Под картой появятся курсы и расстояния по участкам. Сравните их со своими измерениями инструментами.</p><div class="row"><button class="btn alt" id="clr" type="button">Очистить точки</button><button class="btn alt" id="und" type="button">Убрать последнюю</button></div></div>';
+  document.getElementById('clr').onclick=function(){free=[];draw()};document.getElementById('und').onclick=function(){free.pop();draw()};return}
+ var t=cur.tasks[ti%cur.tasks.length],rows='';
+ for(var i=1;i<taskPts.length;i++)rows+='<tr><td>'+taskPts[i-1].n+' → '+taskPts[i].n+'</td><td><input id="c'+i+'" inputmode="decimal" aria-label="Курс"></td><td><input id="d'+i+'" inputmode="decimal" aria-label="Мили"></td></tr>';
+ view.innerHTML='<div class="card"><p><b>'+t.t+'.</b> Измерьте истинный курс и расстояние по каждому участку линейкой и транспортиром.</p><div class="scroll"><table class="leg"><thead><tr><th>Участок</th><th>Курс, °</th><th>Мили</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="row" style="margin-top:10px"><button class="btn" id="ck" type="button">Проверить</button><button class="btn alt" id="ln" type="button">Показать линию</button><button class="btn alt" id="nx" type="button">Другое задание</button></div><div class="msg" id="mg"></div></div>';
+ document.getElementById('ln').onclick=function(){showLine=!showLine;draw()};
+ document.getElementById('nx').onclick=function(){ti++;loadTask();renderView();draw();var c=taskPts[0],r=vw.getBoundingClientRect();T.x=r.width/2-c.x*T.k;T.y=r.height/2-c.y*T.k;apply()};
+ document.getElementById('ck').onclick=function(){var ok=0,tot=0,out=[];for(var i=1;i<taskPts.length;i++){var e=calc(taskPts[i-1],taskPts[i]),c=num(document.getElementById('c'+i).value),d=num(document.getElementById('d'+i).value);tot++;var dc=Math.abs(((c-e.c+540)%360)-180),okc=!isNaN(c)&&dc<=3,okd=!isNaN(d)&&Math.abs(d-e.nm)<=Math.max(cur.tol,e.nm*.06);if(okc&&okd)ok++;out.push(taskPts[i-1].n+'→'+taskPts[i].n+': '+(okc?'курс верный':'курс неверный')+', '+(okd?'расстояние верное':'расстояние неверное')+' (по карте ИК '+p3(e.c)+', '+fx(e.nm,2)+' мили)')}
+  var m=document.getElementById('mg');m.className='msg '+(ok===tot?'ok':'bad');m.innerHTML=(ok===tot?'Все участки верно. ':'Верно '+ok+' из '+tot+'. ')+'<br><small>'+out.join('<br>')+'</small>'}}
+setMap(MAPS[0]);
+window.addEventListener('resize',function(){draw()});
+})();
+</script></body></html>
