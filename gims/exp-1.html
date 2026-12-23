@@ -25,6 +25,7 @@ small{color:var(--mut)}
 <div class="card warn"><b>Это предварительный план, а не проверенная прокладка.</b> Координаты ниже ориентировочные: перенесите точки на настоящую карту (раздел «Симулятор прокладки маршрута», можно загрузить свою карту) и поправьте. Подход к берегу, высадку, место для гидроцикла и топливо нужно проверить по каждой остановке. Для плавания нужны актуальные официальные карты и прогноз погоды.</div>
 
 <div class="card"><h2>Параметры</h2><div class="g">
+<label>Гидроциклов, шт<input id="nj" inputmode="decimal" value="2"></label>
 <label>Бак, л<input id="tank" inputmode="decimal" value="70"></label>
 <label>Канистр, шт<input id="cn" inputmode="decimal" value="2"></label>
 <label>Объём канистры, л<input id="cv" inputmode="decimal" value="20"></label>
@@ -46,6 +47,7 @@ small{color:var(--mut)}
 <figure style="margin:0"><a href="data/maps/route-tracks-north.webp" target="_blank"><img src="data/maps/route-tracks-north.webp" alt="Побережье от Владивостока до Преображения" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Побережье на восток от Владивостока до Преображения. Шкала 50 км.</small></figcaption></figure>
 <figure style="margin:0"><a href="data/maps/route-terney.webp" target="_blank"><img src="data/maps/route-terney.webp" alt="Побережье у Пластуна и Тернея" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Подход к Тернею через Пластун. Карта повёрнута, шкала 10 км.</small></figcaption></figure>
 </div></div>
+<div class="card warn"><h2>Обход заповедных зон</h2><p class="sub">На ваших скриншотах штриховкой отмечены охраняемые территории. Пропуска у вас есть, но маршрут лучше вести так, чтобы лишний раз их не пересекать.</p><ul><li><b>Преображение.</b> У берега штриховкой выделена большая заповедная территория южнее посёлка (снимок 2). Подход к ночёвке лучше вести с моря вдоль её границы, не срезая мысы.</li><li><b>Хасан.</b> Дальневосточный морской заповедник у Гамова и Фуругельмы (снимок 1). Заходите только по вашим пропускам и в разрешённых квадратах.</li><li>Границы я не измеряла: на снимках они только штриховкой. Загрузите свою карту в «Прокладке на настоящей карте» и проведите линию вдоль границы.</li></ul></div>
 <div class="card"><h2>Вопросы к вам</h2><ol>
 <li>Идёте на одном гидроцикле или на двух, и что у вас: GTX 160 или FishPro 170?</li>
 <li>Есть ли сопровождение по берегу (машина с топливом) или только канистры?</li>
@@ -55,7 +57,7 @@ small{color:var(--mut)}
 <script>
 (function(){
 var D=[['Старт: район 9-го вала',43.25,132.10],['Ночь 1: залив Восток, Волчанец',42.88,132.75],['Ночь 2: Преображение',42.90,133.90],['Ночь 3: Ольга, район мыса Балюзек',43.74,135.28],['Финиш: Терней',45.05,136.60]];
-var B=[['«Песчаная»','Ночь 1 или 2?'],['«Духово»','Ночь 1 или 2?'],['«Мыс Балюзек»','Ночь 3'],['«Бухта Петрова»','Ночь 3 или заправка?'],['«Орлан»','Ночь 3 или 4?'],['Гостиницы и базы в Тернее','Финиш']];
+var B=[['«Жемчужина Преображения» (Преображение)','Ночь 2. Найдена в каталоге, причал и цены не проверены'],['«Заповедное» (Преображение)','Ночь 2. Есть в каталогах, расположение уточнить'],['Базы в бухте Валентин','Ночь 2 или 3. Есть в каталоге vl.ru, названия уточнить'],['«Песчаная»','Ночь 1 или 2?'],['«Духово»','Ночь 1 или 2?'],['«Мыс Балюзек»','Ночь 3'],['«Бухта Петрова»','Ночь 3 или заправка?'],['«Орлан»','Ночь 3 или 4?'],['Гостиницы и базы в Тернее','Финиш']];
 var Q=['Подход с воды безопасен','Есть место высадки','Можно оставить гидроцикл','Есть топливо рядом','Есть связь'];
 var st={};try{st=JSON.parse(localStorage.getItem('exp1')||'{}')}catch(e){}
 function sv(){try{localStorage.setItem('exp1',JSON.stringify(st))}catch(e){}}
@@ -64,14 +66,14 @@ function f(x,d){return x.toFixed(d).replace('.',',')}
 function leg(a,b){var dla=(b[1]-a[1])*60,dlo=(b[2]-a[2])*60*Math.cos((a[1]+b[1])/2*Math.PI/180);return {nm:Math.hypot(dla,dlo),c:(Math.atan2(dlo,dla)*180/Math.PI+360)%360}}
 function pts(){var t=document.getElementById('pts');t.innerHTML='<tr><th>Точка</th><th>Широта</th><th>Долгота</th></tr>';D.forEach(function(p,i){var r=document.createElement('tr');r.innerHTML='<td>'+p[0]+'</td><td><input data-i="'+i+'" data-k="1" inputmode="decimal" value="'+String(p[1]).replace('.',',')+'"></td><td><input data-i="'+i+'" data-k="2" inputmode="decimal" value="'+String(p[2]).replace('.',',')+'"></td>';t.appendChild(r)});
  t.oninput=function(e){var i=e.target.dataset.i,k=e.target.dataset.k;if(i==null)return;var v=parseFloat(e.target.value.replace(',','.'));if(!isNaN(v)){D[i][k]=v;calc()}}}
-function calc(){var tank=n('tank'),can=n('cn')*n('cv'),rate=n('rate'),res=n('res'),spd=n('spd'),win=n('win');var esc=document.getElementById('esc').value==='1',cap=tank+can,safe=cap*(1-res/100)/rate*100;var h='',tot=0,totL=0;
+function calc(){var tank=n('tank'),can=n('cn')*n('cv'),rate=n('rate'),res=n('res'),spd=n('spd'),win=n('win');var esc=document.getElementById('esc').value==='1',cap=tank+can,safe=cap*(1-res/100)/rate*100;var nj=n('nj')||1;var h='',tot=0,totL=0;
  for(var i=1;i<D.length;i++){var l=leg(D[i-1],D[i]),nm=l.nm*win,km=nm*1.852,hh=km/spd,lit=km*rate/100,ok=km<=safe;tot+=km;totL+=lit;
   var need=Math.max(0,lit*(1+res/100)-cap);
-  h+='<div class="day"><h3>День '+i+'. '+D[i-1][0].replace(/^(Старт|Ночь \d): /,'')+' → '+D[i][0].replace(/^(Финиш|Ночь \d): /,'')+'</h3><div class="row"><span>Курс по прямой ≈ '+String(Math.round(l.c)).padStart(3,'0')+'°</span><span>Прямая '+f(l.nm,0)+' миль</span><span>С учётом берега ≈ '+f(nm,0)+' миль ('+f(km,0)+' км)</span></div><div class="row"><span>Время ≈ '+f(hh,1)+' ч</span><span>Топливо ≈ '+f(lit,0)+' л</span><span>Запас хода с резервом '+f(safe,0)+' км</span></div>'+
+  h+='<div class="day"><h3>День '+i+'. '+D[i-1][0].replace(/^(Старт|Ночь \d): /,'')+' → '+D[i][0].replace(/^(Финиш|Ночь \d): /,'')+'</h3><div class="row"><span>Курс по прямой ≈ '+String(Math.round(l.c)).padStart(3,'0')+'°</span><span>Прямая '+f(l.nm,0)+' миль</span><span>С учётом берега ≈ '+f(nm,0)+' миль ('+f(km,0)+' км)</span></div><div class="row"><span>Время ≈ '+f(hh,1)+' ч</span><span>Топливо ≈ '+f(lit,0)+' л на один</span><span><b>Всего на '+f(nj,0)+' шт: '+f(lit*nj,0)+' л</b></span><span>Запас хода с резервом '+f(safe,0)+' км</span></div>'+
   (ok?'<span class="pill ok">Хватает топлива с резервом</span>':(esc?'<span class="pill wr">Нужна одна дозаправка в пути: встреча с сопровождением примерно через '+f(Math.min(safe,km)*0.8,0)+' км от старта дня</span>':'<span class="pill bad">Не хватает: нужна дозаправка или ещё около '+f(need,0)+' л</span>'))+' <span class="pill wr">Курс и мили приблизительные</span></div>'}
- h+='<div class="card"><b>Всего ≈ '+f(tot/1.852,0)+' миль ('+f(tot,0)+' км), топлива ≈ '+f(totL,0)+' л.</b> Вместимость '+f(cap,0)+' л (бак '+f(tank,0)+' + канистры '+f(can,0)+'), безопасная дальность без дозаправки '+f(safe,0)+' км.</div>';document.getElementById('days').innerHTML=h}
+ h+='<div class="card"><b>Всего ≈ '+f(tot/1.852,0)+' миль ('+f(tot,0)+' км), топлива ≈ '+f(totL,0)+' л на один, на '+f(nj,0)+' шт ≈ '+f(totL*nj,0)+' л.</b> Вместимость '+f(cap,0)+' л (бак '+f(tank,0)+' + канистры '+f(can,0)+'), безопасная дальность без дозаправки '+f(safe,0)+' км.</div>';document.getElementById('days').innerHTML=h}
 function bases(){var c=document.getElementById('bases');c.innerHTML='';B.forEach(function(b,i){var d=document.createElement('div');d.className='chk';d.innerHTML='<p style="margin:10px 0 2px"><b>'+b[0]+'</b> <small>'+b[1]+'</small></p>';Q.forEach(function(q,j){var k=i+'-'+j,l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=!!st[k];x.onchange=function(){st[k]=x.checked;sv()};l.appendChild(x);l.appendChild(document.createTextNode(q));d.appendChild(l)});c.appendChild(d)})}
-['tank','cn','cv','rate','res','spd','win'].forEach(function(i){document.getElementById(i).oninput=calc});document.getElementById('esc').onchange=calc;
+['nj','tank','cn','cv','rate','res','spd','win'].forEach(function(i){document.getElementById(i).oninput=calc});document.getElementById('esc').onchange=calc;
 pts();calc();bases();
 })();
 </script></body></html>
