@@ -306,7 +306,7 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
   }
   function num(n) { return Number(n || 0).toLocaleString('ru-RU'); }
   /* вперемешку, но самые редко показанные вопросы идут первыми (счётчик показов ST.sc), чтобы одни и те же не повторялись, а редкие попадались */
-  function fair(a) { var SC = (ST && ST.sc) || {}; return shuffle(a).sort(function (x, y) { return (SC[x] || 0) - (SC[y] || 0); }); }
+  function fair(a) { var SC = (ST && ST.sc) || {}, C = (ST && ST.c) || {}; function w(i) { return (SC[i] || 0) + ((C[i] && C[i].n) || 0); } return shuffle(a).sort(function (x, y) { return w(x) - w(y); }); }
   function bump(ids) { var sc = ST.sc || (ST.sc = {}); ids.forEach(function (i) { sc[i] = (sc[i] || 0) + 1; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function plural(n, a, b, c) { var m = n % 100, k = n % 10; if (m > 10 && m < 20) return c; if (k === 1) return a; if (k > 1 && k < 5) return b; return c; }
@@ -711,19 +711,30 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var seq = [], rest = out.slice();
     while (rest.length) { var last = seq.length ? seq[seq.length - 1].k : null, j = 0; for (; j < rest.length; j++) if (rest[j].k !== last) break; if (j === rest.length) j = 0; seq.push(rest.splice(j, 1)[0]); }
     var ids = seq.map(function (x) { return x.id; });
+    ids = newFirst(ids);
     var kb = keyedBlock(ids);
     if (kb.length) { var at = Math.min(ids.length, Math.max(2, Math.floor(ids.length / 3))); ids = ids.slice(0, at).concat(kb, ids.slice(at)); }
     if (mark) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); bump(ids); ids.forEach(function (i) { m[i] = t0; }); Object.keys(m).forEach(function (i) { if (t0 - m[i] > 14 * 86400000) delete m[i]; }); save(); }
     return ids;
+  }
+  /* свежедобавленные вопросы (из карточек Poseidon) идут в начале занятия, пока их не ответили */
+  var NEWQ = ['p1', 'p2', 'p3', 'p4', 'p5'];
+  function newFirst(ids) { var f = NEWQ.filter(function (i) { return byId[i] && byId[i].a && !(ST.c[i] && ST.c[i].n); }); if (!f.length) return ids; return f.concat(ids.filter(function (i) { return f.indexOf(i) < 0; })); }
+  function patchPlan(pl) {
+    if (pl.nq) return; pl.nq = 1;
+    var f = NEWQ.filter(function (i) { return byId[i] && byId[i].a && !(ST.c[i] && ST.c[i].n); }); if (!f.length) { save(); return; }
+    function mix(a) { return f.concat(a.filter(function (i) { return f.indexOf(i) < 0; })); }
+    if (pl.parts) pl.parts[0] = mix(pl.parts[0]); else pl.ids = mix(pl.ids || []);
+    save();
   }
   /* большое занятие делим на части (~100 вопросов): в каждой части вопросы из всех разделов */
   var PARTSZ = 100;
   function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '|' + (ST.cfg.date || ''); }
   function todayPlan() {
     var key = dayKey();
-    if (ST.tp && ST.tp.key === key) return ST.tp;
+    if (ST.tp && ST.tp.key === key) { patchPlan(ST.tp); return ST.tp; }
     var ids = todayIds(false), N = Math.round(ids.length / PARTSZ);
-    if (ids.length <= PARTSZ * 1.3 || N < 2) { ST.tp = { key: key, parts: null, ids: ids, done: [], n: ids.length }; save(); return ST.tp; }
+    if (ids.length <= PARTSZ * 1.3 || N < 2) { ST.tp = { key: key, parts: null, ids: ids, done: [], n: ids.length }; patchPlan(ST.tp); return ST.tp; }
     var keyed = ids.filter(function (i) { return byId[i].t !== 'x'; }), norm = ids.filter(function (i) { return byId[i].t === 'x'; });
     var bySec = {}, order = []; norm.forEach(function (i) { var k = byId[i].s; if (!bySec[k]) { bySec[k] = []; order.push(k); } bySec[k].push(i); });
     var parts = []; for (var j = 0; j < N; j++) parts.push([]);
@@ -731,16 +742,17 @@ body.home .photo-card { border: 2px solid #fff; border-bottom: 4px solid #D4283A
     var kg = {}, kord = []; keyed.forEach(function (i) { var k = byId[i].s; if (!kg[k]) { kg[k] = []; kord.push(k); } kg[k].push(i); });
     var kp = parts.map(function () { return []; }); kord.forEach(function (k, n) { kp[n % N] = kp[n % N].concat(kg[k]); });
     parts = parts.map(function (a, j) { a = spread(shuffle(a)); if (kp[j].length) { var at = Math.max(2, Math.floor(a.length / 3)); a = a.slice(0, at).concat(kp[j], a.slice(at)); } return a; });
-    ST.tp = { key: key, parts: parts, done: parts.map(function () { return false; }), n: ids.length }; save();
+    ST.tp = { key: key, parts: parts, done: parts.map(function () { return false; }), n: ids.length }; patchPlan(ST.tp);
     return ST.tp;
   }
-  function todayCount() { var pl = todayPlan(); if (!pl.parts) return (pl.ids || []).filter(function (i) { return !answeredToday(i); }).length; return pl.parts.reduce(function (n, a, j) { return n + (pl.done[j] ? 0 : a.length); }, 0); }
+  function todayCount() { var pl = todayPlan(); if (!pl.parts) return (pl.ids || []).filter(function (i) { return !answeredToday(i); }).length; return pl.parts.reduce(function (n, a) { return n + a.filter(function (i) { return !answeredToday(i); }).length; }, 0); }
   function markShown(ids) { var m = ST.sh || (ST.sh = {}), t0 = Date.now(); bump(ids); ids.forEach(function (i) { m[i] = t0; }); save(); }
   function runToday(title, run) {
     var pl = todayPlan();
     if (!pl.parts) { var rem = (pl.ids || []).filter(function (i) { return !answeredToday(i); }); if (!rem.length) return; markShown(rem); run(rem, title); return; }
     openSheet('Занятие на сегодня', [h('p', { class: 'note', text: 'Занятие разделено на ' + pl.parts.length + ' ' + plural(pl.parts.length, 'часть', 'части', 'частей') + '. В каждой части вопросы из всех разделов. Проходи по очереди, в любое время.' })].concat(pl.parts.map(function (a, j) {
-      return act('Часть ' + (j + 1) + ' из ' + pl.parts.length, a.length + ' ' + plural(a.length, 'вопрос', 'вопроса', 'вопросов') + (pl.done[j] ? ' · пройдена' : ''), pl.done[j] ? 'check' : 'play', function () { pl.done[j] = true; markShown(a); closeSheet(); run(a.slice(), title + ' · часть ' + (j + 1) + ' из ' + pl.parts.length); });
+      var left = a.filter(function (i) { return !answeredToday(i); }), fin = !left.length;
+      return act('Часть ' + (j + 1) + ' из ' + pl.parts.length, fin ? a.length + ' · пройдена' : (left.length < a.length ? 'осталось ' + left.length + ' из ' + a.length : a.length + ' ' + plural(a.length, 'вопрос', 'вопроса', 'вопросов')), fin ? 'check' : 'play', function () { if (fin) return; pl.done[j] = true; markShown(left); closeSheet(); run(left.slice(), title + ' · часть ' + (j + 1) + ' из ' + pl.parts.length); });
     })));
   }
   function spread(ids) { /* не ставим подряд два вопроса одного блока, если можно */
