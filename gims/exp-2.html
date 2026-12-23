@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Хасан: Джугди и день катания</title>
+<meta name="claude:search" content="Расчёт топлива и дальности для двух дней на гидроциклах от 9-го вала до базы Джугди и от Джугди до Хасана, плюс день катания по Хасанскому району. Редактируемые расстояния, запас хода, список интересных мест.">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--fg:#0e1b2e;--mut:#5a6b85;--line:#d4dcea;--blue:#0b4aa8;--red:#c1121f;--ok:#0d7a3d;--warn:#b25e00;--okbg:#e2f5ea;--warnbg:#fff1dc;--badbg:#fde4e4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1524;--card:#14223a;--fg:#e8eef8;--mut:#9fb0cc;--line:#2a3b5a;--blue:#6aa2ff;--red:#ff6b76;--ok:#59d38b;--warn:#ffb255;--okbg:#10301f;--warnbg:#3a2a0f;--badbg:#3a1518;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1524;--card:#14223a;--fg:#e8eef8;--mut:#9fb0cc;--line:#2a3b5a;--blue:#6aa2ff;--red:#ff6b76;--ok:#59d38b;--warn:#ffb255;--okbg:#10301f;--warnbg:#3a2a0f;--badbg:#3a1518;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.35rem;margin:6px 0}h2{font-size:1.1rem;margin:0 0 8px}.sub{color:var(--mut);margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;min-width:0}
+.warn{border-left:5px solid var(--warn);background:var(--warnbg)}
+label{display:block;font-size:.85rem;color:var(--mut);min-width:0}input{width:100%;min-height:44px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.day h3{margin:0 0 6px;font-size:1rem}.row{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:600}
+.ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--red)}.wr{background:var(--warnbg);color:var(--warn)}
+.chk label{display:flex;gap:10px;align-items:center;color:var(--fg);font-size:1rem;min-height:40px}.chk input{width:22px;min-height:22px}
+.t{width:100%;border-collapse:collapse;font-size:.92rem}.t th,.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.sc{overflow-x:auto}
+small{color:var(--mut)}
+</style></head><body>
+<h1>9-й вал, Джугди, Хасан</h1>
+<p class="sub">День 1: 9-й вал — Джугди. День 2: Джугди — Хасан. День 3: катание по Хасанскому району.</p>
+<div class="card warn"><b>Расстояния оценочные.</b> Расстояния сняты по масштабной линейке на ваших скриншотах треков (20 км), с запасом на изгибы берега. Точных координат базы Джугди у меня нет. Впишите свои цифры в поля, расчёт пересчитается. До выхода проверьте пропуска: Хасан это приграничная зона, а Дальневосточный морской заповедник и Хасанский природный парк имеют свои правила захода.</div>
+<div class="card"><h2>Параметры</h2><div class="g">
+<label>Бак, л<input id="tank" type="number" value="70"></label>
+<label>Канистр<input id="cn" type="number" value="2"></label>
+<label>Объём канистры, л<input id="cv" type="number" value="20"></label>
+<label>Расход, л/100 км<input id="rate" type="number" value="58"></label>
+<label>Резерв, %<input id="res" type="number" value="20"></label>
+<label>Скорость, км/ч<input id="spd" type="number" value="50"></label>
+<label>Сопровождение<select id="esc" style="width:100%;min-height:44px;font:inherit"><option value="1">есть</option><option value="0">нет</option></select></label>
+</div></div>
+<div class="card"><h2>Дни</h2><div id="days"></div></div>
+<div class="card"><h2>Что посмотреть за день катания</h2>
+<p class="sub">Это места Хасанского района, которые обычно называют в морских прогулках. Заходить можно не везде.</p>
+<ul>
+<li><b>Полуостров Гамова.</b> Тюлени и пляж с чёрным вулканическим песком.</li>
+<li><b>Остров Фуругельма и острова Дальневосточного морского заповедника.</b> Заповедная акватория, нужен пропуск, высадка ограничена.</li>
+<li><b>Полуостров Краббе.</b> Бухты и скалы, входит в маршруты катерных экспедиций по югу Приморья.</li>
+<li><b>Острова залива Посьета и бухты Хасанского района.</b> Защищённая вода на случай ветра.</li>
+</ul><small>Источники: описания катерных экскурсий на sputnik8.com. Подтверждённых данных о безопасных подходах, глубинах и местах высадки в моих источниках нет, их нужно взять из лоции и у местных.</small></div>
+<div class="card"><h2>Вопросы к вам</h2><ol>
+<li>Где находится база Джугди: название бухты или координаты из навигатора?</li>
+<li>Где вы ночуете в Хасане: посёлок Хасан, Краскино, Посьет или другая точка?</li>
+<li>Сколько гидроциклов идёт и какие?</li>
+<li>Есть ли у вас пропуска в пограничную зону и в заповедник?</li>
+</ol></div>
+<script>
+var L=[["День 1: 9-й вал — Джугди",105],["День 2: Джугди — Хасан",60],["День 3: катание по Хасанскому району",90]];
+var KEY='exp2';var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function v(id){return parseFloat(document.getElementById(id).value)||0}
+function render(){
+ var cap=v('tank')+v('cn')*v('cv'),rate=v('rate'),safe=cap*(1-v('res')/100)/rate*100,esc=v('esc')==1,h='';
+ L.forEach(function(d,i){var km=(saved['k'+i]!=null)?saved['k'+i]:d[1],lit=km*rate/100,hr=km/(v('spd')||1);
+  var cls,txt;
+  if(km<=safe){cls='ok';txt='Топлива хватает'}else if(esc){cls='wr';txt='Нужна одна дозаправка у сопровождения, примерно через '+Math.round(safe*0.9)+' км'}else{cls='bad';txt='Не хватает'}
+  h+='<div class="day"><h3>'+d[0]+'</h3><label>Расстояние за день, км<input type="number" data-i="'+i+'" value="'+km+'"></label>'
+   +'<div class="row"><span>Время: '+hr.toFixed(1)+' ч</span><span>Топливо: '+lit.toFixed(0)+' л</span><span>Безопасно без дозаправки: '+safe.toFixed(0)+' км</span></div><span class="pill '+cls+'">'+txt+'</span></div>';});
+ var el=document.getElementById('days');el.innerHTML=h;
+ el.querySelectorAll('input').forEach(function(x){x.oninput=function(){saved['k'+x.dataset.i]=parseFloat(x.value)||0;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}render2()}});
+}
+function render2(){var a=document.activeElement,i=a&&a.dataset?a.dataset.i:null;render();if(i!=null){var n=document.querySelector('input[data-i="'+i+'"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}
+['tank','cn','cv','rate','res','spd','esc'].forEach(function(id){document.getElementById(id).oninput=render2;document.getElementById(id).onchange=render2});
+render();
+</script></body></html>
