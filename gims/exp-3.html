@@ -1,251 +1,69 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SEADOOKING 2027</title>
-<meta name="claude:search" content="Презентация сезона 2027 морских экспедиций SeaDooKing на гидроциклах Sea-Doo: слайды с маршрутами по заливу Петра Великого (Русский, Джугди, Фуругельма, Хасан) и новым маршрутом от 9-го вала до Тернея за 4 дня, топливо, базы, погода, условия.">
+<meta name="claude:search" content="Презентация сезона 2027 морских экспедиций SeaDooKing на гидроциклах Sea-Doo в стиле SDK Vladivostok: фотографии, два маршрута (залив Петра Великого и новый маршрут до Тернея), записанные треки, базы, условия.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&subset=cyrillic&display=swap">
 <style>
-:root{--n:#0b2a55;--b:#1f5fae;--l:#6fa3dc;--w:#fff;--r:#d3202e;--ink:#0e1b2e}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--n);color:var(--w);font:16px/1.4 system-ui,sans-serif;overflow:hidden}
-#deck{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
-#deck::-webkit-scrollbar{display:none}
-.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;min-width:0;padding:18px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px));background:linear-gradient(180deg,var(--n),#103a74)}
-.s.light{background:#eef4fb;color:var(--ink)}
-.s.red{background:linear-gradient(180deg,#8d1320,var(--r))}
-.tag{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--l);font-weight:700;margin:0 0 6px}
-.light .tag{color:var(--b)}
-h1{font-size:2.1rem;line-height:1.05;margin:4px 0 10px;text-wrap:balance;letter-spacing:.01em}
-h2{font-size:1.5rem;line-height:1.1;margin:0 0 10px;text-wrap:balance}
-p{margin:0 0 10px}
-.box{background:rgba(111,163,220,.22);border-radius:14px;padding:12px 14px;margin:10px 0}
-.light .box{background:#fff;border:1px solid #cfdcec}
-.box h3{margin:0 0 6px;font-size:1rem}
-.kv{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:6px 0}
-.kv b.n{font-size:1.9rem;font-variant-numeric:tabular-nums}
-.kv span{color:var(--l)}
-.light .kv span{color:#4a5f7d}
-ul{margin:0;padding-left:1.1em}li{margin:3px 0}
-.pt{background:var(--r);border-radius:14px;padding:12px 14px;margin:10px 0}
-.pt h3{margin:0 0 6px;font-size:1rem}
-.new{display:inline-block;background:var(--r);color:#fff;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;letter-spacing:.08em}
-.wave{height:14px;margin:14px 0 0;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(211,32,46,.75) 10px 12px,transparent 12px 20px);border-radius:8px;opacity:.8}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-img.m{width:100%;border-radius:12px;display:block}
-table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:6px 4px;border-bottom:1px solid rgba(111,163,220,.35);text-align:left;vertical-align:top}
-.light td,.light th{border-color:#cfdcec}
-small{opacity:.8}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#061a38;border-top:1px solid #1f5fae}
-#bar button{min-width:52px;min-height:42px;border:0;border-radius:10px;background:var(--b);color:#fff;font:700 1.2rem system-ui}
+:root{--b:#2e6c93;--l:#6ca8da;--r:#d32027;--w:#fff;--ink:#12324a}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--b);font:15px/1.45 Montserrat,"Segoe UI",Arial,sans-serif;font-weight:400;color:var(--w);overflow:hidden}
+#deck{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}#deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;min-width:0;position:relative;background:var(--b)}
+.s.white{background:#fff;color:var(--ink)}
+.s{display:flex;flex-direction:column}.in{flex:1;padding:20px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px))}
+.wv{flex:0 0 90px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'><g fill='none' stroke-width='1.6'><path d='M0 22 Q30 6 60 22 T120 22' stroke='%23d32027'/><path d='M0 32 Q30 16 60 32 T120 32' stroke='%23ffffff' stroke-opacity='.7'/><path d='M0 42 Q30 26 60 42 T120 42' stroke='%23d32027'/><path d='M0 52 Q30 36 60 52 T120 52' stroke='%23ffffff' stroke-opacity='.7'/><path d='M0 62 Q30 46 60 62 T120 62' stroke='%23d32027'/><path d='M0 72 Q30 56 60 72 T120 72' stroke='%23ffffff' stroke-opacity='.7'/></g></svg>") repeat-x bottom;opacity:.55}
+.s.white .wv{opacity:.5}
+.s{position:relative}
+h1{font-size:2.4rem;line-height:1;margin:14px 0 6px;font-weight:800;letter-spacing:.02em}
+h2{font-size:1.45rem;line-height:1.12;margin:0 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+.s.white h2{color:var(--b)}
+.sub{font-weight:600;margin:0 0 12px;opacity:.95}
+h3{margin:0 0 6px;font-size:1rem;font-weight:700}
+p{margin:0 0 8px}ul{margin:0;padding-left:1.1em}li{margin:3px 0}
+.c{background:var(--l);color:#fff;border-radius:22px;padding:14px 16px;margin:12px 0}
+.s.white .c{background:var(--l)}
+.c.r,.new{background:var(--r)}
+.c table{width:100%;border-collapse:collapse;font-size:.9rem}.c td,.c th{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.35);text-align:left;vertical-align:top}
+.sc{overflow-x:auto}
+.ph{width:100%;display:block;border-radius:22px;object-fit:cover;margin:12px 0}
+.ph.wide{aspect-ratio:3/2}.ph.big{aspect-ratio:4/3;margin-top:0}.ph.map{aspect-ratio:auto;object-fit:contain;background:#d7ecf5}
+.g2,.g3{display:grid;gap:10px;margin:12px 0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.g2 .ph,.g3 .ph{margin:0;aspect-ratio:1;height:100%}.g2 .ph.map{aspect-ratio:auto}
+.kv{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin:6px 0}.kv span{display:block;font-size:.78rem;opacity:.9}.kv b{font-size:1.1rem}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:.06em;margin-top:6px}.logo small{font-size:.55rem;font-weight:600;letter-spacing:.2em;display:block}
+.sub2{font-size:1.05rem;font-weight:600}.tags{margin-top:14px;font-weight:700;font-size:1rem}
+.new{display:inline-block;color:#fff;border-radius:999px;padding:4px 14px;font-weight:700;font-size:.8rem;letter-spacing:.08em}
+small{opacity:.85}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:#1c4a69;z-index:5}
+#bar button{min-width:52px;min-height:42px;border:0;border-radius:14px;background:var(--r);color:#fff;font:700 1.2rem Montserrat,sans-serif}
 #bar button:focus-visible{outline:3px solid #fff}
-#cnt{font-variant-numeric:tabular-nums;color:var(--l);text-align:center;flex:1;min-width:0;font-size:.9rem}
+#cnt{flex:1;text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums;min-width:0;color:#cfe3f3}
 </style></head><body>
 <div id="deck">
-
-<section class="s" data-t="Обложка">
-<p class="tag">SDK Vladivostok · сезон 2027</p>
-<h1>SEADOOKING</h1>
-<h2>Морская экспедиция на гидроциклах</h2>
-<p>Залив Петра Великого и новый маршрут вдоль берега до Тернея.</p>
-<div class="box"><b>#перезагрузка_2027</b><br><b>#УВИДИМ_ПРОЙДЕМ</b></div>
-<div class="wave"></div>
-<p style="margin-top:14px"><small>Листайте вправо кнопками внизу или свайпом. Даты и цены 2027 года на слайдах помечены «уточняются»: их нужно внести после утверждения.</small></p>
-</section>
-
-<section class="s" data-t="Идея">
-<p class="tag">Идея экспедиции</p>
-<h2>Увидеть. Пройти. Почувствовать.</h2>
-<div class="box"><h3>Увидеть</h3>Острова, мысы, заповедные акватории и берег Приморья с воды.</div>
-<div class="box"><h3>Пройти</h3>Маршрут по нитке, с гидом, сопровождением и запасом топлива.</div>
-<div class="box"><h3>Почувствовать</h3>Экспедиция с комфортом: завтрак и ужин на берегу, обед на воде.</div>
-<div class="wave"></div>
-</section>
-
-<section class="s light" data-t="Два маршрута">
-<p class="tag">Сезон 2027</p>
-<h2>Два маршрута</h2>
-<div class="box"><h3>1. Залив Петра Великого · 8 дней</h3>
-<p>4 дня на воде: остров Русский, переход к Джугди, Фуругельма и Хасан, возвращение на Тавричанку. Два резервных дня.</p>
-<div class="kv"><b class="n">≈595</b><span>км за четыре дня по расчёту</span></div></div>
-<div class="box" style="border:2px solid var(--r)"><span class="new">НОВЫЙ</span><h3 style="margin-top:6px">2. 9-й вал — Терней · 4 дня</h3>
-<p>Вдоль восточного берега Приморья: Находка, Преображение, Ольга, Терней. Ночёвки на береговых базах, сопровождение с канистрами.</p>
-<div class="kv"><b class="n">≈660</b><span>км по расчёту, 385 л на гидроцикл</span></div></div>
-<small>Все километры оценочные, по координатам из открытых источников и с запасом на изгибы берега.</small>
-</section>
-
-<section class="s" data-t="1 · обзор">
-<p class="tag">Маршрут 1 · залив Петра Великого</p>
-<h2>Восемь дней программы</h2>
-<table>
-<tr><td><b>День 1</b></td><td>Прибытие, база Тавричанка, инструктаж, ужин</td></tr>
-<tr><td><b>День 2</b></td><td>Остров Русский и вечерний Владивосток с воды</td></tr>
-<tr><td><b>День 3</b></td><td>Переход к заливу Посьета, база Джугди</td></tr>
-<tr><td><b>День 4</b></td><td>Фуругельма, самая южная точка России</td></tr>
-<tr><td><b>День 5</b></td><td>Финальная дуга, возвращение в Тавричанку</td></tr>
-<tr><td><b>Дни 6–7</b></td><td>Резервные: погода или береговая программа</td></tr>
-<tr><td><b>День 8</b></td><td>Отъезд, выезд с базы в 10:00</td></tr>
-</table>
-<div class="wave"></div>
-</section>
-
-<section class="s" data-t="1 · день 2">
-<p class="tag">День 2 · плавание I</p>
-<h2>Остров Русский и вечерний Владивосток с воды</h2>
-<div class="kv"><b class="n">≈120</b><span>км, трек 2026: 119 (5 ч 19 мин)</span></div>
-<div class="box">Старт и финиш: БО Тавричанка. Завтрак 07:30, инструктаж 08:30, выход на воду 09:00.</div>
-<div class="pt"><h3>Ключевые точки</h3><ul><li>Токаревский маяк, пролив Босфор Восточный</li><li>Бухта Золотой Рог, вечерний Владивосток с воды</li><li>Мысы Вятлина и Тобизина, бухты Рында и Новик</li><li>Острова Шкота и Святой Елены</li></ul></div>
-<img class="m" src="data/maps/plan-day2.webp" alt="Карта плавания I" loading="lazy">
-</section>
-
-<section class="s" data-t="1 · день 3">
-<p class="tag">День 3 · плавание II</p>
-<h2>К заливу Посьета по нитке островов</h2>
-<div class="kv"><b class="n">≈170</b><span>км по программе 2026, трек 2026: 139</span></div>
-<div class="box">Финиш: мыс Лукина, бухта Алеут. Ночёвка: БО Джугди, 2 ночи.</div>
-<div class="pt"><h3>Ключевые точки</h3><ul><li>Пролив Старка, острова внешней гряды</li><li>Остров Рикорда, заповедная зона острова Стенина</li><li>Полуостров Гамова, заливы Китовый и Посьета</li></ul></div>
-<img class="m" src="data/maps/plan-day3.webp" alt="Карта плавания II" loading="lazy">
-</section>
-
-<section class="s" data-t="1 · день 4">
-<p class="tag">День 4 · плавание III</p>
-<h2>Самая южная точка России. Остров Фуругельма</h2>
-<div class="kv"><b class="n">≈180</b><span>км по программе 2026, наш расчёт ≈160</span></div>
-<div class="box">Выход из Джугди, возвращение туда же. Хасанский район, не меньше 120 км катания.</div>
-<div class="pt"><h3>Ключевые точки</h3><ul><li>Полуостров Краббе, Дальневосточный морской заповедник</li><li>Бухты Миноносок и Экспедиции</li><li>Остров Фуругельма, птичьи базары</li></ul></div>
-<div class="box"><b>Внимание к топливу.</b> 160 км выше безопасного пробега ≈152 км при баке и двух канистрах. Нужна дозаправка от сопровождения или короче круг.</div>
-<img class="m" src="data/maps/plan-day4.webp" alt="Карта плавания III" loading="lazy">
-</section>
-
-<section class="s" data-t="1 · день 5">
-<p class="tag">День 5 · плавание IV</p>
-<h2>Финальная дуга. Возвращение в Тавричанку</h2>
-<div class="kv"><b class="n">≈180</b><span>км по программе 2026, возвращение по треку 2026: 177 км, 7 ч 47 мин</span></div>
-<div class="pt"><h3>Ключевые точки</h3><ul><li>Мыс Гамова и маяк, бухта Витязь, замок Яньковского</li><li>Бухта Орлинка, кекуры Бакланьи и арка «Штаны»</li><li>Остров Антипенко, кекур Колонна, дельта реки Раздольная</li></ul></div>
-<img class="m" src="data/maps/plan-day5.webp" alt="Карта плавания IV" loading="lazy">
-</section>
-
-<section class="s red" data-t="2 · новый">
-<p class="tag" style="color:#ffd5d8">Новый маршрут сезона 2027</p>
-<h1>9-й вал — Терней</h1>
-<h2>Четыре дня вдоль берега Приморья</h2>
-<div class="kv"><b class="n">≈660 км</b></div>
-<p>Владивосток, Находка, залив Преображение, Ольга и Терней. Каждый вечер база на берегу, на длинных днях встреча с сопровождением.</p>
-<img class="m" src="data/maps/route-terney.webp" alt="Маршрут до Тернея на карте" loading="lazy">
-<small>Карта из ваших скриншотов. Трек в файл GPX пока не выгружен.</small>
-</section>
-
-<section class="s" data-t="2 · день 1">
-<p class="tag">Терней · день 1</p>
-<h2>Тавричанка — залив Находка, Волчанец</h2>
-<div class="kv"><b class="n">≈138</b><span>км · ≈80 л на гидроцикл</span></div>
-<div class="box">Через Босфор Восточный, дальше вдоль берега до подхода к Находке. Ночь: база «Ольга» или «Янтарная» (Волчанец, Перевозная).</div>
-<p><span class="new">ХВАТАЕТ ТОПЛИВА</span></p>
-</section>
-
-<section class="s" data-t="2 · день 2">
-<p class="tag">Терней · день 2</p>
-<h2>Находка — залив Преображение</h2>
-<div class="kv"><b class="n">≈116</b><span>км · ≈67 л на гидроцикл</span></div>
-<div class="box">Проход мыса Поворотного, затем северо-восток к Преображению. Ночь: «Жемчужина Преображения» или «Заповедное», курорт «Бухта Петрова».</div>
-<p><span class="new">ХВАТАЕТ ТОПЛИВА</span></p>
-</section>
-
-<section class="s" data-t="2 · день 3">
-<p class="tag">Терней · день 3</p>
-<h2>Преображение — Ольга, мыс Балюзек</h2>
-<div class="kv"><b class="n">≈185</b><span>км · ≈108 л на гидроцикл</span></div>
-<div class="box">Самый длинный прямой переход. Ночь: база «Мыс Балюзек» или «Песчаная».</div>
-<div class="pt"><h3>Нужна встреча с сопровождением</h3>Примерно на 121-м км заправка из канистр, иначе запас ниже резерва.</div>
-</section>
-
-<section class="s" data-t="2 · день 4">
-<p class="tag">Терней · день 4</p>
-<h2>Ольга — Терней</h2>
-<div class="kv"><b class="n">≈224</b><span>км · ≈130 л на гидроцикл</span></div>
-<div class="box">Финиш в Тернее, гостиница «Терней» на Комсомольской, 13.</div>
-<div class="pt"><h3>Нужна встреча с сопровождением</h3>Самый тяжёлый день: заправка из канистр в пути и запасная точка выхода на берег.</div>
-</section>
-
-<section class="s light" data-t="Топливо">
-<p class="tag">Топливо и сопровождение</p>
-<h2>Расчёт на два гидроцикла</h2>
-<div class="box"><div class="kv"><b class="n">110 л</b><span>бак 70 + 2 канистры по 20</span></div>
-<div class="kv"><b class="n">≈152 км</b><span>безопасный пробег при расходе 58 л/100 км и резерве 20 %</span></div></div>
-<table><tr><th>Маршрут</th><th>На 1 ски</th><th>На 2 ски</th></tr>
-<tr><td>Терней, 4 дня</td><td>≈385 л</td><td>≈770 л</td></tr>
-<tr><td>Хасан, 4 дня плавания</td><td>≈345 л</td><td>≈690 л</td></tr></table>
-<p style="margin-top:10px"><small>В приложении можно менять число гидроциклов, бак, канистры, расход и погоду. Откройте модули «Маршрут: 9-й вал — Терней» и «Хасан: 4 дня плавания».</small></p>
-</section>
-
-<section class="s" data-t="Базы">
-<p class="tag">Базы</p>
-<h2>Где ночуем</h2>
-<div class="box"><h3>БО Тавричанка, 9-й вал</h3>Устье реки Раздольной, 7 номеров на двух человек, площадка для посадки на гидроциклы, старт и финиш.</div>
-<div class="box"><h3>БО Джугди, бухта Алеут</h3>Мыс Лукина, глэмпинг у моря. Две ночи между выходами в Хасанский район.</div>
-<div class="box"><h3>Побережье до Тернея</h3>Волчанец, Преображение, мыс Балюзек, Терней. Список баз с оценками 2ГИС в модуле маршрута. Места на муринге и причалы нужно подтвердить звонком.</div>
-</section>
-
-<section class="s" data-t="Погода">
-<p class="tag">Погода и безопасность</p>
-<h2>План зависит от ветра и волны</h2>
-<div class="box">Маршрут и расписание предварительные. Главный инструктор меняет день выхода и длину круга с учётом ветра, волны и уровня группы.</div>
-<div class="box"><h3>Три режима в приложении</h3><ul><li>Хорошая: полный круг</li><li>Свежий ветер: укороченные дни</li><li>Шторм: день на базе, топливо не расходуется</li></ul></div>
-<div class="box"><h3>Заповедные зоны</h3>Пропуска есть. Обходы заповедных акваторий рассчитаны в модуле маршрута.</div>
-</section>
-
-<section class="s" data-t="Гастрономия">
-<p class="tag">#ВКУС_ПРИМОРЬЯ</p>
-<h2>Гастрономия входит в маршрут</h2>
-<p>Завтрак и ужин в ресторане на берегу, обед всегда на воде.</p>
-<div class="box"><ul><li>Морской ёж и икра морского ежа</li><li>Камчатский краб, устрицы</li><li>Гребешок, спизула, трепанг</li></ul></div>
-<div class="box"><h3>Для Тернея</h3>Меню по ночёвкам составляем после подтверждения баз и ресторанов. Пока без обещаний.</div>
-</section>
-
-<section class="s light" data-t="Техника">
-<p class="tag">Техника</p>
-<h2>Sea-Doo и техподдержка</h2>
-<div class="box">В 2026 году: BRP Sea-Doo GTX 170 MY26, двигатель Rotax 1630 ACE 170, система iDF, iBR, корпус ST3.</div>
-<div class="box"><b>Модель на сезон 2027 уточняется.</b> Впишите её после решения по парку.</div>
-<div class="box">Сервис в городе: официальный дилерский центр BRP Владивосток: диагностика, регламентное обслуживание и оперативный ремонт.</div>
-<div class="box"><b>Права.</b> Нужна категория прав на гидроцикл. Проверьте наличие до бронирования.</div>
-</section>
-
-<section class="s" data-t="Даты и цены">
-<p class="tag">Даты и цены</p>
-<h2>Сезон 2027: уточняются</h2>
-<div class="box">Даты заездов и цены 2027 года не утверждены. Для справки, в 2026 было 22 заезда с 16.05 по 17.10 и четыре ценовых периода.</div>
-<table>
-<tr><th>2026, пилот</th><th>от</th></tr>
-<tr><td>Начало мая, конец сентября</td><td>290 000 ₽</td></tr>
-<tr><td>Июнь</td><td>326 000 ₽</td></tr>
-<tr><td>Июль, август (высокий сезон)</td><td>351 000 ₽</td></tr>
-<tr><td>Конец августа, начало сентября</td><td>376 800 ₽</td></tr></table>
-<p style="margin-top:8px"><small>Цена 2026, раннее бронирование до 15.03. Пассажир в 2026: от 114 000 ₽. Новый маршрут на Терней в цену пока не включён.</small></p>
-<div class="box">Аванс в 2026 был 70 %, остаток 30 % по прибытии. Гарантийный депозит 200 000 ₽ наличными.</div>
-</section>
-
-<section class="s" data-t="Что входит">
-<p class="tag">Условия 2026, для сверки</p>
-<h2>Что входит</h2>
-<div class="box"><ul><li>Проживание, питание на базах, обед на маршруте</li><li>Дни на гидроцикле с гидами и инструкторами</li><li>Гидроцикл и неопреновый жилет, ГСМ</li><li>Медстраховка до 2 000 000 ₽</li><li>Трансфер аэропорт — база — аэропорт</li><li>Сертификат и сувениры</li></ul></div>
-<h2 style="margin-top:14px">Что не входит</h2>
-<div class="box"><ul><li>Перелёт во Владивосток</li><li>Индивидуальный трансфер: 12 000–18 000 ₽ в одну сторону</li><li>Алкоголь, личные расходы, дополнительные экскурсии</li><li>Расширенная страховка</li></ul></div>
-<small>Для Тернея условия нужно пересмотреть: трансфер из Тернея и сопровождение.</small>
-</section>
-
-<section class="s" data-t="Экология">
-<p class="tag">Экология</p>
-<h2>Зелёная повестка</h2>
-<div class="box">Не оставляем мусор на берегу и в море, не используем одноразовое там, где можно без него. Сети, пластик и упаковку, которые встречаем в пути, забираем с собой.</div>
-<p>Мы не читаем лекций, мы показываем пример.</p>
-</section>
-
-<section class="s red" data-t="Контакты">
-<p class="tag" style="color:#ffd5d8">Контакты</p>
-<h2>SDK Vladivostok</h2>
-<div class="box" style="background:rgba(255,255,255,.18)"><b>Константин Вениаминович Волошин</b><br>главный инструктор<br>+7 924 890-9000</div>
-<div class="box" style="background:rgba(255,255,255,.18)"><b>Максим Вячеславович Ермак</b><br>+7 963 830-59-53</div>
-<small>Контакты из презентации 2026 года. Проверьте актуальность на сезон 2027. Время камчатское, МСК +9, UTC+11.</small>
-</section>
-
+<section class="s blue cover" data-t="Обложка"><div class="in"><img class="ph big" src="data/sdk27/p000.webp" alt="Гидроциклы в море" loading="lazy"><div class="logo">SDK <small>VLADIVOSTOK</small></div><h1>SEADOOKING</h1><div class="sub2">Морская экспедиция<br>залив Петра Великого и берег до Тернея</div><div class="tags">#перезагрузка_2027<br>#УВИДИМ_ПРОЙДЕМ</div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Идея"><div class="in"><h2>Увидеть. Пройти. Почувствовать.</h2><div class="g2"><img class="ph" src="data/sdk27/p003.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p004.webp" alt="" loading="lazy"></div><div class="c "><p>Экспедиция на гидроциклах по морю с комфортом: острова, мысы и заповедные акватории Приморья с воды.</p></div><div class="c "><h3>Каждый день</h3><p>Завтрак и ужин на берегу, обед на воде. Маршрут идёт по нитке под руководством гидов.</p></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Куда идём"><div class="in"><h2>#УВИДИМ_ПРОЙДЕМ</h2><div class="g2"><img class="ph" src="data/sdk27/p005.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p006.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p007.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p008.webp" alt="" loading="lazy"></div><div class="c "><ul><li>Залив Посьета</li><li>Амурский залив</li><li>Остров Фуругельма</li><li>Острова Императрицы Евгении</li></ul></div><div class="c red"><h3>Сезон 2027</h3><p>Два маршрута: залив Петра Великого и новый маршрут вдоль берега до Тернея.</p></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Два маршрута"><div class="in"><h2>Два маршрута сезона</h2><img class="ph wide" src="data/sdk27/p005.webp" alt="" loading="lazy"><div class="c "><h3>Маршрут 1 · залив Петра Великого</h3><p>8 дней программы, 4 дня на воде. Тавричанка — остров Русский — Джугди — Хасан — Тавричанка.</p></div><img class="ph wide" src="data/sdk27/p049.webp" alt="" loading="lazy"><div class="c r"><h3>НОВЫЙ · 9-й вал — Терней</h3><p>4 дня вдоль берега Приморья. Ночёвки: Находка (Волчанец), Преображение, Ольга (мыс Балюзек), Терней.</p></div></div><div class="wv"></div></section>
+<section class="s white" data-t="База"><div class="in"><h2>#БО_ТАВРИЧАНКА</h2><div class="sub">#ЭКСПЕДИЦИОННАЯ_ПЛОЩАДКА</div><img class="ph wide" src="data/sdk27/p020.webp" alt="" loading="lazy"><div class="c "><p>База на побережье Амурского залива в устье реки Раздольной (Суйфун). Выход к морю, 7 номеров на двух человек.</p><p>Брусчатая площадка с выходом к воде для посадки на гидроциклы и инструктажа. Старт и финиш экспедиции.</p></div><div class="g3"><img class="ph" src="data/sdk27/p021.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p022.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p024.webp" alt="" loading="lazy"></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Джугди"><div class="in"><h2>#БО_ДЖУГДИ</h2><img class="ph wide" src="data/sdk27/p035.webp" alt="" loading="lazy"><div class="c "><p>Мыс Лукина, бухта Алеут. Дом группы на берегу моря на 3–5 день: отдых между морскими выходами, ужин и подготовка к новому дню на гидроциклах.</p></div><img class="ph wide" src="data/sdk27/p034.webp" alt="" loading="lazy"></div><div class="wv"></div></section>
+<section class="s white" data-t="8 дней"><div class="in"><h2>Маршрут 1: восемь дней</h2><div class="c "><table><tr><td><b>День 1</b></td><td>Прибытие, база Тавричанка, инструктаж, приветственный ужин</td></tr><tr><td><b>День 2</b></td><td>Остров Русский и вечерний Владивосток с воды</td></tr><tr><td><b>День 3</b></td><td>Переход к заливу Посьета, БО Джугди</td></tr><tr><td><b>День 4</b></td><td>Самая южная точка России, остров Фуругельма</td></tr><tr><td><b>День 5</b></td><td>Финальная дуга, возвращение в Тавричанку</td></tr><tr><td><b>Дни 6–7</b></td><td>Резервные: погода или береговая программа</td></tr><tr><td><b>День 8</b></td><td>Отъезд, выезд с базы в 10:00</td></tr></table></div><img class="ph wide" src="data/sdk27/p038.webp" alt="" loading="lazy"></div><div class="wv"></div></section>
+<section class="s white" data-t="День 2"><div class="in"><h2>ДЕНЬ 2</h2><div class="c "><p><b>Остров Русский и вечерний Владивосток с воды</b></p><div class="kv"><div><span>Протяженность по программе 2026</span><b>около 120 км</b></div><div><span>По записанному треку</span><b>119 км, 5 ч 19 мин (27.06.2026)</b></div></div><p>Старт и финиш: БО Тавричанка. Завтрак 07:30, инструктаж 08:30, выход на воду 09:00.</p></div><div class="g2"><img class="ph" src="data/sdk27/p038.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p004.webp" alt="" loading="lazy"></div><div class="c r"><h3>Ключевые точки</h3><ul><li>Токаревский маяк, пролив Босфор Восточный</li><li>Бухта Золотой Рог, вечерний Владивосток с воды</li><li>Мысы Вятлина и Тобизина, бухты Рында и Новик</li><li>Острова Шкота и Святой Елены</li></ul></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="День 3"><div class="in"><h2>ДЕНЬ 3</h2><div class="c "><p><b>Экспедиционный переход к заливу Посьета по нитке островов Императрицы Евгении</b></p><div class="kv"><div><span>Протяженность по программе 2026</span><b>около 170 км</b></div><div><span>По записанному треку</span><b>139 км, 6 ч 07 мин (Тавричанка — Джугди, 04.09.2026)</b></div></div><p>Финиш: мыс Лукина, бухта Алеут. Размещение: БО Джугди, 2 ночи.</p></div><div class="g2"><img class="ph" src="data/sdk27/p034.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p036.webp" alt="" loading="lazy"></div><div class="c r"><h3>Ключевые точки</h3><ul><li>Пролив Старка, острова внешней гряды</li><li>Остров Рикорда, заповедная зона острова Стенина</li><li>Полуостров Гамова, заливы Китовый и Посьета</li><li>Бухта Алеут и мыс Лукина</li></ul></div></div><div class="wv"></div></section>
+<section class="s white" data-t="День 4"><div class="in"><h2>ДЕНЬ 4</h2><div class="c "><p><b>Самая южная точка России. Остров Фуругельма и граница эпох</b></p><div class="kv"><div><span>Протяженность по программе 2026</span><b>около 180 км</b></div></div><p>Старт 08:00 завтрак, выход на воду 09:00. Финиш: мыс Лукина, бухта Алеут.</p></div><div class="g2"><img class="ph" src="data/sdk27/p007.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p047.webp" alt="" loading="lazy"></div><div class="c r"><h3>Ключевые точки</h3><ul><li>Полуостров Краббе, западный участок Дальневосточного морского заповедника</li><li>Бухты Миноносок и Экспедиции</li><li>Остров Фуругельма, птичьи базары и животный мир</li><li>Подводный мир</li></ul></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="День 5"><div class="in"><h2>ДЕНЬ 5</h2><div class="c "><p><b>Финальная дуга маршрута. Возвращение в Тавричанку</b></p><div class="kv"><div><span>Протяженность по программе 2026</span><b>около 180 км</b></div><div><span>По записанному треку</span><b>177 км, 7 ч 47 мин (Джугди — Тавричанка, 06.09.2026)</b></div></div><p>Финиш: дельта реки Суйфун (Раздольная). Размещение: БО Тавричанка.</p></div><div class="g2"><img class="ph" src="data/sdk27/p037.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p044.webp" alt="" loading="lazy"></div><div class="c r"><h3>Ключевые точки</h3><ul><li>Мыс Гамова и маяк Гамова</li><li>Бухта Витязь, замок Янковского</li><li>Бухта Орлинка (Тёплая) и Тишина, кекуры Бакланьи и арка «Штаны»</li><li>Остров Антипенко, кекур Колонна, дельта реки Раздольной</li></ul></div></div><div class="wv"></div></section>
+<section class="s white" data-t="Треки"><div class="in"><h2>Записанные треки 2026</h2><div class="c "><table><tr><th>Трек</th><th>Дата</th><th>Км</th><th>Время</th></tr><tr><td>Золотой Рог, Владивосток, день 1</td><td>27.06</td><td>119</td><td>5 ч 19 мин</td></tr><tr><td>День 1: Тавричанка — Джугди</td><td>04.09</td><td>139</td><td>6 ч 07 мин</td></tr><tr><td>День 3: Джугди — Тавричанка</td><td>06.09</td><td>177</td><td>7 ч 47 мин</td></tr></table></div><img class="ph map" src="data/maps/c-trk-russky.webp" alt="Трек: круг острова Русский" loading="lazy"><img class="ph map" src="data/maps/c-trk-tavr-jugdi.webp" alt="Трек: Тавричанка — Джугди" loading="lazy"><img class="ph map" src="data/maps/c-trk-jugdi-tavr.webp" alt="Трек: Джугди — Тавричанка" loading="lazy"></div><div class="wv"></div></section>
+<section class="s blue" data-t="Терней · новый"><div class="in"><h2>9-й вал — Терней</h2><div class="new">НОВЫЙ МАРШРУТ 2027</div><img class="ph wide" src="data/sdk27/p046.webp" alt="" loading="lazy"><div class="c r"><p>Четыре дня вдоль восточного берега Приморья: Находка, залив Преображение, Ольга, Терней. Ночёвки на береговых базах, по берегу идёт сопровождение с канистрами.</p></div><img class="ph wide" src="data/sdk27/p049.webp" alt="" loading="lazy"></div><div class="wv"></div></section>
+<section class="s white" data-t="Терней по дням"><div class="in"><h2>Терней по дням</h2><div class="c "><table><tr><td><b>День 1</b></td><td>9-й вал — залив Находка, Волчанец. Проход Босфора Восточного</td></tr><tr><td><b>День 2</b></td><td>Находка — залив Преображение. Проход мыса Поворотного</td></tr><tr><td><b>День 3</b></td><td>Преображение — Ольга, район мыса Балюзек</td></tr><tr><td><b>День 4</b></td><td>Ольга — Терней</td></tr></table><p><small>Расстояния и время по дням будут указаны после записи трека маршрута.</small></p></div><div class="c "><h3>Координаты точек</h3><table><tr><td>Преображение</td><td>42°53′ с. ш., 133°53′ в. д.</td></tr><tr><td>Ольга</td><td>43,744° с. ш., 135,285° в. д.</td></tr><tr><td>Терней</td><td>45,050° с. ш., 136,614° в. д.</td></tr><tr><td>Мыс Поворотный</td><td>42,674° с. ш., 133,042° в. д.</td></tr><tr><td>Босфор Восточный</td><td>43,084° с. ш., 131,855° в. д.</td></tr></table></div><div class="g2"><img class="ph map" src="data/maps/c-north.webp" alt="" loading="lazy"><img class="ph map" src="data/maps/c-terney.webp" alt="" loading="lazy"></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Базы"><div class="in"><h2>Где ночуем по пути</h2><div class="c "><h3>Данные 2ГИС</h3><ul><li><b>База «Ольга»</b>, Волчанец: до моря около 100 м, охраняемая стоянка, баня</li><li><b>«Янтарная»</b>, Перевозная: оценка 5,0 (54), от 1500 ₽</li><li><b>«Жемчужина Преображения»</b>: до берега менее 50 м, парковка</li><li><b>«Бухта Петрова»</b>, с. Заповедный: оценка 4,9 (212), от 6800 ₽</li><li><b>База «Мыс Балюзек»</b>: от 2500 ₽, 50 м до берега</li><li><b>Гостиница «Терней»</b>, Комсомольская, 13: оценка 4,6 (49), от 1000 ₽</li></ul></div><div class="c r"><h3>Проверить</h3><p>Подход с воды, место высадки и стоянку гидроциклов нужно подтвердить на каждой базе.</p></div></div><div class="wv"></div></section>
+<section class="s white" data-t="Достопримечательности"><div class="in"><h2>Что увидеть по пути</h2><div class="g2"><img class="ph" src="data/sdk27/p036.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p045.webp" alt="" loading="lazy"></div><div class="c "><ul><li>Парк Драконов</li><li>Бухта Петрова и остров с тисовой рощей</li><li>Бухта Тачингоуза</li><li>Маяк Балюзек</li><li>Мыс Четырёх Скал</li><li>Бухта Дубовая</li><li>Маяк Рудный</li></ul><p><small>Источник: gora-club.ru. Доступ в охраняемые места по разрешению.</small></p></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Топливо"><div class="in"><h2>Топливо и сопровождение</h2><div class="c "><div class="kv"><div><span>Бак гидроцикла</span><b>70 л</b></div><div><span>Канистры</span><b>2 × 20 л</b></div><div><span>Всего на борту</span><b>110 л</b></div></div></div><div class="c "><h3>Наблюдение</h3><p>90 л топлива на 150–160 км пути. Это около 56–60 л на 100 км.</p></div><div class="c r"><p>Сопровождение идёт по берегу и заправляет гидроциклы каждый вечер. Топливо рассчитывается на любое число гидроциклов в группе. Полный бак не опустошается: всегда остаётся резерв.</p></div></div><div class="wv"></div></section>
+<section class="s white" data-t="Гастрономия"><div class="in"><h2>#ВКУС_ПРИМОРЬЯ</h2><div class="g3"><img class="ph" src="data/sdk27/p013.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p015.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p009.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p010.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p014.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p012.webp" alt="" loading="lazy"></div><div class="c "><p>Гастрономия встроена в маршрут: завтрак и ужин в ресторане на берегу, обед всегда на воде.</p><p>Икра морского ежа, камчатский краб, устрицы, гребешок, спизула, трепанг.</p></div><img class="ph wide" src="data/sdk27/p043.webp" alt="" loading="lazy"></div><div class="wv"></div></section>
+<section class="s blue" data-t="Техника"><div class="in"><h2>#BRP_SEADOO</h2><img class="ph wide" src="data/sdk27/p019.webp" alt="" loading="lazy"><div class="c "><h3>2026</h3><p>BRP Sea-Doo GTX 170 MY26. Двигатель Rotax 1630 ACE 170, системы iDF, iBR, VT, корпус ST3.</p></div><div class="c r"><h3>Сезон 2027</h3><p>Модель на 2027 год будет указана после решения по парку.</p></div><div class="c "><h3>Техподдержка</h3><p>Официальный дилерский центр BRP Владивосток: диагностика, регламентное обслуживание и оперативный ремонт Sea-Doo в сезон.</p></div></div><div class="wv"></div></section>
+<section class="s white" data-t="Инструкторы"><div class="in"><h2>#НАШИ_ИНСТРУКТОРЫ</h2><img class="ph wide" src="data/sdk27/p018.webp" alt="" loading="lazy"><div class="c "><h3>Константин Волошин</h3><p>Главный инструктор. План каждого дня составляется с учётом ветра, волны и уровня группы.</p></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Резерв"><div class="in"><h2>Дни 6–7: резервные</h2><div class="c "><p>Береговая программа и дополнительные активности. Дни служат важным элементом безопасности и гибкости экспедиции.</p><p>Морские маршруты зависят от погоды: волнение, туман и ветер могут сдвинуть день выхода. Поэтому заранее бронируется окно на три ночи в БО Джугди.</p></div><div class="g2"><img class="ph" src="data/sdk27/p038.webp" alt="" loading="lazy"><img class="ph" src="data/sdk27/p040.webp" alt="" loading="lazy"></div><div class="c r"><h3>День 8</h3><p>Отъезд. Выезд с БО Тавричанка в 10:00.</p></div></div><div class="wv"></div></section>
+<section class="s white" data-t="Даты и цены"><div class="in"><h2>#ДАТЫ_И_ЦЕНЫ</h2><div class="c r"><h3>Сезон 2027</h3><p>Даты заездов и цены 2027 года будут указаны после утверждения.</p></div><div class="c "><h3>Для справки: 2026</h3><p>22 заезда с 16.05 по 17.10, высокий сезон с 11.07 по 29.08. Цена за пилота, раннее бронирование до 15.03 / до 15.04 / в сезон, руб.</p><div class="sc"><table><tr><th>Период</th><th>до 15/03</th><th>до 15/04</th><th>в сезон</th></tr><tr><td>16.05–13.06</td><td>290 000</td><td>307 000</td><td>323 000</td></tr><tr><td>13.06–11.07</td><td>326 000</td><td>334 000</td><td>351 000</td></tr><tr><td>11.07–29.08</td><td>351 000</td><td>371 000</td><td>390 000</td></tr><tr><td>29.08–12.09</td><td>376 800</td><td>396 800</td><td>415 800</td></tr><tr><td>12.09–17.10</td><td>290 000</td><td>307 000</td><td>324 000</td></tr></table></div><p>Пассажир в 2026: от 114 000 до 174 800 руб. в зависимости от периода.</p></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Условия"><div class="in"><h2>Условия</h2><div class="c "><h3>Что входит (2026)</h3><ul><li>8 дней в Приморье с учётом дней прилёта и вылета</li><li>4 дня на гидроцикле с гидами и инструкторами</li><li>Проживание на БО Джугди и Тавричанка, питание на базах, ланч на маршруте</li><li>Гидроцикл Sea-Doo GTX 170 MY26, неопреновый жилет, ГСМ</li><li>Медицинская страховка до 2 000 000 руб.</li><li>Трансфер аэропорт — база — аэропорт</li><li>Сертификат и сувениры</li></ul></div><div class="c r"><h3>Что не входит</h3><ul><li>Авиаперелёт до Владивостока</li><li>Индивидуальный трансфер, 12 000–18 000 руб. в одну сторону</li><li>Алкоголь, личные расходы, дополнительные экскурсии</li></ul></div><div class="c "><h3>Оплата (2026)</h3><p>Аванс 70 % при бронировании, 30 % по прибытии. Гарантийный депозит 200 000 руб. наличными.</p></div></div><div class="wv"></div></section>
+<section class="s white" data-t="Экология"><div class="in"><h2>Экология и ответственность</h2><img class="ph wide" src="data/sdk27/p045.webp" alt="" loading="lazy"><div class="c "><h3>Зелёная повестка</h3><p>Мы отказываемся от одноразовых материалов там, где это возможно. Мусор не оставляем на берегу и в море, пластик и сети забираем с собой.</p></div><div class="c r"><p>Мы не читаем лекций и не навязываем правила. Мы показываем пример.</p></div></div><div class="wv"></div></section>
+<section class="s blue" data-t="Контакты"><div class="in"><h2>Контакты</h2><img class="ph wide" src="data/sdk27/p048.webp" alt="" loading="lazy"><div class="c "><h3>Волошин Константин Вениаминович</h3><p>+7 924 890-9000<br>Konstantin.v.voloshin@gmail.com</p></div><div class="c "><h3>Ермак Максим Вячеславович</h3><p>+7 963 830-59-53</p></div><p><small>Контакты из презентации 2026 года. Время камчатское, МСК +9, UTC+11.</small></p></div><div class="wv"></div></section>
 </div>
 <div id="bar"><button id="pv" aria-label="Назад">‹</button><div id="cnt"></div><button id="nx" aria-label="Вперёд">›</button></div>
 <script>
@@ -261,5 +79,4 @@ document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(cur()
 window.addEventListener('resize',function(){d.scrollTo({left:cur()*d.clientWidth})});
 upd();
 })();
-</script>
-</body></html>
+</script></body></html>
