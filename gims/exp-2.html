@@ -30,11 +30,22 @@ small{color:var(--mut)}
 <label>Объём канистры, л<input id="cv" type="number" value="20"></label>
 <label>Расход, л/100 км<input id="rate" type="number" value="58"></label>
 <label>Резерв, %<input id="res" type="number" value="20"></label>
-<label>Скорость, км/ч<input id="spd" type="number" value="50"></label>
+<label>Средняя скорость за день, км/ч<input id="spd" type="number" value="23"></label>
 <label>Погода<select id="wx" style="width:100%;min-height:44px;font:inherit"><option value="0">хорошая</option><option value="1">свежий ветер</option><option value="2">шторм</option></select></label>
 <label>Сопровождение<select id="esc" style="width:100%;min-height:44px;font:inherit"><option value="1">есть</option><option value="0">нет</option></select></label>
 </div></div>
 <div class="card"><h2>Дни</h2><p class="sub">От погоды маршрут меняется. Выберите погоду в параметрах: для свежего ветра стоит укороченный вариант, при шторме выход не рекомендуется. Расстояния для каждого варианта можно поправить.</p><div id="days"></div></div>
+<div class="card"><h2>Фактические треки 2026</h2><p class="sub">Три дня, записанные в навигаторе. Километры в расчёте выше взяты из них. Средняя скорость за день около 23 км/ч с остановками, поэтому в параметрах стоит 23, а не крейсерские 50.</p>
+<div class="sc"><table class="t"><tr><th>Трек</th><th>Дата</th><th>Км</th><th>Время</th><th>Средняя</th></tr>
+<tr><td>Золотой Рог, Владивосток, день 1 (круг острова Русский)</td><td>27.06</td><td>119</td><td>5 ч 19 мин</td><td>22,4 км/ч</td></tr>
+<tr><td>День 1: Тавричанка — Джугди</td><td>04.09</td><td>139</td><td>6 ч 07 мин</td><td>22,7 км/ч</td></tr>
+<tr><td>День 3: Джугди — Тавричанка</td><td>06.09</td><td>177</td><td>7 ч 47 мин</td><td>22,7 км/ч</td></tr></table></div>
+<small>Расход топлива по этим трекам не записан. При 58 л/100 км день 177 км съедает ≈103 л из 110, резерв почти нулевой: нужна дозаправка или короче маршрут.</small>
+<div style="display:grid;gap:10px;margin-top:10px">
+<figure style="margin:0"><a href="data/maps/track-russky.webp" target="_blank"><img src="data/maps/track-russky.webp" alt="Трек: круг острова Русский, 119 км" loading="lazy" style="width:100%;border-radius:8px"></a></figure>
+<figure style="margin:0"><a href="data/maps/track-tavrichanka-jugdi.webp" target="_blank"><img src="data/maps/track-tavrichanka-jugdi.webp" alt="Трек: Тавричанка — Джугди, 139 км" loading="lazy" style="width:100%;border-radius:8px"></a></figure>
+<figure style="margin:0"><a href="data/maps/track-jugdi-tavrichanka.webp" target="_blank"><img src="data/maps/track-jugdi-tavrichanka.webp" alt="Трек: Джугди — Тавричанка, 177 км" loading="lazy" style="width:100%;border-radius:8px"></a></figure>
+</div></div>
 <div class="card"><h2>Ваш план по дням</h2><p class="sub">Страницы из вашего PDF. Нажмите, чтобы открыть крупнее.</p><div style="display:grid;gap:10px">
 <figure style="margin:0"><a href="data/maps/plan-day2.webp" target="_blank"><img src="data/maps/plan-day2.webp" alt="Плавание I: круг острова Русский" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание I: Золотой Рог, Босфор Восточный, мыс Вятлина, Тобизина, остров Шкота, бухты Рында и Новик, остров Святой Елены.</small></figcaption></figure>
 <figure style="margin:0"><a href="data/maps/plan-day3.webp" target="_blank"><img src="data/maps/plan-day3.webp" alt="Плавание II: на юг к Джугди" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание II: пролив Старка, остров Рикорда, Стенина, острова внешней гряды, архипелаг Римского-Корсакова, мыс Гамова, залив Китовый, Джугди. На врезке место для стоянки гидроциклов на муринге.</small></figcaption></figure>
@@ -87,10 +98,10 @@ small{color:var(--mut)}
 </ol></div>
 <script>
 var L=[
-["Плавание I (день 2): Золотой Рог, Босфор Восточный, круг острова Русский",120,70,"Свежий ветер: идти внутри Амурского залива и по Босфору Восточному, на открытый юг и запад Русского не выходить."],
-["Плавание II (день 3): Старка, Рикорда, Стенина, Римского-Корсакова, Гамова, Джугди",133,125,"Свежий ветер: идти по защищённой стороне между островами и материком, острова внешней гряды не обходить."],
+["Плавание I (день 2): Золотой Рог, Босфор Восточный, круг острова Русский",119,70,"Свежий ветер: идти внутри Амурского залива и по Босфору Восточному, на открытый юг и запад Русского не выходить."],
+["Плавание II (день 3): Старка, Рикорда, Стенина, Римского-Корсакова, Гамова, Джугди",139,125,"Свежий ветер: идти по защищённой стороне между островами и материком, острова внешней гряды не обходить."],
 ["Плавание III (день 4): Джугди, бухта Экспедиции, Краббе, Фуругельма, Миноносок, Джугди",160,70,"Свежий ветер: остаться в заливе Посьета (Экспедиции, Рейд Паллада, Краббе, Новгородская), без Фуругельмы и Славянского залива."],
-["Плавание IV (день 5): Джугди, Витязь, Гамова, Штаны, Бакланьи, Колонна, Антипенко, Тавричанка",140,135,"Свежий ветер: вдоль берега, без захода на острова."]
+["Плавание IV (день 5): Джугди, Витязь, Гамова, Штаны, Бакланьи, Колонна, Антипенко, Тавричанка",177,135,"Свежий ветер: вдоль берега, без захода на острова."]
 ];
 var KEY='exp2';var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 function v(id){return parseFloat(document.getElementById(id).value)||0}
