@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Хасан: Джугди и круг по Хасану</title>
+<title>Хасан: 4 дня плавания</title>
 <meta name="claude:search" content="Расчёт топлива и дальности для двух дней на гидроциклах от 9-го вала до базы Джугди и от Джугди до Хасана, плюс день катания по Хасанскому району. Редактируемые расстояния, запас хода, список интересных мест.">
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--fg:#0e1b2e;--mut:#5a6b85;--line:#d4dcea;--blue:#0b4aa8;--red:#c1121f;--ok:#0d7a3d;--warn:#b25e00;--okbg:#e2f5ea;--warnbg:#fff1dc;--badbg:#fde4e4}
@@ -20,8 +20,8 @@ label{display:block;font-size:.85rem;color:var(--mut);min-width:0}input{width:10
 .t{width:100%;border-collapse:collapse;font-size:.92rem}.t th,.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.sc{overflow-x:auto}
 small{color:var(--mut)}
 </style></head><body>
-<h1>9-й вал, Джугди, Хасан</h1>
-<p class="sub">День 1: 9-й вал — Джугди (бухта Алиут). День 2: выход из Джугди, катание по Хасанскому району и возвращение. Ночёвка и там, и там на базе Джугди.</p>
+<h1>Тавричанка, Джугди, Хасан: 4 дня плавания</h1>
+<p class="sub">Ваш план из PDF: 5 дней, из них четыре плавания. Старт и финиш на базе Тавричанка (9-й вал).</p>
 <div class="card warn"><b>Расстояния оценочные.</b> Расстояния посчитаны по координатам из открытых источников (таблица ниже) с запасом 10% на изгибы берега. Координат самой базы Джугди нет ни в одном источнике, поэтому я взяла порт Зарубино рядом с ней, погрешность несколько километров. Свои цифры можно вписать в поля. Пропуска в заповедник у вас есть. Хасан приграничная зона, держите пропуска при себе.</div>
 <div class="card"><h2>Параметры</h2><div class="g">
 <label>Гидроциклов, шт<input id="nj" type="number" value="2"></label>
@@ -34,6 +34,13 @@ small{color:var(--mut)}
 <label>Сопровождение<select id="esc" style="width:100%;min-height:44px;font:inherit"><option value="1">есть</option><option value="0">нет</option></select></label>
 </div></div>
 <div class="card"><h2>Дни</h2><div id="days"></div></div>
+<div class="card"><h2>Ваш план по дням</h2><p class="sub">Страницы из вашего PDF. Нажмите, чтобы открыть крупнее.</p><div style="display:grid;gap:10px">
+<figure style="margin:0"><a href="data/maps/plan-day2.webp" target="_blank"><img src="data/maps/plan-day2.webp" alt="Плавание I: круг острова Русский" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание I: Золотой Рог, Босфор Восточный, мыс Вятлина, Тобизина, остров Шкота, бухты Рында и Новик, остров Святой Елены.</small></figcaption></figure>
+<figure style="margin:0"><a href="data/maps/plan-day3.webp" target="_blank"><img src="data/maps/plan-day3.webp" alt="Плавание II: на юг к Джугди" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание II: пролив Старка, остров Рикорда, Стенина, острова внешней гряды, архипелаг Римского-Корсакова, мыс Гамова, залив Китовый, Джугди. На врезке место для стоянки гидроциклов на муринге.</small></figcaption></figure>
+<figure style="margin:0"><a href="data/maps/plan-day4.webp" target="_blank"><img src="data/maps/plan-day4.webp" alt="Плавание III: Хасанский район" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание III: бухта Экспедиции, полуостров Краббе, Фуругельма, Славянский залив и бухта Миноносок.</small></figcaption></figure>
+<figure style="margin:0"><a href="data/maps/plan-day5.webp" target="_blank"><img src="data/maps/plan-day5.webp" alt="Плавание IV: обратно на базу Тавричанка" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание IV: бухта Витязь и замок Яньковского, мыс Гамова, Орлинка, Штаны, Бакланьи кекуры, Колонна, остров Антипенко, база Тавричанка.</small></figcaption></figure>
+</div></div>
+<div class="card warn"><b>Расстояния по дням оценочные.</b> Я считала их по вашим линиям на картах и координатам из таблицы ниже, с запасом 10%. Плавание III выходит самым длинным, около 160 км. Это больше безопасных 152 км (бак 70 л и две канистры по 20 л, расход 58 л/100 км, резерв 20%). Поэтому на третий день нужна дозаправка на маршруте или меньший круг. У плавания I на вашей карте не подписаны старт и финиш, поэтому 120 км это грубая оценка круга вокруг Русского. Поправьте в полях.</div>
 <div class="card"><h2>Точки расчёта</h2><div class="sc"><table class="t">
 <tr><th>Точка</th><th>Широта</th><th>Долгота</th><th>Откуда</th></tr>
 <tr><td>Старт 9-й вал</td><td>43,250</td><td>131,850</td><td>оценка по вашим трекам</td></tr>
@@ -44,8 +51,6 @@ small{color:var(--mut)}
 <tr><td>Остров Фуругельма</td><td>42,466</td><td>130,919</td><td>plantarium.ru</td></tr>
 <tr><td>Полуостров Гамова</td><td>42,584</td><td>131,196</td><td>plantarium.ru</td></tr>
 </table></div>
-<p><b>День 1.</b> 9-й вал — Попова — выход к Гамова — Джугди: по прямым около 121 км, с запасом на берег около 133 км.</p>
-<p><b>День 2.</b> Джугди — Краббе (15 км) — Фуругельма (16 км) — Гамова (26 км) — Джугди (11 км): около 68 км, с запасом около 75 км. До 120 км не хватает примерно 45 км. Их можно добавить заходом на восток к островам Астафьева и Римского-Корсакова или к полуострову Брюса. Координат этих точек в проверенных источниках я не нашла, поэтому в расчёте стоит 120 км, как вы просили.</p>
 <small>Работает расстояние по большому кругу между точками. Мелкие бухты и обход заповедных линий не учтены.</small></div>
 <div class="card"><h2>База Джугди и соседи по бухте</h2><div class="sc"><table class="t"><tr><th>База</th><th>Что известно</th></tr>
 <tr><td><b>Джугди</b> (мыс Лукина, бухта Алеут)</td><td>Глэмпинг, сезон с апреля по октябрь, баня с купелью, SUP, велопрокат, морские прогулки. Отзывов в каталоге пока нет. Сайт jugdiglamp.ru, телефон +7 908 449 30 22. Пирс и парковка не описаны.</td></tr>
@@ -80,7 +85,7 @@ small{color:var(--mut)}
 <li>Координаты бухты Алиут из навигатора.</li>
 </ol></div>
 <script>
-var L=[["День 1: 9-й вал — Джугди",133],["День 2: круг из Джугди по Хасанскому району и обратно",120]];
+var L=[["Плавание I (день 2): Золотой Рог, Босфор Восточный, круг острова Русский",120],["Плавание II (день 3): Старка, Рикорда, Стенина, Римского-Корсакова, Гамова, Джугди",133],["Плавание III (день 4): Джугди, бухта Экспедиции, Краббе, Фуругельма, Миноносок, Джугди",160],["Плавание IV (день 5): Джугди, Витязь, Гамова, Штаны, Бакланьи, Колонна, Антипенко, Тавричанка",140]];
 var KEY='exp2';var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 function v(id){return parseFloat(document.getElementById(id).value)||0}
 function render(){
@@ -90,7 +95,7 @@ function render(){
   if(km<=safe){cls='ok';txt='Топлива хватает'}else if(esc){cls='wr';txt='Нужна одна дозаправка у сопровождения, примерно через '+Math.round(safe*0.9)+' км'}else{cls='bad';txt='Не хватает'}
   h+='<div class="day"><h3>'+d[0]+'</h3><label>Расстояние за день, км<input type="number" data-i="'+i+'" value="'+km+'"></label>'
    +'<div class="row"><span>Время: '+hr.toFixed(1)+' ч</span><span>Топливо: '+lit.toFixed(0)+' л на один</span><span><b>На '+v('nj')+' шт: '+(lit*v('nj')).toFixed(0)+' л</b></span><span>Безопасно без дозаправки: '+safe.toFixed(0)+' км</span></div><span class="pill '+cls+'">'+txt+'</span></div>';});
- h+='<div class="day"><h3>Счётчик топлива за два дня</h3><div class="row"><span>На один гидроцикл: '+tot.toFixed(0)+' л</span><span><b>На '+v('nj')+' шт: '+totn.toFixed(0)+' л</b></span></div><small>С резервом '+v('res')+'%: '+(totn*(1+v('res')/100)).toFixed(0)+' л. Столько топлива нужно взять на всех до заправки на базе.</small></div>';var el=document.getElementById('days');el.innerHTML=h;
+ h+='<div class="day"><h3>Счётчик топлива за четыре дня</h3><div class="row"><span>На один гидроцикл: '+tot.toFixed(0)+' л</span><span><b>На '+v('nj')+' шт: '+totn.toFixed(0)+' л</b></span></div><small>С резервом '+v('res')+'%: '+(totn*(1+v('res')/100)).toFixed(0)+' л. Столько топлива нужно на все четыре дня на всех гидроциклов, если заправляться только в Джугди и на базах.</small></div>';var el=document.getElementById('days');el.innerHTML=h;
  el.querySelectorAll('input').forEach(function(x){x.oninput=function(){saved['k'+x.dataset.i]=parseFloat(x.value)||0;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}render2()}});
 }
 function render2(){var a=document.activeElement,i=a&&a.dataset?a.dataset.i:null;render();if(i!=null){var n=document.querySelector('input[data-i="'+i+'"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}
