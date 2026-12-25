@@ -48,8 +48,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .kv div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
 .kv small{display:block;color:var(--muted)}
 .warn{border-left:4px solid var(--red);padding:8px 12px;background:color-mix(in srgb,var(--red) 10%,transparent);border-radius:8px;margin:8px 0}
+
+/*SDKSTYLE*/:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{--bg:#2e6c93;--fg:#fff;--muted:#d6e8f6;--mut:#d6e8f6;--line:rgba(255,255,255,.35);--surface:#dbeaf7;--surface2:#c3dcf0;--card:#dbeaf7;--accent:#fff;--blue:#fff;--teal:#d32027;--on-teal:#fff;--btn:#d32027;--btn-fg:#fff;--font-display:Montserrat,"Segoe UI",Arial,sans-serif;--font-body:Montserrat,"Segoe UI",Arial,sans-serif;--font:Montserrat,"Segoe UI",Arial,sans-serif;--head:Montserrat,"Segoe UI",Arial,sans-serif;color-scheme:light}
+html,body,body.home{background:#2e6c93!important;color:#fff;font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+body.home::before,body::before{background:#2e6c93!important}
+h1,h2,h3{font-family:Montserrat,"Segoe UI",Arial,sans-serif;font-weight:800;letter-spacing:.02em}
+.top,body.home .top{background:#2e6c93!important;border-bottom:0!important}.top::after{background:#d32027!important}
+body.home .nav,.nav{background:#d32027!important;border:0!important;border-image:none!important}.nb,body.home .nb{color:#fff!important}.nb[aria-current="page"],body.home .nb[aria-current="page"]{background:rgba(255,255,255,.25)!important}
+.card,.tile,.menuitem,.qcard,.opt,.expl,.panel,.kpi,.lpts li,.slidebox,.rev>div,.read,.catpg,.sdm,.sdt,.field,.opt,body.home .card,body.home .tile,body.home .menuitem{--bg:#fff;--fg:#12324a;--ink:#12324a;--muted:#3f6586;--mut:#3f6586;--line:#b8d2e8;--surface:#dbeaf7;--surface2:#c3dcf0;--card:#dbeaf7;--accent:#d32027;--blue:#d32027;color:#12324a;border-radius:22px;border:0!important;box-shadow:none!important}
+.tile,body.home .tile{border-top:0!important}
+.tile svg{color:#d32027!important}
+.sec,body.home .sec{color:#fff!important;border-left:4px solid #d32027;padding-left:8px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.btn{border-radius:999px;background:#d32027;border-color:#d32027;color:#fff;font-weight:700}.btn.ghost{background:transparent;color:#12324a;border-color:#12324a}
+.card .btn.ghost,.panel .btn.ghost,.qcard .btn.ghost{color:#12324a}
+.chip{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.5)}.chip[aria-pressed="true"]{background:#d32027;border-color:#d32027;color:#fff}
+.card .chip,.panel .chip{color:#12324a;background:#fff;border-color:#b8d2e8}.card .chip[aria-pressed="true"],.panel .chip[aria-pressed="true"]{background:#d32027;color:#fff}
+.hero{border:0!important;box-shadow:none!important;border-radius:22px}.photo-card{border:0!important;border-radius:22px}
+.opt.ok{background:#dff3e6!important}.opt.no{background:#fde1e1!important}
+.pbar,.pfoot,.prac{background:#2e6c93}
+.app::after,body::after{content:"";display:block;height:90px;margin-top:20px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'><g fill='none' stroke-width='1.6'><path d='M0 22 Q30 6 60 22 T120 22' stroke='%23d32027'/><path d='M0 32 Q30 16 60 32 T120 32' stroke='%23ffffff' stroke-opacity='.7'/><path d='M0 42 Q30 26 60 42 T120 42' stroke='%23d32027'/><path d='M0 52 Q30 36 60 52 T120 52' stroke='%23ffffff' stroke-opacity='.7'/><path d='M0 62 Q30 46 60 62 T120 62' stroke='%23d32027'/><path d='M0 72 Q30 56 60 72 T120 72' stroke='%23ffffff' stroke-opacity='.7'/></g></svg>") repeat-x bottom;opacity:.55}
+.app::after{margin-bottom:0}
+.card,.read,.opt,.fld,.panel{--bg:#fff;--fg:#12324a;--ink:#12324a;--muted:#3f6586;--mut:#3f6586;--line:#b8d2e8;--surface:#dbeaf7;--surface2:#c3dcf0;--card:#dbeaf7;--accent:#d32027;--blue:#d32027;color:#12324a}input,select{background:#fff!important;color:#12324a!important}table td,table th{color:inherit}
+.card h2,.card h3{color:#12324a}
 </style>
-</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&subset=cyrillic&display=swap"></head><body>
 <div class="wrap">
 <span class="badge">Учебный расчёт · не для плавания</span>
 <h1>Экспедиции: топливо и маршрут</h1>
