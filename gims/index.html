@@ -922,6 +922,7 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
     el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
     el.appendChild(act('Морская навигация', 'курс: координаты, карта, плоттер, курсы, знаки и огни', 'wheel', navSheet));
     el.appendChild(act('SDK Expeditions · гидроциклы', 'экспедиции на гидроциклах: маршрут 9-й вал — Терней, топливо, карточки BRP', 'wheel', expSheet));
+    el.appendChild(act('SkiDooKing · снегоходы', 'инструктаж по безопасности для снегоходной школы', 'wheel', function () { openNav('exp-6.html', 'Инструктаж: снегоходы'); }));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
