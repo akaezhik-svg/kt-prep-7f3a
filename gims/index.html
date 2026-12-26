@@ -1149,7 +1149,7 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
   var EXPMOD = [
     ['exp-1.html', 'Маршрут: 9-й вал — Терней, 4 дня', 'этапы по дням, мили, время, топливо, проверка запаса хода, места остановок'],
     ['exp-2.html', 'Хасан: 4 дня плавания', 'ваш план из PDF: Русский, Джугди, Хасан, обратно на Тавричанку, топливо на несколько гидроциклов'],
-    ['exp-3.html','SEADOOKING 2027: презентация','слайды сезона 2027: два маршрута, новый до Тернея, топливо, базы, условия'], ['exp-4.html','Карты маршрута','карты побережья от Владивостока до Пластуна: Хасан, Славянка, Находка, Ольга'], ['exp-5.html','Инструктаж: гидроциклы','вводный инструктаж по безопасности, 19 разделов: документы, снаряжение, группа, сигналы, заповедники, ЧС'],['exp-6.html','Инструктаж: снегоходы','черновик инструктажа для снегоходной школы SkiDooKing: снаряжение, группа, лавины, холод, ЧС'], ['nav-8.html', 'Топливо и карточки техники', 'калькулятор с резервом, BRP GTX 160 и FishPro 170, переход по координатам, маршрут до Джугди'],
+    ['exp-3.html','SEADOOKING 2027: презентация','слайды сезона 2027: два маршрута, новый до Тернея, топливо, базы, условия'], ['exp-4.html','Карты маршрута','карты побережья от Владивостока до Пластуна: Хасан, Славянка, Находка, Ольга'], ['exp-5.html','Инструктаж: гидроциклы','вводный инструктаж по безопасности, 19 разделов: документы, снаряжение, группа, сигналы, заповедники, ЧС'],['nav-8.html', 'Топливо и карточки техники', 'калькулятор с резервом, BRP GTX 160 и FishPro 170, переход по координатам, маршрут до Джугди'],
     ['nav-10.html', 'Прокладка на настоящей карте', 'линейка, транспортир и измеритель на карте, можно загрузить свою']
   ];
   function expSheet() {
@@ -1423,13 +1423,13 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
   }
 
   /* ---------- Каркас ---------- */
-  var TITLES = { home: 'Подготовка к сдаче в ГИМС', theory: 'Теория', drive: 'Симулятор', gloss: 'Глоссарий', progress: 'Прогресс' };
+  var TITLES = { home: 'SDK Expeditions', theory: 'Теория', drive: 'Симулятор', gloss: 'Глоссарий', progress: 'Прогресс' };
   function render() {
     var app = document.getElementById('app'); app.textContent = '';
     navPush();
     app.appendChild(h('header', { class: 'top' }, [h('div', { class: 'in' }, [
       S.tab !== 'home' ? h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: function () { goBack(); } }, [ic('back')]) : null,
-      h('div', { class: 'brand' }, [h('div', { class: 'logo', text: 'SDK' }), h('div', {}, [h('b', { text: 'Подготовка к сдаче в ГИМС' }), h('span', { text: 'SDK EXPEDITIONS' })])]),
+      h('div', { class: 'brand' }, [h('div', { class: 'logo', text: 'SDK' }), h('div', {}, [h('b', { text: 'SDK Expeditions' }), h('span', { text: 'SDK EXPEDITIONS' })])]),
       h('div', { class: 'brow', style: 'display:flex;gap:8px' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Поиск по приложению', onclick: searchSheet }, [ic('search')]), h('button', { class: 'ib', type: 'button', 'aria-label': 'Сменить тему', onclick: toggleTheme }, [ic('theme')])])
     ])]));
     document.body.classList.toggle('home', S.tab === 'home');
