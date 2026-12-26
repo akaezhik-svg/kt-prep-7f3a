@@ -294,7 +294,7 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
   function simg(path, alt) { var im = document.createElement('img'); im.alt = alt || ''; if (IMG[path]) im.src = IMG[path]; else loadPack(packOf(path)).then(function () { if (IMG[path]) im.src = IMG[path]; }); return im; }
 
   /* ---------- Помощники ---------- */
-  var IC = {
+  var IC = { anchor: ['o12,5,2', 'M12 7v14', 'M8 11h8', 'M5 14a7 7 0 0 0 14 0'],
     home: ['M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
     book: ['M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', 'M5 17a3 3 0 0 1 3-3h11'],
     wheel: ['o12,12,9', 'o12,12,2', 'M12 3v7', 'M4 15l6-3', 'M20 15l-6-3'],
@@ -887,14 +887,14 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
   }
   function tile(icon, t, s, fn, cnt) { return h('button', { class: 'tile', type: 'button', onclick: fn }, [ic(icon), h('div', {}, [cnt !== undefined ? h('div', { class: 'cnt', text: String(cnt) }) : null, h('b', { text: t }), h('span', { text: s })])]); }
 
-  function homeScreen() {
+  function seaScreen() {
     var pc = Math.round(ready(Q) * 100), dl = daysLeft(), due = dueIds().length, nw = newIds().length, per = perDayNew(), wr = wrongIds().length, today = todayCount();
     var el = h('div', { class: 'pad in' }, []);
     var next = pc >= 85 ? 'Вы почти готовы. Пройдите пробный экзамен.' : (due ? 'Сегодня ждут повторения: ' + due + '.' : (nw ? 'Возьмите новые вопросы на сегодня: ' + per + '.' : 'Все вопросы пройдены хотя бы раз.'));
     el.appendChild(h('div', { class: 'hero' }, [
       h('img', { class: 'bg', src: heroPic(0), alt: '' }), h('img', { class: 'sdk', src: 'img/sdk_w.png', alt: 'SDK Expeditions' }),
       h('div', { class: 'body' }, [
-        h('span', { class: 'label', text: 'Подготовка к аттестации ГИМС' }),
+        h('span', { class: 'label', text: 'Морская подготовка · аттестация ГИМС' }),
         h('div', { class: 'ring' }, [ringSvg(pc / 100), h('div', {}, [h('div', { class: 'pct' }, [String(pc), h('small', { text: '%' })]), h('p', { text: 'готовность по ' + num(Q.length) + ' вопросам' })])]),
         h('p', { text: next }),
         h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { runToday('Занятие на сегодня', function (ids, t) { startSession({ mode: 'cards', title: t, ids: ids }); }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
@@ -919,10 +919,7 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
       tile('wheel', 'Симулятор', '3D-тренажёр: огни, знаки, суда', function () { go('drive'); }),
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
     ]));
-    el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
     el.appendChild(act('Морская навигация', 'курс: координаты, карта, плоттер, курсы, знаки и огни', 'wheel', navSheet));
-    el.appendChild(act('SDK Expeditions · гидроциклы', 'экспедиции на гидроциклах: маршрут 9-й вал — Терней, топливо, карточки BRP', 'wheel', expSheet));
-    el.appendChild(act('SkiDooKing · снегоходы', 'инструктаж по безопасности для снегоходной школы', 'wheel', function () { openNav('exp-6.html', 'Инструктаж: снегоходы'); }));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
@@ -932,6 +929,23 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
       step('2', 'Ночные огни и знаки закрепляйте в симуляторе: там та же логика, что в вопросах с картинками.'),
       step('3', 'За 2–3 дня до экзамена: пробный экзамен, затем «Работа над ошибками».')
     ]));
+    el.appendChild(photoOfDay());
+    return el;
+  }
+  function homeScreen() {
+    var el = h('div', { class: 'pad in' }, []);
+    el.appendChild(h('div', { class: 'hero' }, [
+      h('img', { class: 'bg', src: heroPic(0), alt: '' }), h('img', { class: 'sdk', src: 'img/sdk_w.png', alt: 'SDK Expeditions' }),
+      h('div', { class: 'body' }, [
+        h('span', { class: 'label', text: 'SDK Expeditions' }),
+        h('p', { text: 'Экспедиции на гидроциклах и снегоходах, подготовка, инструктаж, маршруты и карты.' })
+      ])
+    ]));
+    el.appendChild(h('div', { class: 'sec', text: 'Разделы' }));
+    el.appendChild(act('Морская подготовка', 'аттестация ГИМС: теория, экзамен, симулятор, навигация, глоссарий', 'book', function () { go('sea'); }));
+    el.appendChild(act('SeaDooKing · гидроциклы', 'экспедиции: маршруты, карты, инструктаж, аптечка, топливо', 'wheel', expSheet));
+    el.appendChild(act('SkiDooKing · снегоходы', 'инструктаж, лавины, аптечка для снегоходной школы', 'wheel', skiSheet));
+    el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
     el.appendChild(photoOfDay());
     return el;
   }
@@ -1151,8 +1165,17 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
     ['exp-1.html', 'Маршрут: 9-й вал — Терней, 4 дня', 'этапы по дням, мили, время, топливо, проверка запаса хода, места остановок'],
     ['exp-2.html', 'Хасан: 4 дня плавания', 'ваш план из PDF: Русский, Джугди, Хасан, обратно на Тавричанку, топливо на несколько гидроциклов'],
     ['exp-3.html','SEADOOKING 2027: презентация','слайды сезона 2027: два маршрута, новый до Тернея, топливо, базы, условия'], ['exp-4.html','Карты маршрута','карты побережья от Владивостока до Пластуна: Хасан, Славянка, Находка, Ольга'], ['exp-5.html','Инструктаж: гидроциклы','вводный инструктаж по безопасности, 19 разделов: документы, снаряжение, группа, сигналы, заповедники, ЧС'],['nav-8.html', 'Топливо и карточки техники', 'калькулятор с резервом, BRP GTX 160 и FishPro 170, переход по координатам, маршрут до Джугди'],
+    ['exp-9.html', 'Аптечка: гидроциклы', 'состав, упаковка в гермобокс, правовая основа, дополнения для воды'],
     ['nav-10.html', 'Прокладка на настоящей карте', 'линейка, транспортир и измеритель на карте, можно загрузить свою']
   ];
+  var SKIMOD = [
+    ['exp-6.html', 'Инструктаж: снегоходы', 'снаряжение, группа, холод, ЧС (черновик)'],
+    ['exp-7.html', 'Лавины: снегоходы', 'как избегать лавин и спасать: по книге С. Веденина, адаптация для снегоходов'],
+    ['exp-8.html', 'Аптечка: снегоходы', 'состав и упаковка, правовая основа, дополнения для снегохода']
+  ];
+  function skiSheet() {
+    openSheet('SkiDooKing · снегоходы', [h('p', { class: 'note', text: 'Подготовка к выездам на снегоходах. Материалы предварительные: перед использованием согласуйте с инструктором.' })].concat(SKIMOD.map(function (m) { return act(m[1], m[2], 'wheel', function () { openNav(m[0], m[1]); }); })));
+  }
   function expSheet() {
     openSheet('SDK Expeditions · гидроциклы', [h('p', { class: 'note', text: 'Планирование морских экспедиций на гидроциклах. Всё расчётное и предварительное: маршруты и остановки нужно проверить по актуальным картам, прогнозу погоды и на месте.' })].concat(EXPMOD.map(function (m) { return act(m[1], m[2], 'wheel', function () { openNav(m[0], m[1]); }); })));
   }
@@ -1424,7 +1447,7 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
   }
 
   /* ---------- Каркас ---------- */
-  var TITLES = { home: 'SDK Expeditions', theory: 'Теория', drive: 'Симулятор', gloss: 'Глоссарий', progress: 'Прогресс' };
+  var TITLES = { home: 'SDK Expeditions', sea: 'Морская подготовка', theory: 'Теория', drive: 'Симулятор', gloss: 'Глоссарий', progress: 'Прогресс' };
   function render() {
     var app = document.getElementById('app'); app.textContent = '';
     navPush();
@@ -1433,12 +1456,12 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
       h('div', { class: 'brand' }, [h('div', { class: 'logo', text: 'SDK' }), h('div', {}, [h('b', { text: 'SDK Expeditions' }), h('span', { text: 'SDK EXPEDITIONS' })])]),
       h('div', { class: 'brow', style: 'display:flex;gap:8px' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Поиск по приложению', onclick: searchSheet }, [ic('search')]), h('button', { class: 'ib', type: 'button', 'aria-label': 'Сменить тему', onclick: toggleTheme }, [ic('theme')])])
     ])]));
-    document.body.classList.toggle('home', S.tab === 'home');
+    document.body.classList.toggle('home', S.tab === 'home' || S.tab === 'sea');
     var main = h('main', {});
     if (!Q.length) main.appendChild(h('div', { class: 'pad in' }, [h('div', { class: 'skel' }), h('div', { class: 'skel' })]));
-    else main.appendChild(({ home: homeScreen, theory: theoryScreen, drive: driveScreen, gloss: glossScreen, progress: progressScreen, sd: sdScreen })[S.tab]());
+    else main.appendChild(({ home: homeScreen, sea: seaScreen, theory: theoryScreen, drive: driveScreen, gloss: glossScreen, progress: progressScreen, sd: sdScreen })[S.tab]());
     app.appendChild(main);
-    var nav = [['home', 'home', 'Главная'], ['theory', 'book', 'Теория'], ['drive', 'wheel', 'Симулятор'], ['gloss', 'abc', 'Глоссарий'], ['progress', 'chart', 'Прогресс']];
+    var nav = [['home', 'home', 'Главная'], ['sea', 'anchor', 'Подготовка'], ['theory', 'book', 'Теория'], ['drive', 'wheel', 'Симулятор'], ['progress', 'chart', 'Прогресс']];
     app.appendChild(h('nav', { class: 'nav', 'aria-label': 'Разделы' }, [h('div', {}, nav.map(function (n) { return h('button', { class: 'nb', type: 'button', 'aria-current': S.tab === n[0] ? 'page' : null, onclick: function () { go(n[0]); } }, [ic(n[1]), n[2]]); }))]));
   }
 
