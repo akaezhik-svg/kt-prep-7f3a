@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Огни и знаки</title>
+<meta name="claude:search" content="Тренажёр огней и дневных знаков судов по МППСС-72. Справочник: выбираешь тип судна, поворачиваешь его и видишь огни в иллюминаторе и знаки. Тренировка и экзамен на 58 вопросов с таймером.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&subset=cyrillic&display=swap">
+<style>
+:root{--b:#2e6c93;--l:#dbeaf7;--r:#d32027;--ink:#12324a;--ok:#1f8a4c;--sky:#bcd9ee}
+*{box-sizing:border-box}html,body{margin:0;background:var(--b);color:#fff;font:15px/1.5 Montserrat,"Segoe UI",Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:1.6rem;line-height:1.1;margin:4px 0 4px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.sub{font-weight:600;margin:0 0 12px;font-size:.9rem}
+.tabs{display:flex;gap:8px;margin:10px 0 14px}
+.tabs button{flex:1;border:0;border-radius:14px;padding:10px 6px;font:700 .85rem Montserrat,Arial,sans-serif;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.tabs button.on{background:var(--l);color:var(--ink)}
+.card{background:var(--l);color:var(--ink);border-radius:22px;padding:14px;margin:10px 0}
+.card h2{margin:0 0 6px;font-size:1.02rem;font-weight:800}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage figure{margin:0;text-align:center;min-width:0}
+.stage figcaption{font-weight:700;font-size:.8rem;margin-top:4px}
+canvas,svg.sh{max-width:100%}
+#win{width:100%;height:auto;aspect-ratio:1;border-radius:50%;border:6px solid #8aa9bd;background:#0b1a33;display:block;margin:auto}
+.shp{background:linear-gradient(#cfe5f4,#a9cfe8);border-radius:16px;width:100%;aspect-ratio:1;display:grid;place-items:center;padding:6px}
+.shp svg{width:100%;height:100%}
+.ship{display:block;margin:6px auto 0;width:100%;max-width:240px;height:auto}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:6px}
+.ctl button,.btn{border:0;border-radius:12px;background:var(--b);color:#fff;font:700 .95rem Montserrat,Arial,sans-serif;padding:10px 14px;cursor:pointer}
+.ctl input{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vb{border:2px solid transparent;border-radius:14px;background:#fff;color:var(--ink);padding:8px 10px;text-align:left;font:600 .78rem/1.25 Montserrat,Arial,sans-serif;cursor:pointer}
+.vb.on{border-color:var(--r);background:#fff4f4}
+.rule{font-size:.82rem;margin:8px 0 0}
+.note{font-size:.75rem;opacity:.85;margin:8px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.85rem;margin-bottom:8px}
+.q{background:#f6a53a;color:#3a2200;border-radius:14px;padding:10px 12px;font-weight:700;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;border:2px solid #fff;background:#fff;color:var(--ink);border-radius:14px;padding:11px 12px;margin:7px 0;font:600 .88rem/1.3 Montserrat,Arial,sans-serif;cursor:pointer}
+.opt.sel{border-color:var(--b)}.opt.good{border-color:var(--ok);background:#e6f6ec}.opt.bad{border-color:var(--r);background:#fdeaea}
+.rowm{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:8px 0}
+.rowm .shp{aspect-ratio:1;padding:2px}
+select{width:100%;padding:10px;border-radius:12px;border:2px solid #fff;font:600 .85rem Montserrat,Arial,sans-serif;color:var(--ink);background:#fff}
+select.good{border-color:var(--ok);background:#e6f6ec}select.bad{border-color:var(--r);background:#fdeaea}
+.fb{margin-top:10px;padding:10px 12px;border-radius:14px;font-size:.85rem}
+.fb.good{background:#e6f6ec}.fb.bad{background:#fdeaea}.fb b{display:block}
+.big{font-size:2.2rem;font-weight:800;margin:4px 0}
+.err{border-top:1px solid #b9cfe0;padding:8px 0;font-size:.82rem}
+.hide{display:none!important}
+</style></head><body><main>
+<h1>Огни и знаки</h1>
+<p class="sub">МППСС-72 · огни, дневные знаки, типы судов</p>
+<div class="tabs"><button id="t-ref" class="on">Справочник</button><button id="t-pr">Тренировка</button><button id="t-ex">Экзамен</button></div>
+<div id="v"></div>
+<p class="note" style="color:#fff">Данные составлены по МППСС-72 (правила 23–30) и пока не сверены с эталонными материалами. Для плавания не используется.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* ---------- данные: огни и знаки ----------
+     огни: [тип, цвет, x (вправо от оси, + к правому борту), y (вперёд), высота]
+     тип: M топовый (±112,5°), S бортовой, T кормовой (135°), A круговой, W буксировочный (жёлтый, корма)
+     знаки: [форма, x, y], y вниз, 0 = центр панели */
+  var C = { w: '#fff7d6', r: '#ff3030', g: '#2bff6a', y: '#ffd22b' };
+  function sides() { return [['S', 'g', 1.6, 2, 3], ['S', 'r', -1.6, 2, 3]]; }
+  function stern() { return [['T', 'w', 0, -7, 3]]; }
+  function mot1() { return [['M', 'w', 0, 3, 6]].concat(sides(), stern()); }
+  function mot2() { return [['M', 'w', 0, 4, 5], ['M', 'w', 0, -4, 7]].concat(sides(), stern()); }
+  function col(arr, x) { return arr.map(function (s, i) { return [s, x || 0, (i - (arr.length - 1) / 2) * 26]; }); }
+  var V = [
+    { id: 'sail', n: 'Парусное судно', rule: 'Правило 25. Парусное судно на ходу: бортовые и кормовой огни. Дневного знака нет.', L: sides().concat(stern()), D: [] },
+    { id: 'sm', n: 'Парусное судно под мотором', rule: 'Правило 25(e). Парусное судно, идущее и под парусами, и под двигателем: днём конус вершиной вниз. Ночью огни моторного судна.', L: mot1(), D: [['cd', 0, 0]] },
+    { id: 'm1', n: 'Моторное судно длиной менее 50 м', rule: 'Правило 23. Один топовый огонь, бортовые и кормовой. Днём знаков нет.', L: mot1(), D: [] },
+    { id: 'm2', n: 'Моторное судно длиной более 50 м', rule: 'Правило 23. Два топовых огня (кормовой выше носового), бортовые и кормовой. Днём знаков нет.', L: mot2(), D: [] },
+    { id: 'dr', n: 'Судно, стеснённое своей осадкой', rule: 'Правило 28. Огни моторного судна и три круговых красных огня по вертикали. Днём цилиндр.', L: mot1().concat([['A', 'r', 0, 3, 9], ['A', 'r', 0, 3, 11], ['A', 'r', 0, 3, 13]]), D: [['cy', 0, 0]] },
+    { id: 'mn', n: 'Минный тральщик', rule: 'Правило 27(f). Огни моторного судна и три круговых зелёных огня: на топе фок-мачты и на нока-ноках фока-рея. Днём три шара треугольником.', L: mot1().concat([['A', 'g', 0, 4, 10], ['A', 'g', -2.5, 4, 8], ['A', 'g', 2.5, 4, 8]]), D: [['ba', 0, -22], ['ba', -22, 18], ['ba', 22, 18]] },
+    { id: 'tr', n: 'Рыболовное судно — траулер', dayName: 'Рыболовное судно, занятое ловом', rule: 'Правило 26(b). Два круговых огня по вертикали: верхний зелёный, нижний белый. Топовый огонь позади и выше зелёного; на ходу ещё бортовые и кормовой. Днём два конуса вершинами друг к другу.', L: [['A', 'g', 0, 1, 10], ['A', 'w', 0, 1, 8], ['M', 'w', 0, -3, 12]].concat(sides(), stern()), D: [['cd', 0, -20], ['cu', 0, 20]] },
+    { id: 'fi', n: 'Рыболовное судно — не траулер', dayName: 'Рыболовное судно, занятое ловом', rule: 'Правило 26(c). Два круговых огня по вертикали: верхний красный, нижний белый. На ходу ещё бортовые и кормовой. Днём два конуса вершинами друг к другу.', L: [['A', 'r', 0, 1, 10], ['A', 'w', 0, 1, 8]].concat(sides(), stern()), D: [['cd', 0, -20], ['cu', 0, 20]] },
+    { id: 'ram', n: 'Судно, ограниченное в возможности маневрировать', rule: 'Правило 27(b). Три круговых огня по вертикали: красный, белый, красный. На ходу ещё огни моторного судна. Днём шар, ромб, шар.', L: [['A', 'r', 0, 1, 13], ['A', 'w', 0, 1, 11], ['A', 'r', 0, 1, 9]].concat(sides(), stern()), D: [['ba', 0, -48], ['di', 0, 0], ['ba', 0, 48]] },
+    { id: 'dg', n: 'Судно, занятое дноуглубительными или подводными работами', rule: 'Правило 27(d). Огни ограниченного в маневре (красный, белый, красный), два красных круговых со стороны препятствия и два зелёных со свободной стороны. Днём шар, ромб, шар, а над сторонами два шара (препятствие) и два ромба (свободно). Здесь препятствие по левому борту.', L: [['A', 'r', 0, 1, 13], ['A', 'w', 0, 1, 11], ['A', 'r', 0, 1, 9], ['A', 'r', -2.6, 1, 8], ['A', 'r', -2.6, 1, 6], ['A', 'g', 2.6, 1, 8], ['A', 'g', 2.6, 1, 6]].concat(sides(), stern()), D: [['ba', 0, -54], ['di', 0, -6], ['ba', 0, 42], ['ba', -34, -24], ['ba', -34, 8], ['di', 34, -24], ['di', 34, 10]] },
+    { id: 'nuc', n: 'Судно, лишённое возможности управляться', rule: 'Правило 27(a). Два круговых красных огня по вертикали; при ходе ещё бортовые и кормовой. Днём два шара.', L: [['A', 'r', 0, 1, 11], ['A', 'r', 0, 1, 8]].concat(sides(), stern()), D: col(['ba', 'ba']) },
+    { id: 't1', n: 'Буксир, длина связки судов менее 200 м', rule: 'Правило 24. Два топовых огня по вертикали, бортовые, кормовой и жёлтый буксировочный над кормовым. Днём знаков нет.', L: [['M', 'w', 0, 3, 6], ['M', 'w', 0, 3, 8]].concat(sides(), stern(), [['W', 'y', 0, -7, 5]]), D: [] },
+    { id: 't2', n: 'Буксир, длина связки судов более 200 м', rule: 'Правило 24. Три топовых огня по вертикали, бортовые, кормовой и жёлтый буксировочный. Днём ромб.', L: [['M', 'w', 0, 3, 6], ['M', 'w', 0, 3, 8], ['M', 'w', 0, 3, 10]].concat(sides(), stern(), [['W', 'y', 0, -7, 5]]), D: [['di', 0, 0]] },
+    { id: 'a1', n: 'Судно длиной более 50 м на якоре', rule: 'Правило 30. Два белых круговых огня: носовой выше кормового. Днём шар в носовой части.', L: [['A', 'w', 0, 4, 7], ['A', 'w', 0, -4, 4]], D: [['ba', 0, 0]] },
+    { id: 'a2', n: 'Судно длиной до 50 м на якоре', rule: 'Правило 30. Один белый круговой огонь в носовой части. Днём шар.', L: [['A', 'w', 0, 4, 6]], D: [['ba', 0, 0]] },
+    { id: 'pi', n: 'Лоцманское судно', rule: 'Правило 29. Два круговых огня по вертикали: верхний белый, нижний красный. На ходу ещё бортовые и кормовой. Днём знаков нет (флаг Н).', L: [['A', 'w', 0, 1, 11], ['A', 'r', 0, 1, 9]].concat(sides(), stern()), D: [] },
+    { id: 'ag', n: 'Судно на мели', rule: 'Правило 30(d). Якорные огни и два круговых красных огня по вертикали. Днём три шара по вертикали.', L: [['A', 'w', 0, 4, 6], ['A', 'r', 0, 1, 9], ['A', 'r', 0, 1, 11]], D: col(['ba', 'ba', 'ba']) }
+  ];
+  V.forEach(function (v) { v.dsig = v.D.map(function (d) { return d[0] + ((d[1] / 10) | 0) + ((d[2] / 10) | 0); }).sort().join(','); v.dn = v.dayName || v.n; });
+
+  function norm(a) { a = ((a % 360) + 540) % 360 - 180; return a === -180 ? 180 : a; }
+  function vis(l, a) {
+    a = norm(a); var t = l[0], aa = Math.abs(a);
+    if (t === 'A') return true;
+    if (t === 'M') return aa <= 112.5;
+    if (t === 'T' || t === 'W') return aa >= 135;
+    if (t === 'S') return l[1] === 'g' ? (a >= 0 && a <= 112.5) : (a <= 0 && a >= -112.5);
+    return false;
+  }
+  function seen(v, a) { var rad = a * Math.PI / 180, s = Math.sin(rad), c = Math.cos(rad); return v.L.filter(function (l) { return vis(l, a); }).map(function (l) { return { c: l[1], sx: -l[2] * c + l[3] * s, h: l[4] }; }); }
+  function sig(v, a) { return seen(v, a).map(function (p) { return p.c + Math.round(p.h) + Math.round(p.sx * 2); }).sort().join('|'); }
+
+  /* ---------- рисование ---------- */
+  function drawWin(cv, list) {
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, i;
+    ctx.clearRect(0, 0, W, H);
+    var g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W / 2); g.addColorStop(0, '#12284d'); g.addColorStop(1, '#050d1c'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var sc = W / 260;
+    list.forEach(function (p) {
+      var x = W / 2 + p.sx * 9 * sc, y = H * 0.68 - p.h * 9.5 * sc, r = 7 * sc;
+      var gl = ctx.createRadialGradient(x, y, 0, x, y, r * 4); gl.addColorStop(0, C[p.c]); gl.addColorStop(.25, C[p.c] + 'cc'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * .55, 0, 7); ctx.fill();
+    });
+    if (!list.length) { ctx.fillStyle = '#7f95b3'; ctx.font = (14 * sc) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('огней не видно', W / 2, H / 2); }
+  }
+  function shapeSvg(D, size) {
+    var out = '<svg viewBox="-80 -80 160 160" class="sh" role="img" aria-label="Дневные знаки">';
+    if (!D.length) out += '<text x="0" y="4" font-size="11" text-anchor="middle" fill="#3b6a88">знаков нет</text>';
+    D.forEach(function (d) {
+      var x = d[1], y = d[2], k = d[0], f = '#101820';
+      if (k === 'ba') out += '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + f + '"/>';
+      else if (k === 'cu') out += '<polygon points="' + (x - 11) + ',' + (y + 10) + ' ' + (x + 11) + ',' + (y + 10) + ' ' + x + ',' + (y - 10) + '" fill="' + f + '"/>';
+      else if (k === 'cd') out += '<polygon points="' + (x - 11) + ',' + (y - 10) + ' ' + (x + 11) + ',' + (y - 10) + ' ' + x + ',' + (y + 10) + '" fill="' + f + '"/>';
+      else if (k === 'di') out += '<polygon points="' + x + ',' + (y - 15) + ' ' + (x + 10) + ',' + y + ' ' + x + ',' + (y + 15) + ' ' + (x - 10) + ',' + y + '" fill="' + f + '"/>';
+      else if (k === 'cy') out += '<rect x="' + (x - 9) + '" y="' + (y - 13) + '" width="18" height="26" fill="' + f + '"/>';
+    });
+    return out + '</svg>';
+  }
+  function drawShip(cv, v, a) {
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H / 2 - 6;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((180 - a) * Math.PI / 180);
+    function arc(c, a1, a2) { ctx.strokeStyle = c; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 62, (a1 - 90) * Math.PI / 180, (a2 - 90) * Math.PI / 180); ctx.stroke(); }
+    var hasS = v.L.some(function (l) { return l[0] === 'S'; }), hasT = v.L.some(function (l) { return l[0] === 'T'; }), hasM = v.L.some(function (l) { return l[0] === 'M'; });
+    if (hasS) { arc('#1fbf5a', 0, 112.5); arc('#e03030', -112.5, 0); }
+    if (hasT) arc('#f2f2f2', 135, 225);
+    if (hasM) { ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 54, -202.5 * Math.PI / 180, 22.5 * Math.PI / 180); ctx.stroke(); }
+    ctx.fillStyle = '#10161d'; ctx.beginPath(); ctx.moveTo(0, -32); ctx.quadraticCurveTo(14, -12, 12, 26); ctx.lineTo(-12, 26); ctx.quadraticCurveTo(-14, -12, 0, -32); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('нос', 0, -37);
+    ctx.restore();
+    ctx.fillStyle = '#12324a'; ctx.beginPath(); ctx.arc(cx, H - 16, 7, 0, 7); ctx.fill(); ctx.font = '600 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('вы', cx, H - 2);
+  }
+
+  /* ---------- общее ---------- */
+  var $ = function (id) { return document.getElementById(id); }, root = $('v'), mode = 'ref', timer = null;
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function pick(a) { return a[rnd(a.length)]; }
+  function shuf(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function el(t, cls, html) { var e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+  function setMode(m) { mode = m; stopTimer(); ['ref', 'pr', 'ex'].forEach(function (k) { $('t-' + k).className = (k === m || (m === 'practice' && k === 'pr') || (m === 'exam' && k === 'ex') || (m === 'ref' && k === 'ref')) ? 'on' : ''; }); }
+  $('t-ref').onclick = function () { setMode('ref'); ref(); };
+  $('t-pr').onclick = function () { setMode('practice'); intro('practice'); };
+  $('t-ex').onclick = function () { setMode('exam'); intro('exam'); };
+
+  /* ---------- справочник ---------- */
+  var cur = V[2], ang = 0;
+  function ref() {
+    root.innerHTML = '';
+    var card = el('div', 'card');
+    card.appendChild(el('h2', '', ''));
+    var stage = el('div', 'stage');
+    var f1 = el('figure'), cv = el('canvas'); cv.id = 'win'; cv.width = cv.height = 260; f1.appendChild(cv); f1.appendChild(el('figcaption', '', 'Огни'));
+    var f2 = el('figure'), sp = el('div', 'shp'); f2.appendChild(sp); f2.appendChild(el('figcaption', '', 'Знаки'));
+    stage.appendChild(f1); stage.appendChild(f2); card.appendChild(stage);
+    var sh = el('canvas', 'ship'); sh.width = 240; sh.height = 190; card.appendChild(sh);
+    var ctl = el('div', 'ctl');
+    var bl = el('button', '', '◀'), br = el('button', '', '▶'), rg = el('input'); rg.type = 'range'; rg.min = 0; rg.max = 359; rg.value = 0; rg.setAttribute('aria-label', 'Ракурс судна');
+    ctl.appendChild(bl); ctl.appendChild(rg); ctl.appendChild(br); card.appendChild(ctl);
+    card.appendChild(el('div', 'note', 'Ракурс судна: ' )); var rl = card.lastChild; rl.style.color = '#12324a';
+    var rule = el('p', 'rule'); card.appendChild(rule);
+    root.appendChild(card);
+    var grid = el('div', 'grid'); root.appendChild(grid);
+    function upd() {
+      card.firstChild.textContent = cur.n;
+      drawWin(cv, seen(cur, ang)); sp.innerHTML = shapeSvg(cur.D); drawShip(sh, cur, ang);
+      rl.textContent = 'Ракурс судна: ' + ang + '° (0° — вы смотрите на судно спереди, 180° — сзади)'; rule.textContent = cur.rule; rg.value = ang;
+      [].forEach.call(grid.children, function (b, i) { b.className = 'vb' + (V[i] === cur ? ' on' : ''); });
+    }
+    V.forEach(function (v) { var b = el('button', 'vb', v.n); b.onclick = function () { cur = v; upd(); }; grid.appendChild(b); });
+    rg.oninput = function () { ang = +rg.value; upd(); };
+    bl.onclick = function () { ang = (ang + 345) % 360; upd(); }; br.onclick = function () { ang = (ang + 15) % 360; upd(); };
+    upd();
+  }
+
+  /* ---------- вопросы ---------- */
+  var ASP = [0, 0, 20, -20, 45, -45, 70, -70, 90, -90, 100, -100, 155, -155, 180];
+  function jit() { return rnd(13) - 6; }
+  function okAngle(v, a) { var n = Math.abs(norm(a)); return !(Math.abs(n - 112.5) < 4 || Math.abs(n - 135) < 4 || n < 3 || n > 177 && false); }
+  function genNight() {
+    for (;;) {
+      var v = pick(V), a = norm(pick(ASP) + jit());
+      if (!okAngle(v, a) || !seen(v, a).length) continue;
+      var s = sig(v, a), opts = [v], pool = shuf(V);
+      for (var i = 0; i < pool.length && opts.length < 4; i++) if (pool[i] !== v && sig(pool[i], a) !== s && opts.every(function (o) { return sig(o, a) !== sig(pool[i], a); })) opts.push(pool[i]);
+      if (opts.length < 4) continue;
+      return { t: 'night', v: v, a: a, text: 'Огни какого судна вы видите на рисунке?', opts: shuf(opts).map(function (o) { return { s: o.n, ok: o === v }; }), why: v.n + '. ' + v.rule };
+    }
+  }
+  function genAspect() {
+    var v = pick([V[2], V[3], V[0], V[4], V[6], V[7], V[8]]), c = pick([['Носом', [0, 12, -12, 25, -25]], ['Правым бортом', [35, 60, 85, 100]], ['Левым бортом', [-35, -60, -85, -100]], ['Кормой', [160, -160, 180, 170, -170]]]), a = pick(c[1]);
+    var why = { 'Носом': 'Видны красный и зелёный бортовые огни вместе: судно идёт на вас носом.', 'Правым бортом': 'Виден только зелёный бортовой огонь: судно обращено к вам правым бортом.', 'Левым бортом': 'Виден только красный бортовой огонь: судно обращено к вам левым бортом.', 'Кормой': 'Виден только белый кормовой огонь (круговые огни не в счёт): судно идёт от вас, видна корма.' }[c[0]];
+    return { t: 'aspect', v: v, a: a, text: 'В какую сторону вы видите это судно?', opts: shuf(['Носом', 'Правым бортом', 'Левым бортом', 'Кормой']).map(function (s) { return { s: s, ok: s === c[0] }; }), why: why };
+  }
+  function genDay() {
+    var pool = V.filter(function (v) { return v.D.length; }), v = pick(pool), opts = [v], p = shuf(pool);
+    for (var i = 0; i < p.length && opts.length < 4; i++) if (p[i] !== v && p[i].dsig !== v.dsig && opts.every(function (o) { return o.dsig !== p[i].dsig && o.dn !== p[i].dn; })) opts.push(p[i]);
+    return { t: 'day', v: v, text: 'Какое судно выставляет эти дневные знаки?', opts: shuf(opts).map(function (o) { return { s: o.dn, ok: o === v }; }), why: v.dn + '. ' + v.rule };
+  }
+  function genMatch() {
+    var pool = shuf(V.filter(function (v) { return v.D.length; })), items = [];
+    pool.forEach(function (v) { if (items.length < 3 && items.every(function (o) { return o.dsig !== v.dsig && o.dn !== v.dn; })) items.push(v); });
+    return { t: 'match', items: items, names: shuf(items.map(function (v) { return v.dn; })), text: 'Расставьте правильно суда, выставляющие эти знаки.', why: items.map(function (v) { return v.dn + ': ' + v.rule; }).join(' ') };
+  }
+  function gen() { var r = rnd(100); return r < 38 ? genNight() : r < 58 ? genAspect() : r < 82 ? genDay() : genMatch(); }
+
+  /* ---------- тест ---------- */
+  var S = null;
+  function intro(kind) {
+    root.innerHTML = '';
+    var c = el('div', 'card');
+    c.appendChild(el('h2', '', kind === 'exam' ? 'Экзамен: 58 вопросов, 60 минут' : 'Тренировка: 10 вопросов'));
+    c.appendChild(el('p', 'rule', kind === 'exam' ? 'Огни ночью, дневные знаки, ракурс судна, сопоставление. Таймер идёт назад, после ответа сразу видно правило.' : 'Без таймера. После каждого ответа показывается правило.'));
+    var b = el('button', 'btn', 'Начать'); b.onclick = function () { start(kind); }; c.appendChild(b);
+    var st = load(); if (st[kind]) c.appendChild(el('p', 'note', 'Лучший результат: ' + st[kind] + '%')), c.lastChild.style.color = '#12324a';
+    root.appendChild(c);
+  }
+  function load() { try { return JSON.parse(localStorage.getItem('sig1-best') || '{}'); } catch (e) { return {}; } }
+  function save(k, p) { try { var s = load(); if (!s[k] || s[k] < p) s[k] = p; localStorage.setItem('sig1-best', JSON.stringify(s)); } catch (e) { } }
+  function start(kind) {
+    var n = kind === 'exam' ? 58 : 10;
+    S = { kind: kind, n: n, i: 0, ok: 0, errs: [], left: 3600, q: null };
+    if (kind === 'exam') timer = setInterval(function () { S.left--; var t = $('tm'); if (t) t.textContent = fmt(S.left); if (S.left <= 0) { finish(); } }, 1000);
+    nextQ();
+  }
+  function fmt(s) { s = Math.max(0, s); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, r = s % 60; return '0' + h + ':' + (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+  function nextQ() {
+    if (S.i >= S.n) return finish();
+    S.q = gen(); S.i++; S.done = false; S.sel = null;
+    var q = S.q; root.innerHTML = '';
+    var c = el('div', 'card');
+    c.appendChild(el('div', 'bar', '<span>Вопрос ' + S.i + ' из ' + S.n + '</span>' + (S.kind === 'exam' ? '<span id="tm">' + fmt(S.left) + '</span>' : '')));
+    c.appendChild(el('div', 'q', q.text));
+    if (q.t === 'night' || q.t === 'aspect') { var cv = el('canvas'); cv.id = 'win'; cv.width = cv.height = 260; cv.style.maxWidth = '260px'; c.appendChild(cv); drawWin(cv, seen(q.v, q.a)); }
+    if (q.t === 'day') { var sp = el('div', 'shp', shapeSvg(q.v.D)); sp.style.maxWidth = '240px'; sp.style.margin = '0 auto'; c.appendChild(sp); }
+    var body = el('div'); c.appendChild(body);
+    var fb = el('div', 'fb hide'); var go = el('button', 'btn hide', 'Дальше'); go.style.marginTop = '10px'; go.onclick = nextQ;
+    function done(ok) {
+      S.done = true; if (ok) S.ok++; else S.errs.push(q);
+      fb.className = 'fb ' + (ok ? 'good' : 'bad'); fb.innerHTML = '<b>' + (ok ? 'Верно' : 'Неверно') + '</b>' + q.why; go.className = 'btn'; go.textContent = S.i >= S.n ? 'Результат' : 'Дальше';
+    }
+    if (q.t === 'match') {
+      var sels = [];
+      q.items.forEach(function (v) {
+        var r = el('div', 'rowm'); r.appendChild(el('div', 'shp', shapeSvg(v.D)));
+        var s = el('select'); s.appendChild(new Option('выберите', '')); q.names.forEach(function (nm) { s.appendChild(new Option(nm, nm)); }); r.appendChild(s); body.appendChild(r); sels.push([s, v]);
+      });
+      var ans = el('button', 'btn', 'Ответ'); ans.onclick = function () {
+        if (S.done) return; if (sels.some(function (p) { return !p[0].value; })) return;
+        var all = true; sels.forEach(function (p) { var g = p[0].value === p[1].dn; p[0].className = g ? 'good' : 'bad'; if (!g) all = false; p[0].disabled = true; });
+        ans.className = 'btn hide'; done(all);
+      }; body.appendChild(ans);
+    } else {
+      q.opts.forEach(function (o) {
+        var b = el('button', 'opt', o.s); b.onclick = function () {
+          if (S.done) return;
+          [].forEach.call(body.children, function (x, i) { if (q.opts[i].ok) x.classList.add('good'); });
+          if (!o.ok) b.classList.add('bad'); done(o.ok);
+        }; body.appendChild(b);
+      });
+    }
+    c.appendChild(fb); c.appendChild(go); root.appendChild(c);
+  }
+  function finish() {
+    stopTimer(); var p = Math.round(S.ok / Math.max(1, S.i - (S.done ? 0 : 1)) * 100);
+    var tot = S.done ? S.i : S.i - 1; p = tot ? Math.round(S.ok / tot * 100) : 0; save(S.kind, p);
+    root.innerHTML = ''; var c = el('div', 'card');
+    c.appendChild(el('h2', '', S.kind === 'exam' ? 'Экзамен завершён' : 'Тренировка завершена'));
+    c.appendChild(el('div', 'big', S.ok + ' из ' + tot + ' · ' + p + '%'));
+    if (S.kind === 'exam') c.appendChild(el('p', 'rule', 'Осталось времени: ' + fmt(S.left) + '. '));
+    if (S.errs.length) { c.appendChild(el('h2', '', 'Разбор ошибок')); S.errs.slice(0, 15).forEach(function (q) { c.appendChild(el('div', 'err', '<b>' + q.text + '</b><br>' + q.why)); }); }
+    var b = el('button', 'btn', 'Ещё раз'); b.style.marginTop = '10px'; b.onclick = function () { start(S.kind); }; c.appendChild(b);
+    root.appendChild(c);
+  }
+
+  window.__sig = { V: V, seen: seen, sig: sig, gen: gen };
+  ref();
+})();
+</script></body></html>
