@@ -262,6 +262,52 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
 .pbar,.pfoot,.prac{background:#2e6c93}
 .app::after,body::after{content:"";display:block;height:90px;margin-top:20px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'><g fill='none' stroke-width='1.6'><path d='M0 22 Q30 6 60 22 T120 22' stroke='%23d32027'/><path d='M0 32 Q30 16 60 32 T120 32' stroke='%23ffffff' stroke-opacity='.7'/><path d='M0 42 Q30 26 60 42 T120 42' stroke='%23d32027'/><path d='M0 52 Q30 36 60 52 T120 52' stroke='%23ffffff' stroke-opacity='.7'/><path d='M0 62 Q30 46 60 62 T120 62' stroke='%23d32027'/><path d='M0 72 Q30 56 60 72 T120 72' stroke='%23ffffff' stroke-opacity='.7'/></g></svg>") repeat-x bottom;opacity:.55}
 .app::after{margin-bottom:0}
+
+/*EXHOME*/
+body.home{background:#0a2a44;overflow-x:hidden}
+body.home::before{background:#0a2a44}
+body.home .top{background:#0a2a44;border-bottom:0;color:#fff}
+body.home .nav{background:#061a2c;border-top:2px solid #d32027}
+.ex{padding-top:0!important;color:#fff}
+.ex-hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:min(88vh,660px);min-height:540px;overflow:hidden;background:#06192b;isolation:isolate}
+.ex-hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1}
+.ex-hero::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(transparent,rgba(6,26,44,.78));pointer-events:none}
+.ex-in{position:relative;z-index:1;padding:34px max(18px,env(safe-area-inset-right,0px)) 0 max(18px,env(safe-area-inset-left,0px));max-width:760px;margin:auto;height:100%}
+.ex-kick{font:700 .68rem/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.32em;text-transform:uppercase;color:#cfe6f7;margin:0 0 14px}
+.ex-t1{position:relative;font:800 clamp(104px,34vw,190px)/.78 Montserrat,"Arial Black",sans-serif;letter-spacing:-.05em;margin:0;color:transparent;-webkit-text-stroke:2px #fff;width:max-content}
+.ex-t1::before{content:attr(data-t);position:absolute;left:7px;top:7px;z-index:-1;color:#d32027;-webkit-text-stroke:0}
+.ex-t2{font:800 clamp(17px,5.2vw,30px)/1 Montserrat,Arial,sans-serif;letter-spacing:.34em;margin:16px 0 0;text-transform:uppercase}
+.ex-lead{max-width:30ch;margin:18px 0 0;font:600 .95rem/1.45 Montserrat,Arial,sans-serif;color:#e6f3fb}
+.ex-co{position:absolute;left:max(18px,env(safe-area-inset-left,0px));right:18px;bottom:66px;font:600 .66rem/1.5 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;color:#fff;text-transform:uppercase}
+.ex-co b{display:block;font-weight:700;color:#ffb3b6;letter-spacing:.2em;margin-bottom:2px}
+.ex-bandw{width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;padding:0 0 10px;margin-top:-30px;position:relative;z-index:2}
+.ex-band{position:relative;transform:rotate(-2.2deg);width:112%;margin-left:-6%;background:#d32027;overflow:hidden;white-space:nowrap;border-block:3px solid #fff;z-index:2}
+.ex-band div{display:inline-block;padding:10px 0;font:800 .78rem/1 Montserrat,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;animation:exm 38s linear infinite}
+.ex-band span{margin:0 18px}
+@keyframes exm{to{transform:translateX(-50%)}}
+.ex-h{margin:44px 0 6px;font:800 1.5rem/1.1 Montserrat,Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.ex-sub{margin:0 0 22px;font:600 .85rem/1.4 Montserrat,Arial,sans-serif;color:#cfe6f7}
+.ex-route{position:relative;padding:2px 0 8px}
+.ex-rail{position:absolute;left:21px;top:0;bottom:0;width:4px;border-radius:4px;background:linear-gradient(#3f9ad0,#9fd0ee 55%,#fff)}
+.ex-mk{position:absolute;left:9px;top:0;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #d32027,0 4px 14px rgba(0,0,0,.4);z-index:3;display:grid;place-items:center;will-change:transform}
+.ex-mk svg{width:20px;height:20px;transition:transform .15s linear}
+.ex-stop{position:relative;margin:0 0 18px}
+.ex-stop::before{content:"";position:absolute;left:14px;top:30px;width:18px;height:18px;border-radius:50%;background:#0a2a44;border:3px solid #fff;z-index:1;box-sizing:border-box}
+.ex-t{position:relative;display:grid;grid-template-columns:72px 1fr;width:calc(100% - 50px);margin-left:50px;border:0;padding:0;text-align:left;font:inherit;color:#12324a;background:#dbeaf7;border-radius:20px;cursor:pointer;
+ -webkit-mask:radial-gradient(circle 10px at 72px 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at 72px 100%,#0000 97%,#000) bottom/100% 51% no-repeat;
+ mask:radial-gradient(circle 10px at 72px 0,#0000 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at 72px 100%,#0000 97%,#000) bottom/100% 51% no-repeat;transition:transform .15s}
+.ex-t:active{transform:scale(.985)}
+.ex-s{background:#12324a;color:#fff;border-radius:20px 0 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 0;position:relative}
+.ex-s b{font:800 1.9rem/1 Montserrat,Arial,sans-serif;color:#fff}
+.ex-s i{font:700 .52rem/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;writing-mode:vertical-rl;color:#ff8f94;font-style:normal;text-transform:uppercase}
+.ex-s::after{content:"";position:absolute;right:-1px;top:14px;bottom:14px;border-right:2px dashed rgba(219,234,247,.6)}
+.ex-m{padding:14px 14px 14px 16px;min-width:0}
+.ex-tag{font:700 .62rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#d32027;margin:0 0 6px}
+.ex-m h3{margin:0 0 5px;font:800 1.05rem/1.15 Montserrat,Arial,sans-serif}
+.ex-m p{margin:0;font:500 .8rem/1.4 Montserrat,Arial,sans-serif;color:#2c4d66}
+.ex-f{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;font:800 .72rem/1 Montserrat,Arial,sans-serif;color:#12324a;text-transform:uppercase;letter-spacing:.08em}
+.ex-bc{width:74px;height:20px;background:repeating-linear-gradient(90deg,#12324a 0 2px,transparent 2px 4px,#12324a 4px 5px,transparent 5px 8px,#12324a 8px 11px,transparent 11px 12px);opacity:.75}
+@media (prefers-reduced-motion:reduce){.ex-band div{animation:none}}
 </style></head><body>
 
 <div id="app" class="app"></div>
@@ -933,21 +979,94 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
     el.appendChild(photoOfDay());
     return el;
   }
+  var EX_STOPS = [
+    ['Морская подготовка', 'ГИМС · Приморье', 'Теория и экзамен, симулятор огней и знаков, морская навигация, глоссарий.', function () { go('sea'); }],
+    ['SeaDooKing · гидроциклы', 'Приморье · Тавричанка — Хасан', 'Маршруты по дням, карты, инструктаж, аптечка, топливо.', function () { expSheet(); }],
+    ['SkiDooKing · снегоходы', 'Камчатка · Верхняя Паратунка', 'Школа SkiDooKing, инструктаж, лавины, аптечка.', function () { skiSheet(); }],
+    ['Магазины SDK', 'Владивосток · Камчатка · база', 'Наличие, продажи и перемещения между точками.', function () { openNav('shop-1.html', 'Магазины SDK'); }], /*SHOP*/
+    ['Sea-Doo', 'BRP · модели 2027', 'Развитие компании, двигатели, технологии, цены.', function () { S.sd = 'hist'; go('sd'); }]
+  ];
+  var EX_FACTS = ['8 дней на гидроциклах', '6 дней в горах на снегоходах', '120–180 км в день', 'Приморье и Камчатка', 'Один инструктаж на всех'];
+  var NEEDLE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#12324a" stroke-width="1.5"/><path d="M12 3 L15 12 L12 11 L9 12 Z" fill="#d32027"/><path d="M12 21 L15 12 L12 13 L9 12 Z" fill="#12324a"/></svg>';
+  function exScene(cv, host) {
+    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, flakes = [], stars = [], i, t0 = performance.now(), live = false, waited = 0;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (i = 0; i < 70; i++) stars.push([Math.random(), Math.random() * 0.42, Math.random() * 6.28, 0.5 + Math.random() * 1.3]);
+    function size() {
+      dpr = Math.min(2, window.devicePixelRatio || 1); W = host.clientWidth; H = host.clientHeight; if (!W || !H) return false;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      flakes = []; for (i = 0; i < 90; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.9, p: Math.random() * 6.28 });
+      return true;
+    }
+    function ridge(u, s) { return 0.5 * Math.abs(Math.sin(u * 7 + s)) + 0.28 * Math.abs(Math.sin(u * 15 + s * 1.9)) + 0.1 * Math.sin(u * 31 + s * 2.7) + 0.14; }
+    function mask(u) { var k = Math.min(1, Math.max(0, (u - 0.26) / 0.55)); return 0.1 + 0.9 * k * k * (3 - 2 * k); }
+    function draw(t) {
+      var hz = H * 0.6, sc = Math.min(window.scrollY || (document.scrollingElement ? document.scrollingElement.scrollTop : 0) || 0, 500), x, y, k, g;
+      g = ctx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#06192b'); g.addColorStop(0.55, '#14486a'); g.addColorStop(1, '#3a7ea8'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz + 2);
+      stars.forEach(function (s) { ctx.globalAlpha = 0.3 + 0.35 * Math.sin(t * 1.4 + s[2]); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s[0] * W, s[1] * H, s[3] * 0.7, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+      var sx = W * 0.4, sy = hz - H * 0.05 + sc * 0.06;
+      g = ctx.createRadialGradient(sx, sy, 0, sx, sy, H * 0.55); g.addColorStop(0, 'rgba(211,32,39,.6)'); g.addColorStop(0.4, 'rgba(211,32,39,.18)'); g.addColorStop(1, 'rgba(211,32,39,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, hz); ctx.clip(); ctx.fillStyle = '#d32027'; ctx.beginPath(); ctx.arc(sx, sy, H * 0.075, 0, 7); ctx.fill(); ctx.restore();
+      function range(s, amp, fillA, fillB, shift, line) {
+        ctx.beginPath(); ctx.moveTo(0, hz + 1);
+        for (x = 0; x <= W + 6; x += 5) { var u = x / W; ctx.lineTo(x, hz - shift - ridge(u, s) * amp * mask(u)); }
+        ctx.lineTo(W, hz + 1); ctx.closePath(); g = ctx.createLinearGradient(0, hz - amp, 0, hz); g.addColorStop(0, fillA); g.addColorStop(1, fillB); ctx.fillStyle = g; ctx.fill();
+        if (line) { ctx.strokeStyle = line; ctx.lineWidth = 1.5; ctx.stroke(); }
+      }
+      range(1.3, H * 0.4, '#3f7ea6', '#173f5e', sc * 0.04, 'rgba(255,255,255,.35)');
+      range(4.1, H * 0.3, '#ffffff', '#9cc3dc', sc * 0.1, 'rgba(255,255,255,.9)');
+      g = ctx.createLinearGradient(0, hz - 30, 0, hz + 2); g.addColorStop(0, 'rgba(220,235,247,0)'); g.addColorStop(1, 'rgba(220,235,247,.45)'); ctx.fillStyle = g; ctx.fillRect(0, hz - 30, W, 32);
+      g = ctx.createLinearGradient(0, hz, 0, H); g.addColorStop(0, '#2e6c93'); g.addColorStop(1, '#082a40'); ctx.fillStyle = g; ctx.fillRect(0, hz, W, H - hz);
+      for (k = 0; k < 8; k++) {
+        var y0 = hz + Math.pow(k + 1, 1.55) * H * 0.016, am = 1 + k * 1.3, wl = 38 + k * 30, sp = 0.5 + k * 0.12;
+        ctx.beginPath(); for (x = 0; x <= W + 8; x += 8) { y = y0 + Math.sin(x / wl + t * sp + k) * am; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.09 + k * 0.03) + ')'; ctx.lineWidth = 1 + k * 0.25; ctx.stroke();
+      }
+      for (k = 0; k < 15; k++) { y = hz + 5 + k * H * 0.021; var w = 10 + k * 7 + 6 * Math.sin(t * 2 + k); ctx.fillStyle = 'rgba(255,90,90,' + Math.max(0.05, 0.55 - k * 0.035) + ')'; ctx.fillRect(sx + 5 * Math.sin(t * 1.7 + k * 1.3) - w / 2, y, w, 2); }
+      ctx.beginPath(); ctx.moveTo(W, H * 0.76); ctx.quadraticCurveTo(W * 0.84, H * 0.79, W * 0.78, H * 0.89); ctx.quadraticCurveTo(W * 0.74, H * 0.96, W * 0.72, H); ctx.lineTo(W, H); ctx.closePath();
+      g = ctx.createLinearGradient(W, H * 0.76, W * 0.7, H); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#bcd7ea'); ctx.fillStyle = g; ctx.fill();
+      ctx.save(); ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = 'rgba(110,150,185,.35)'; ctx.lineWidth = 1.2;
+      for (k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(W * (0.99 - k * 0.04), H * (0.84 + k * 0.035)); ctx.quadraticCurveTo(W * (0.93 - k * 0.04), H * (0.82 + k * 0.035), W * (0.86 - k * 0.04), H * (0.87 + k * 0.035)); ctx.stroke(); }
+      var cyc = 15, p = ((t % cyc) / cyc), jx = -W * 0.12 + p * W * 0.78, jy = hz + H * 0.15 + Math.sin(t * 3) * 1.5, u1 = Math.max(1.1, H / 380);
+      g = ctx.createLinearGradient(jx - 170 * u1, 0, jx - 12 * u1, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.6)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(jx - 14 * u1, jy + 3 * u1); ctx.lineTo(jx - 170 * u1, jy - 16 * u1); ctx.lineTo(jx - 170 * u1, jy + 18 * u1); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(jx, jy); ctx.scale(u1, u1); ctx.rotate(-0.05);
+      ctx.fillStyle = '#d32027'; ctx.beginPath(); ctx.moveTo(-22, 2); ctx.lineTo(14, -2); ctx.lineTo(26, -9); ctx.lineTo(20, 4); ctx.lineTo(-16, 8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(-12, -3, 16, 3);
+      ctx.fillStyle = '#06192b'; ctx.beginPath(); ctx.arc(-6, -17, 4.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(-1, -12); ctx.lineTo(3, -3); ctx.lineTo(-11, -3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#06192b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-1, -10); ctx.lineTo(8, -9); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.moveTo(14, -2); ctx.lineTo(19, -12); ctx.lineTo(22, -9); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#fff';
+      flakes.forEach(function (f) { if (!reduce) { f.y += f.v; f.x += Math.sin(t + f.p) * 0.35 + 0.15; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } if (f.x > W) f.x = 0; } ctx.globalAlpha = (0.35 + 0.5 * (f.x / W)) * 0.9; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1;
+    }
+    function tick(now) {
+      if (!cv.isConnected) { if (live || ++waited > 120) return; return requestAnimationFrame(tick); }
+      if (!live) { if (!size()) return requestAnimationFrame(tick); live = true; window.addEventListener('resize', size); }
+      draw(reduce ? 3 : (now - t0) / 1000);
+      if (!reduce) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
   function homeScreen() {
-    var el = h('div', { class: 'pad in' }, []);
-    el.appendChild(h('div', { class: 'hero' }, [
-      h('img', { class: 'bg', src: heroPic(0), alt: '' }), h('img', { class: 'sdk', src: 'img/sdk_w.png', alt: 'SDK Expeditions' }),
-      h('div', { class: 'body' }, [
-        h('span', { class: 'label', text: 'SDK Expeditions' }),
-        h('p', { text: 'Экспедиции на гидроциклах и снегоходах, подготовка, инструктаж, маршруты и карты.' })
-      ])
-    ]));
-    el.appendChild(h('div', { class: 'sec', text: 'Разделы' }));
-    el.appendChild(act('Морская подготовка', 'аттестация ГИМС: теория, экзамен, симулятор, навигация, глоссарий', 'book', function () { go('sea'); }));
-    el.appendChild(act('SeaDooKing · гидроциклы', 'экспедиции: маршруты, карты, инструктаж, аптечка, топливо', 'wheel', expSheet));
-    el.appendChild(act('SkiDooKing · снегоходы', 'инструктаж, лавины, аптечка для снегоходной школы', 'wheel', skiSheet));
-    el.appendChild(act('Магазины SDK', 'BRP 25, Камчатка, база: наличие, продажи, перемещения', 'wheel', function () { openNav('shop-1.html', 'Магазины SDK'); })); /*SHOP*/
-    el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
+    var el = h('div', { class: 'pad in ex' }, []), box = document.createElement('div');
+    box.innerHTML = '<section class="ex-hero"><canvas></canvas><div class="ex-in"><p class="ex-kick">Приморье · Камчатка</p><h1 class="ex-t1" data-t="SDK">SDK</h1><p class="ex-t2">Expeditions</p><p class="ex-lead">Экспедиции на гидроциклах и снегоходах. Подготовка, инструктаж, маршруты и карты.</p><div class="ex-co"><b>Владивосток → Петропавловск-Камчатский</b>43°07′ N · 131°54′ E → 53°01′ N · 158°39′ E</div></div></section>' +
+      '<div class="ex-bandw"><div class="ex-band"><div>' + [0, 1].map(function () { return EX_FACTS.map(function (f) { return '<span>' + f + '</span><span>✕</span>'; }).join(''); }).join('') + '</div></div></div>' +
+      '<h2 class="ex-h">Выберите рейс</h2><p class="ex-sub">От моря до гор: пять направлений в одном приложении.</p>' +
+      '<div class="ex-route"><div class="ex-rail"></div><div class="ex-mk">' + NEEDLE + '</div>' +
+      EX_STOPS.map(function (s, n) { return '<div class="ex-stop"><button class="ex-t" type="button" data-n="' + n + '"><span class="ex-s"><b>' + ('0' + (n + 1)) + '</b><i>рейс</i></span><span class="ex-m"><p class="ex-tag">' + s[1] + '</p><h3>' + s[0] + '</h3><p>' + s[2] + '</p><span class="ex-f"><span>Открыть →</span><span class="ex-bc"></span></span></span></button></div>'; }).join('') + '</div>';
+    while (box.firstChild) el.appendChild(box.firstChild);
+    var tk = el.querySelectorAll('.ex-t'); [].forEach.call(tk, function (b) { b.addEventListener('click', function () { EX_STOPS[+b.getAttribute('data-n')][3](); }); });
+    var hero = el.querySelector('.ex-hero'); exScene(hero.querySelector('canvas'), hero);
+    var rt = el.querySelector('.ex-route'), mk = el.querySelector('.ex-mk');
+    function mv() {
+      if (!rt.isConnected) { document.removeEventListener('scroll', mv, true); return; }
+      var r = rt.getBoundingClientRect(), vh = window.innerHeight, f = Math.min(1, Math.max(0, (vh * 0.55 - r.top) / Math.max(1, r.height)));
+      mk.style.transform = 'translateY(' + (f * (r.height - 28)).toFixed(1) + 'px)'; mk.firstChild.style.transform = 'rotate(' + Math.round(f * 540) + 'deg)';
+    }
+    document.addEventListener('scroll', mv, true); setTimeout(mv, 50);
     el.appendChild(photoOfDay());
     return el;
   }
