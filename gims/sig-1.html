@@ -111,8 +111,9 @@ select.good{border-color:var(--ok);background:#e6f6ec}select.bad{border-color:va
     if (!list.length) { ctx.fillStyle = '#7f95b3'; ctx.font = (14 * sc) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('огней не видно', W / 2, H / 2); }
   }
   function shapeSvg(D, size) {
-    var out = '<svg viewBox="-80 -80 160 160" class="sh" role="img" aria-label="Дневные знаки">';
-    if (!D.length) out += '<text x="0" y="4" font-size="11" text-anchor="middle" fill="#3b6a88">знаков нет</text>';
+    var out = '<svg viewBox="-80 -80 160 160" class="sh" width="160" height="160" role="img" aria-label="Дневные знаки">';
+    if (!D.length) out += '<text x="0" y="-4" font-size="15" font-weight="700" text-anchor="middle" fill="#2e5f80">днём знаков</text><text x="0" y="16" font-size="15" font-weight="700" text-anchor="middle" fill="#2e5f80">нет</text>';
+    out += '<g transform="scale(1.2)">';
     D.forEach(function (d) {
       var x = d[1], y = d[2], k = d[0], f = '#101820';
       if (k === 'ba') out += '<circle cx="' + x + '" cy="' + y + '" r="11" fill="' + f + '"/>';
@@ -121,7 +122,7 @@ select.good{border-color:var(--ok);background:#e6f6ec}select.bad{border-color:va
       else if (k === 'di') out += '<polygon points="' + x + ',' + (y - 15) + ' ' + (x + 10) + ',' + y + ' ' + x + ',' + (y + 15) + ' ' + (x - 10) + ',' + y + '" fill="' + f + '"/>';
       else if (k === 'cy') out += '<rect x="' + (x - 9) + '" y="' + (y - 13) + '" width="18" height="26" fill="' + f + '"/>';
     });
-    return out + '</svg>';
+    return out + '</g></svg>';
   }
   function drawShip(cv, v, a) {
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W / 2, cy = H / 2 - 6;
@@ -151,7 +152,7 @@ select.good{border-color:var(--ok);background:#e6f6ec}select.bad{border-color:va
   $('t-ex').onclick = function () { setMode('exam'); intro('exam'); };
 
   /* ---------- справочник ---------- */
-  var cur = V[2], ang = 0;
+  var cur = V[8], ang = 0;
   function ref() {
     root.innerHTML = '';
     var card = el('div', 'card');
