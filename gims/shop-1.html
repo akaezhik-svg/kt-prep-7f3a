@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Магазины SDK</title>
+<meta name="claude:search" content="Учёт магазинов SDK Expeditions: BRP 25 во Владивостоке, магазин на Камчатке и магазин на базе экспедиции у 9-го вала. Гость смотрит наличие, работник продаёт и перемещает товар между точками, владелец видит остатки, продажи и перемещения. Демо-данные.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&subset=cyrillic&display=swap">
+<style>
+:root{--b:#2e6c93;--l:#dbeaf7;--r:#d32027;--ink:#12324a;--ok:#1f8a4c;--warn:#c77a00}
+*{box-sizing:border-box}html,body{margin:0;background:var(--b);color:#fff;font:15px/1.5 Montserrat,"Segoe UI",Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:1.6rem;line-height:1.1;margin:4px 0;font-weight:800;text-transform:uppercase}
+.sub{font-weight:600;margin:0 0 10px;font-size:.88rem}
+.demo{background:var(--r);border-radius:12px;padding:8px 12px;font-size:.78rem;font-weight:600;margin:8px 0}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{flex:1;border:0;border-radius:14px;padding:10px 4px;font:700 .8rem Montserrat,Arial,sans-serif;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.tabs button.on{background:var(--l);color:var(--ink)}
+.card{background:var(--l);color:var(--ink);border-radius:22px;padding:14px;margin:10px 0}
+.card h2{margin:0 0 8px;font-size:1rem;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chip{border:2px solid transparent;border-radius:999px;background:#fff;color:var(--ink);padding:6px 12px;font:700 .75rem Montserrat,Arial,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--r);background:#fff4f4}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #b9cfe0;font-size:.85rem}
+.row:first-of-type{border-top:0}
+.sm{font-size:.74rem;opacity:.8}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:700;color:#fff}
+.pill.ok{background:var(--ok)}.pill.low{background:var(--warn)}.pill.no{background:var(--r)}.pill.way{background:var(--b)}
+select,input[type=number],input[type=text]{width:100%;padding:10px;border-radius:12px;border:2px solid #fff;font:600 .88rem Montserrat,Arial,sans-serif;color:var(--ink);background:#fff;margin:4px 0}
+label{font-weight:700;font-size:.78rem;display:block;margin-top:6px}
+.btn{border:0;border-radius:12px;background:var(--b);color:#fff;font:700 .9rem Montserrat,Arial,sans-serif;padding:11px 16px;cursor:pointer;margin-top:8px}
+.btn.red{background:var(--r)}.btn.sm2{padding:7px 12px;font-size:.78rem;margin:0}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kp div{background:#fff;border-radius:14px;padding:10px}.kp b{display:block;font-size:1.15rem}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #b9cfe0;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td.lo{color:var(--warn);font-weight:700}td.zero{color:var(--r);font-weight:700}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#12324a;color:#fff;border-radius:14px;padding:12px;font-weight:600;text-align:center;z-index:5}
+</style></head><body><main>
+<h1>Магазины SDK</h1>
+<p class="sub">BRP 25 · Камчатка · База у 9-го вала</p>
+<div class="demo">Демо: данные и остатки примерные и хранятся только в этом браузере. Общий учёт для всех сотрудников потребует сервер и вход по паролю.</div>
+<div class="tabs" id="roles"><button data-r="guest" class="on">Гость</button><button data-r="staff">Работник</button><button data-r="owner">Владелец</button></div>
+<div id="v"></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var LOC = [
+    { id: 'brp', n: 'BRP 25 · Владивосток' },
+    { id: 'kam', n: 'Камчатка' },
+    { id: 'base', n: 'База · 9-й вал (экспедиции)' }
+  ];
+  var P = [
+    { id: 'tee', n: 'Футболка SDK', price: 2500 },
+    { id: 'cap', n: 'Кепка SDK', price: 1800 },
+    { id: 'buff', n: 'Бафф SDK', price: 750 },
+    { id: 'jkt', n: 'Спасательный жилет', price: 9500 },
+    { id: 'gl', n: 'Перчатки для гидроцикла', price: 3200 },
+    { id: 'oil', n: 'Масло XPS 1 л', price: 1900 },
+    { id: 'bag', n: 'Гермомешок 20 л', price: 2800 },
+    { id: 'th', n: 'Термобельё (комплект)', price: 4600 }
+  ];
+  var KEY = 'sdk-shop-v1', st, role = 'guest', loc = 'brp', tab = 'sell', gl = 'brp';
+  function seed() {
+    var stock = {}; LOC.forEach(function (l) { stock[l.id] = {}; P.forEach(function (p) { stock[l.id][p.id] = 0; }); });
+    var a = { brp: [12, 10, 25, 8, 6, 14, 9, 7], kam: [8, 6, 15, 4, 2, 5, 3, 10], base: [0, 0, 0, 0, 0, 0, 0, 0] };
+    LOC.forEach(function (l) { P.forEach(function (p, i) { stock[l.id][p.id] = a[l.id][i]; }); });
+    return { stock: stock, moves: [], sales: [], who: '' };
+  }
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.stock) return s; } catch (e) { } return seed(); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
+  st = load();
+  var $ = function (id) { return document.getElementById(id); }, root = $('v');
+  function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+  function nm(id) { return LOC.filter(function (l) { return l.id === id; })[0].n; }
+  function pn(id) { return P.filter(function (p) { return p.id === id; })[0]; }
+  function money(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
+  function fdt(t) { var d = new Date(t); return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
+  function toast(m) { var t = el('div', 'toast', m); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
+  function pill(n) { return n <= 0 ? '<span class="pill no">нет</span>' : n <= 3 ? '<span class="pill low">заканчивается</span>' : '<span class="pill ok">в наличии</span>'; }
+  function chips(sel, cb) { var d = el('div', 'chips'); LOC.forEach(function (l) { var b = el('button', 'chip' + (l.id === sel ? ' on' : ''), l.n); b.onclick = function () { cb(l.id); }; d.appendChild(b); }); return d; }
+
+  document.querySelectorAll('#roles button').forEach(function (b) { b.onclick = function () { role = b.dataset.r; document.querySelectorAll('#roles button').forEach(function (x) { x.className = x === b ? 'on' : ''; }); draw(); }; });
+  function draw() { root.innerHTML = ''; (role === 'guest' ? guest : role === 'staff' ? staff : owner)(); }
+
+  /* ---------- гость ---------- */
+  function guest() {
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Что можно купить'));
+    c.appendChild(chips(gl, function (id) { gl = id; draw(); }));
+    P.forEach(function (p) {
+      var n = st.stock[gl][p.id], others = LOC.filter(function (l) { return l.id !== gl && st.stock[l.id][p.id] > 0; }).map(function (l) { return l.n; });
+      var r = el('div', 'row', '<div><b>' + p.n + '</b><br><span class="sm">' + money(p.price) + (n <= 0 && others.length ? ' · можно привезти из: ' + others.join(', ') : '') + '</span></div><div>' + pill(n) + '</div>');
+      c.appendChild(r);
+    });
+    root.appendChild(c);
+    root.appendChild(el('p', 'sm', 'Гостю показываются цены и наличие. Количество, продажи и перемещения скрыты.'));
+  }
+
+  /* ---------- работник ---------- */
+  function staff() {
+    var c = el('div', 'card');
+    c.appendChild(el('h2', '', 'Моя точка'));
+    c.appendChild(chips(loc, function (id) { loc = id; draw(); }));
+    c.appendChild(el('label', '', 'Ваше имя')); var w = el('input'); w.type = 'text'; w.value = st.who; w.placeholder = 'Например, Мария'; w.onchange = function () { st.who = w.value.trim(); save(); }; c.appendChild(w);
+    root.appendChild(c);
+    var tb = el('div', 'tabs');
+    [['sell', 'Продажа'], ['move', 'Переместить'], ['in', 'Приёмка'], ['stock', 'Остатки']].forEach(function (t) { var b = el('button', tab === t[0] ? 'on' : '', t[1]); b.onclick = function () { tab = t[0]; draw(); }; tb.appendChild(b); });
+    root.appendChild(tb);
+    var inc = st.moves.filter(function (m) { return m.to === loc && m.status === 'way'; });
+    if (tab === 'sell') sellForm(); else if (tab === 'move') moveForm(); else if (tab === 'in') inForm(inc); else stockView();
+    function opts(sel, items, f) { items.forEach(function (i) { sel.appendChild(new Option(f(i), i.id)); }); }
+    function sellForm() {
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Продажа: ' + nm(loc)));
+      var s = el('select'); opts(s, P, function (p) { return p.n + ' (' + st.stock[loc][p.id] + ' шт, ' + money(p.price) + ')'; });
+      var q = el('input'); q.type = 'number'; q.min = 1; q.value = 1;
+      c2.appendChild(el('label', '', 'Товар')); c2.appendChild(s); c2.appendChild(el('label', '', 'Количество')); c2.appendChild(q);
+      var b = el('button', 'btn red', 'Оформить продажу'); b.onclick = function () {
+        var n = Math.floor(+q.value), p = pn(s.value); if (!(n > 0)) return toast('Укажите количество');
+        if (st.stock[loc][p.id] < n) return toast('На точке только ' + st.stock[loc][p.id] + ' шт');
+        st.stock[loc][p.id] -= n; st.sales.push({ t: Date.now(), loc: loc, sku: p.id, q: n, sum: n * p.price, who: st.who || 'работник' }); save(); toast('Продано: ' + p.n + ' × ' + n); draw();
+      }; c2.appendChild(b); root.appendChild(c2);
+    }
+    function moveForm() {
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Переместить из: ' + nm(loc)));
+      var to = el('select'); opts(to, LOC.filter(function (l) { return l.id !== loc; }), function (l) { return l.n; });
+      var s = el('select'); opts(s, P, function (p) { return p.n + ' (есть ' + st.stock[loc][p.id] + ')'; });
+      var q = el('input'); q.type = 'number'; q.min = 1; q.value = 1;
+      c2.appendChild(el('label', '', 'Куда')); c2.appendChild(to); c2.appendChild(el('label', '', 'Товар')); c2.appendChild(s); c2.appendChild(el('label', '', 'Количество')); c2.appendChild(q);
+      var b = el('button', 'btn', 'Отправить'); b.onclick = function () {
+        var n = Math.floor(+q.value), p = pn(s.value); if (!(n > 0)) return toast('Укажите количество');
+        if (st.stock[loc][p.id] < n) return toast('На точке только ' + st.stock[loc][p.id] + ' шт');
+        st.stock[loc][p.id] -= n; st.moves.push({ id: Date.now(), t: Date.now(), from: loc, to: to.value, sku: p.id, q: n, status: 'way', who: st.who || 'работник' }); save(); toast('Отправлено, товар в пути'); draw();
+      }; c2.appendChild(b); root.appendChild(c2);
+    }
+    function inForm(list) {
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Едет на точку: ' + nm(loc)));
+      if (!list.length) c2.appendChild(el('p', 'sm', 'Ничего не ожидается.'));
+      list.forEach(function (m) {
+        var r = el('div', 'row', '<div><b>' + pn(m.sku).n + ' × ' + m.q + '</b><br><span class="sm">из ' + nm(m.from) + ' · ' + fdt(m.t) + ' · отправил ' + m.who + '</span></div>');
+        var b = el('button', 'btn sm2', 'Принять'); b.onclick = function () { m.status = 'done'; m.tin = Date.now(); m.rcv = st.who || 'работник'; st.stock[loc][m.sku] += m.q; save(); toast('Принято'); draw(); }; r.appendChild(b); c2.appendChild(r);
+      }); root.appendChild(c2);
+    }
+    function stockView() {
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Остатки: ' + nm(loc)));
+      P.forEach(function (p) { c2.appendChild(el('div', 'row', '<div><b>' + p.n + '</b></div><div><b>' + st.stock[loc][p.id] + '</b> шт ' + pill(st.stock[loc][p.id]) + '</div>')); });
+      root.appendChild(c2);
+    }
+  }
+
+  /* ---------- владелец ---------- */
+  function owner() {
+    var day0 = new Date(); day0.setHours(0, 0, 0, 0);
+    var tot = 0, today = 0; st.sales.forEach(function (s) { tot += s.sum; if (s.t >= day0.getTime()) today += s.sum; });
+    var way = st.moves.filter(function (m) { return m.status === 'way'; }), c = el('div', 'card');
+    c.appendChild(el('h2', '', 'Сводка'));
+    c.appendChild(el('div', 'kp', '<div><span class="sm">Продажи сегодня</span><b>' + money(today) + '</b></div><div><span class="sm">Продажи всего</span><b>' + money(tot) + '</b></div><div><span class="sm">Товара в пути</span><b>' + way.length + ' перемещ.</b></div><div><span class="sm">Заканчивается</span><b>' + low() + ' поз.</b></div>'));
+    root.appendChild(c);
+    function low() { var n = 0; LOC.forEach(function (l) { P.forEach(function (p) { if (st.stock[l.id][p.id] <= 3) n++; }); }); return n; }
+    var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Остатки по точкам'));
+    var t = '<div class="wrap"><table><tr><th>Товар</th>' + LOC.map(function (l) { return '<th>' + l.n.split(' · ')[0] + '</th>'; }).join('') + '<th>Всего</th></tr>';
+    P.forEach(function (p) { var sum = 0; t += '<tr><td>' + p.n + '</td>' + LOC.map(function (l) { var n = st.stock[l.id][p.id]; sum += n; return '<td class="' + (n <= 0 ? 'zero' : n <= 3 ? 'lo' : '') + '">' + n + '</td>'; }).join('') + '<td><b>' + sum + '</b></td></tr>'; });
+    c2.appendChild(el('div', '', t + '</table></div>')); c2.appendChild(el('p', 'sm', 'Оранжевым выделено 3 шт и меньше, красным нулевой остаток. Товары в пути в остатки не входят.')); root.appendChild(c2);
+    var c3 = el('div', 'card'); c3.appendChild(el('h2', '', 'Продажи по точкам'));
+    LOC.forEach(function (l) { var s = st.sales.filter(function (x) { return x.loc === l.id; }), sum = 0, q = 0; s.forEach(function (x) { sum += x.sum; q += x.q; }); c3.appendChild(el('div', 'row', '<div><b>' + l.n + '</b><br><span class="sm">' + q + ' шт, ' + s.length + ' чеков</span></div><div><b>' + money(sum) + '</b></div>')); }); root.appendChild(c3);
+    var c4 = el('div', 'card'); c4.appendChild(el('h2', '', 'Перемещения'));
+    if (!st.moves.length) c4.appendChild(el('p', 'sm', 'Пока нет. Работники создают их во вкладке «Переместить».'));
+    st.moves.slice().reverse().slice(0, 20).forEach(function (m) {
+      c4.appendChild(el('div', 'row', '<div><b>' + pn(m.sku).n + ' × ' + m.q + '</b><br><span class="sm">' + nm(m.from) + ' → ' + nm(m.to) + ' · ' + fdt(m.t) + ' · ' + m.who + (m.status === 'done' ? ' · принял ' + m.rcv : '') + '</span></div><div>' + (m.status === 'way' ? '<span class="pill way">в пути</span>' : '<span class="pill ok">принято</span>') + '</div>'));
+    }); root.appendChild(c4);
+    var c5 = el('div', 'card'); c5.appendChild(el('h2', '', 'Последние продажи'));
+    if (!st.sales.length) c5.appendChild(el('p', 'sm', 'Пока нет.'));
+    st.sales.slice().reverse().slice(0, 15).forEach(function (s) { c5.appendChild(el('div', 'row', '<div><b>' + pn(s.sku).n + ' × ' + s.q + '</b><br><span class="sm">' + nm(s.loc) + ' · ' + fdt(s.t) + ' · ' + s.who + '</span></div><div><b>' + money(s.sum) + '</b></div>')); });
+    var rs = el('button', 'btn', 'Сбросить демо-данные'); rs.onclick = function () { st = seed(); save(); toast('Демо-данные восстановлены'); draw(); };
+    root.appendChild(c5); root.appendChild(rs);
+  }
+  draw();
+})();
+</script></body></html>

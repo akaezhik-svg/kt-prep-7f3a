@@ -946,6 +946,7 @@ body.home .nav,.nav{background:#d32027!important;border:0!important;border-image
     el.appendChild(act('Морская подготовка', 'аттестация ГИМС: теория, экзамен, симулятор, навигация, глоссарий', 'book', function () { go('sea'); }));
     el.appendChild(act('SeaDooKing · гидроциклы', 'экспедиции: маршруты, карты, инструктаж, аптечка, топливо', 'wheel', expSheet));
     el.appendChild(act('SkiDooKing · снегоходы', 'инструктаж, лавины, аптечка для снегоходной школы', 'wheel', skiSheet));
+    el.appendChild(act('Магазины SDK', 'BRP 25, Камчатка, база: наличие, продажи, перемещения', 'wheel', function () { openNav('shop-1.html', 'Магазины SDK'); })); /*SHOP*/
     el.appendChild(act('Sea-Doo: развитие компании', 'модели, двигатели, технологии, обслуживание, цены', 'wheel', function () { S.sd = 'hist'; go('sd'); }));
     el.appendChild(photoOfDay());
     return el;
