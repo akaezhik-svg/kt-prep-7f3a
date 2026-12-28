@@ -38,7 +38,14 @@ input{font:inherit;font-size:1rem;padding:10px;border:1px solid var(--line);bord
 small{color:var(--muted)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
-</head><body>
+<style id="ex-theme">/*EXTHEME-B*/:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{--bg:#0a2a44;--fg:#fff;--muted:#cfe6f7;--mut:#cfe6f7;--line:rgba(255,255,255,.3);--card:#dbeaf7;--blue:#fff;--red:#ff5a62;color-scheme:light}
+html,body{background:#0a2a44!important;color:#fff}html::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;background:#d32027;z-index:99}
+.card,svg.map,.btn.alt,.read,.opt{--bg:#fff;--fg:#12324a;--muted:#3f6586;--mut:#3f6586;--line:#b8d2e8;--card:#dbeaf7;--blue:#0b4fb3;--red:#d32027;--ink:#12324a;color:#12324a;border-radius:20px}
+h1{font-family:Montserrat,"Segoe UI",Arial,sans-serif!important;font-weight:800!important;text-transform:uppercase;letter-spacing:.01em;border-left:5px solid #d32027;padding-left:10px;color:#fff;text-shadow:3px 3px 0 rgba(211,32,39,.55)}
+.sub,.wrap>small,body>small,body>p>small{color:#cfe6f7!important}a{color:#ffb3b6}
+nav button{background:rgba(255,255,255,.16)!important;color:#fff!important;border-color:rgba(255,255,255,.5)!important}nav button[aria-pressed="true"]{background:#d32027!important;border-color:#d32027!important}
+.card a,svg.map a,.btn.alt a,.read a,.opt a{color:#d32027}
+</style></head><body>
 <div class="wrap">
 <span class="badge">Учебная схема · не для плавания</span>
 <h1>Модули 2 и 3. Морская карта и плоттер</h1>
