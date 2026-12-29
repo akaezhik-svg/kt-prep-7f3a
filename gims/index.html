@@ -976,6 +976,8 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
         h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { runToday('Занятие на сегодня', function (ids, t) { startSession({ mode: 'cards', title: t, ids: ids }); }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
       ])
     ]));
+    el.appendChild(act('Практика ГИМС', 'катер и гидроцикл: запуск, швартовка, манёвры, видео, тест', 'target', function () { openNav('prak-1.html', 'Практика ГИМС'); }));
+    el.appendChild(act('Огни и знаки', 'тренажёр: справочник, тренировка и экзамен на 58 вопросов', 'wheel', function () { openNav('sig-1.html', 'Огни и знаки'); }));
     el.appendChild(h('div', { class: 'card' }, [
       h('b', { text: 'Версия вопросов' }),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px;flex-wrap:wrap;overflow:visible' }, [['core', 'Основная (краткая) · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], style: 'white-space:nowrap;flex:0 0 auto', onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
@@ -995,7 +997,6 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
       tile('wheel', 'Симулятор', '3D-тренажёр: огни, знаки, суда', function () { go('drive'); }),
       tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
     ]));
-    el.appendChild(act('Огни и знаки', 'справочник, тренировка и экзамен на 58 вопросов', 'wheel', function () { openNav('sig-1.html', 'Огни и знаки'); }));
     el.appendChild(act('Морская навигация', 'курс: координаты, карта, плоттер, курсы, знаки и огни', 'wheel', navSheet));
     el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
     el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
@@ -1011,6 +1012,8 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
   }
   var EX_STOPS = [
     ['Морская подготовка', 'ГИМС · Приморье', 'Теория и экзамен, симулятор огней и знаков, морская навигация, глоссарий.', function () { go('sea'); }],
+    ['Практика ГИМС', 'Катер · гидроцикл', 'Практический экзамен: запуск, швартовка, манёвры, видео и тест.', function () { openNav('prak-1.html', 'Практика ГИМС'); }],
+    ['Огни и знаки', 'Тренажёр · 58 вопросов', 'Справочник огней и знаков судов, тренировка и экзамен.', function () { openNav('sig-1.html', 'Огни и знаки'); }],
     ['SeaDooKing · гидроциклы', 'Приморье · Тавричанка — Хасан', 'Маршруты по дням, карты, инструктаж, аптечка, топливо.', function () { expSheet(); }],
     ['SkiDooKing · снегоходы', 'Камчатка · Верхняя Паратунка', 'Школа SkiDooKing, инструктаж, лавины, аптечка.', function () { skiSheet(); }],
     ['Магазины SDK', 'Владивосток · Камчатка · база', 'Наличие, продажи и перемещения между точками.', function () { openNav('shop-1.html', 'Магазины SDK'); }], /*SHOP*/
@@ -1566,6 +1569,9 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
         act('Знаки МАМС и знаки на реках', 'вопросы с картинками', 'abc', function () { var ids = Q.filter(function (q) { return q.s === 'mt-buoy' || q.s === 'v-signs'; }).map(function (q) { return q.id; }); startSession({ mode: 'test', title: 'Знаки', ids: shuffle(ids).slice(0, 20) }); })]),
       h('div', { class: 'card' }, [h('b', { text: 'Ваши результаты' }), h('div', { class: 'kpis' }, [kpi('Задач решено', String(s.n)), kpi('Верно', s.n ? pc + '%' : '—')])])
     ]);
+    el.insertBefore(h('div', { class: 'card' }, [h('b', { text: 'Тренажёры' }),
+      act('Огни и знаки', 'справочник, тренировка и экзамен на 58 вопросов', 'wheel', function () { openNav('sig-1.html', 'Огни и знаки'); }),
+      act('Практика ГИМС', 'катер и гидроцикл: манёвры, запуск, видео, тест', 'target', function () { openNav('prak-1.html', 'Практика ГИМС'); })]), el.children[2] || null);
     return el;
   }
 
