@@ -49,6 +49,7 @@ h1{font-size:1.6rem;line-height:1.1;margin:4px 0 4px;font-weight:800;letter-spac
 .pbar{height:10px;background:rgba(18,50,74,.15);border-radius:6px;overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
 a.lnk{color:var(--r);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.cp{display:flex;gap:6px;margin:-4px 0 10px}.cp input{flex:1;min-width:0;font:inherit;font-size:.7rem;padding:6px 8px;border-radius:8px;border:1px solid #9bb7cf;background:#fff;color:#0a2a44}.cp button{font:inherit;font-size:.72rem;font-weight:700;padding:6px 10px;border-radius:8px;border:0;background:#d32027;color:#fff;white-space:nowrap}
 </style></head><body><main>
 <h1>Практика ГИМС</h1>
 <p class="sub">Практический экзамен: катер со стационарным двигателем и гидроцикл</p>
@@ -186,6 +187,18 @@ a.lnk{color:var(--r);font-weight:700}
   ];
 
   var VID = [
+    ['НОВОЕ: по твоему разбору (я названия видела в поиске, сами ролики не смотрела)', null],
+    ['Швартовка яхты кормой к причалу', 'парусная яхта, но порядок тот же · карточки 11 и 12', 'https://www.youtube.com/watch?v=gM6AX5a0Yuw', 'YouTube'],
+    ['Швартовка по-средиземноморски', 'корма к причалу, нос на линь', 'https://www.youtube.com/watch?v=HDn8vf4dEhI', 'YouTube'],
+    ['Швартовка кормой в карман, тренировка', 'заход между соседями', 'https://www.youtube.com/watch?v=uaP1TaEMMIA', 'YouTube'],
+    ['Постановка яхты на буй', 'как брать линь с буя', 'https://www.youtube.com/watch?v=AJoaiHNR51A', 'YouTube'],
+    ['Швартовка по-средиземноморски, статья со схемой', 'школа AMC Sailing · текст и видео', 'https://amcsailing.ru/school/video/384.html', 'Сайт'],
+    ['Человек за бортом под мотором, урок 24', 'подход к пострадавшему на моторном судне', 'https://www.youtube.com/watch?v=bAVNCkUgabE', 'YouTube'],
+    ['Человек за бортом: манёвр к пострадавшему', 'как подойти', 'https://www.youtube.com/watch?v=5J_bMSOn8zc', 'YouTube'],
+    ['Человек за бортом под мотором (коротко)', '≈1 минута · канал «Лодочный тур»', 'https://rutube.ru/video/4f8128c59f8cf4d1074ad7ef8385aaa7/', 'RUTUBE'],
+    ['Швартование: фрагмент онлайн-семинара 12knots', '≈15 минут · действие винта, боковой ветер, швартовы (я эту страницу открывала)', 'https://www.youtube.com/watch?v=PagVR6yxoAQ', 'YouTube'],
+    ['Docking a Boat with Twin Engines', 'на английском, ≈7 минут · два двигателя · ролик я нашла и проверила метаданные', 'https://rutube.ru/video/8bc7918a0bdd0c9575b747d280dca86b/', 'RUTUBE'],
+    ['Как использовать носовое подруливающее (Motor Boats Monthly)', 'на английском · подруливающее · страница из поиска', 'https://www.mby.com/training/video-use-bow-thruster-effectively-100665', 'Сайт'],
     ['КАТЕР: смотри в таком порядке (≈35 минут)', null],
     ['Отход, подход и швартовка моторной лодки', 'Центр морского права · ≈12 мин · есть разбор ошибок', 'https://www.youtube.com/watch?v=eeBalxJjDq4', 'YouTube', 1],
     ['То же видео на RUTUBE', 'если YouTube не открывается', 'https://rutube.ru/video/852c3cff1751cc8f2106554609f5fd55/', 'RUTUBE'],
@@ -392,13 +405,17 @@ a.lnk{color:var(--r);font-weight:700}
   };
 
   R.vid = function () {
-    card('<h2>Видео</h2><div class="warn">Ссылки взяты из подбора по русскоязычным материалам. Я не смогла проверить их из рабочей среды: открой и убедись, что видео доступны. Красная рамка — обязательные. Каждое видео открывается в новой вкладке.</div>');
+    card('<h2>Видео</h2><div class="warn">Ссылки из подбора и из поиска. Я не смогла открыть сами ролики: убедись, что они доступны. Красная рамка: обязательные. Если ссылка не открылась в приложении, нажми «Копировать ссылку» и вставь в браузер.</div>');
     var c = h('div', {});
     VID.forEach(function (v) {
       if (!v[2] && !v[1]) { c.appendChild(h('h3', { text: v[0], style: 'margin:16px 4px 4px;font-size:.85rem;text-transform:uppercase' })); return; }
-      var a = h('a', { class: 'vid' + (v[4] ? ' first' : ''), href: v[2], target: '_blank', rel: 'noopener' });
+      var a = h('a', { class: 'vid' + (v[4] ? ' first' : ''), href: v[2], target: '_blank', rel: 'noopener' }); a.onclick = function (e) { if (window.parent !== window) { e.preventDefault(); try { window.parent.postMessage({ sdkOpen: v[2] }, '*'); } catch (x) {} } };
       a.innerHTML = '<b></b><span></span>'; a.firstChild.textContent = v[0]; a.lastChild.innerHTML = '<i></i>'; a.lastChild.firstChild.textContent = v[3]; a.lastChild.appendChild(document.createTextNode(v[1]));
       c.appendChild(a);
+      var row = h('div', { class: 'cp' }), inp = h('input', { type: 'text', readonly: 'readonly', value: v[2], 'aria-label': 'Ссылка' });
+      var bt = h('button', { type: 'button', text: 'Копировать ссылку' });
+      bt.onclick = function () { inp.focus(); inp.select(); var ok = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(v[2]).then(function () { bt.textContent = 'Скопировано'; }, function () { bt.textContent = 'Выдели и скопируй'; }); ok = true; } } catch (x) {} if (!ok) { try { ok = document.execCommand('copy'); } catch (x) {} bt.textContent = ok ? 'Скопировано' : 'Выдели и скопируй'; } };
+      row.appendChild(inp); row.appendChild(bt); c.appendChild(row);
     });
     view.appendChild(c);
     card('<p class="note">Видео про подвесной мотор не заменяют инструкцию к твоему катеру. Для стационарного двигателя русского ролика с запуском я не нашла: полагайся на вкладку «Катер» и на объяснение инспектора.</p>');

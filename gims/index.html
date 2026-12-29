@@ -1332,10 +1332,16 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
     if (navEl) return; closeSheet();
     navEl = h('div', { class: 'simwrap' }, [
       h('div', { class: 'navbar' }, [h('button', { class: 'ib', type: 'button', 'aria-label': 'Назад', onclick: closeNav }, [ic('back')]), h('b', { text: title })]),
-      h('iframe', { src: file, title: title, class: 'navfr' })
+      h('iframe', { src: file, title: title, class: 'navfr', allow: 'clipboard-write' })
     ]);
     document.body.appendChild(navEl);
   }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || typeof d.sdkOpen !== 'string' || !/^https:\/\//.test(d.sdkOpen)) return;
+    if (!navEl || !e.source || e.source !== navEl.querySelector('iframe').contentWindow) return;
+    var a = document.createElement('a'); a.href = d.sdkOpen; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
   function closeNav() { if (navEl) { navEl.remove(); navEl = null; } }
   function navSheet() {
     openSheet('Морская навигация', [h('p', { class: 'note', text: 'Учебный курс: от координат до знаков и огней. Карты и схемы условные, для плавания не используются. Обучение в своём темпе, результаты в этом окне пока не сохраняются в общий прогресс.' })].concat(NAVMOD.map(function (m) { return act(m[1], m[2], 'wheel', function () { openNav(m[0], m[1]); }); })));
