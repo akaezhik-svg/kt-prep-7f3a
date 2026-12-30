@@ -71,17 +71,7 @@ nav button{background:rgba(255,255,255,.16)!important;color:#fff!important;borde
 <tr><td>День 1: Тавричанка — Джугди</td><td>04.09</td><td>139</td><td>6 ч 07 мин</td><td>22,7 км/ч</td></tr>
 <tr><td>День 3: Джугди — Тавричанка</td><td>06.09</td><td>177</td><td>7 ч 47 мин</td><td>22,7 км/ч</td></tr></table></div>
 <small>Расход топлива по этим трекам не записан. При 58 л/100 км день 177 км съедает ≈103 л из 110, резерв почти нулевой: нужна дозаправка или короче маршрут.</small>
-<div style="display:grid;gap:10px;margin-top:10px">
-<figure style="margin:0"><a href="data/maps/c-trk-russky.webp" target="_blank"><img src="data/maps/c-trk-russky.webp" alt="Трек: круг острова Русский, 119 км" loading="lazy" style="width:100%;border-radius:8px"></a></figure>
-<figure style="margin:0"><a href="data/maps/c-trk-tavr-jugdi.webp" target="_blank"><img src="data/maps/c-trk-tavr-jugdi.webp" alt="Трек: Тавричанка — Джугди, 139 км" loading="lazy" style="width:100%;border-radius:8px"></a></figure>
-<figure style="margin:0"><a href="data/maps/c-trk-jugdi-tavr.webp" target="_blank"><img src="data/maps/c-trk-jugdi-tavr.webp" alt="Трек: Джугди — Тавричанка, 177 км" loading="lazy" style="width:100%;border-radius:8px"></a></figure>
-</div></div>
-<div class="card"><h2>Ваш план по дням</h2><p class="sub">Страницы из вашего PDF. Нажмите, чтобы открыть крупнее.</p><div style="display:grid;gap:10px">
-<figure style="margin:0"><a href="data/maps/plan-day2.webp" target="_blank"><img src="data/maps/plan-day2.webp" alt="Плавание I: круг острова Русский" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание I: Золотой Рог, Босфор Восточный, мыс Вятлина, Тобизина, остров Шкота, бухты Рында и Новик, остров Святой Елены.</small></figcaption></figure>
-<figure style="margin:0"><a href="data/maps/plan-day3.webp" target="_blank"><img src="data/maps/plan-day3.webp" alt="Плавание II: на юг к Джугди" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание II: пролив Старка, остров Рикорда, Стенина, острова внешней гряды, архипелаг Римского-Корсакова, мыс Гамова, залив Китовый, Джугди. На врезке место для стоянки гидроциклов на муринге.</small></figcaption></figure>
-<figure style="margin:0"><a href="data/maps/plan-day4.webp" target="_blank"><img src="data/maps/plan-day4.webp" alt="Плавание III: Хасанский район" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание III: бухта Экспедиции, полуостров Краббе, Фуругельма, Славянский залив и бухта Миноносок.</small></figcaption></figure>
-<figure style="margin:0"><a href="data/maps/plan-day5.webp" target="_blank"><img src="data/maps/plan-day5.webp" alt="Плавание IV: обратно на базу Тавричанка" loading="lazy" style="width:100%;border-radius:8px"></a><figcaption><small>Плавание IV: бухта Витязь и замок Яньковского, мыс Гамова, Орлинка, Штаны, Бакланьи кекуры, Колонна, остров Антипенко, база Тавричанка.</small></figcaption></figure>
-</div></div>
+</div>
 <div class="card warn"><b>Расстояния по дням оценочные.</b> Я считала их по вашим линиям на картах и координатам из таблицы ниже, с запасом 10%. Плавание III выходит самым длинным, около 160 км. Это больше безопасных 152 км (бак 70 л и две канистры по 20 л, расход 58 л/100 км, резерв 20%). Поэтому на третий день нужна дозаправка на маршруте или меньший круг. У плавания I на вашей карте не подписаны старт и финиш, поэтому 120 км это грубая оценка круга вокруг Русского. Поправьте в полях.</div>
 <div class="card"><h2>Точки расчёта</h2><div class="sc"><table class="t">
 <tr><th>Точка</th><th>Широта</th><th>Долгота</th><th>Откуда</th></tr>
@@ -148,4 +138,5 @@ function render(){
 function render2(){var a=document.activeElement,i=a&&a.dataset?a.dataset.i:null;render();if(i!=null){var n=document.querySelector('input[data-i="'+i+'"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}
 ['nj','tank','cn','cv','rate','res','spd','esc','wx'].forEach(function(id){document.getElementById(id).oninput=render2;document.getElementById(id).onchange=render2});
 render();
-</script></body></html>
+</script><script src="own.js"></script>
+</body></html>
