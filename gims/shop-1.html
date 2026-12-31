@@ -43,7 +43,7 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
 </style></head><body><main>
 <h1>Магазины SDK</h1>
 <p class="sub">BRP 25 · Камчатка · База у 9-го вала</p>
-<div class="demo">Прайс и остатки базы взяты из файла «Бух_анализ_SDK_Тавричанка» (инвентаризация 20.09.2026). Остатки BRP 25 и Камчатки пока не внесены: добавляйте через «Приход». Данные хранятся только в этом браузере. Общий учёт для всех сотрудников потребует сервер и вход по паролю.</div>
+<div class="demo">Прайс взят из файла «Бух_анализ_SDK_Тавричанка». Все остатки обнулены 01.01.2027: вносите их через «Приход». Данные хранятся только в этом браузере. Общий учёт для всех сотрудников потребует сервер и вход по паролю.</div>
 <div class="tabs" id="roles"><button data-r="guest" class="on">Гость</button><button data-r="staff">Работник</button><button data-r="owner">Владелец</button></div>
 <div id="v"></div>
 </main>
@@ -62,8 +62,7 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
   var KEY = 'sdk-shop-v2', st, role = 'guest', loc = 'brp', tab = 'sell', gl = 'brp';
   function seed() {
     var stock = {}; LOC.forEach(function (l) { stock[l.id] = {}; P.forEach(function (p) { stock[l.id][p.id] = 0; }); });
-    P.forEach(function (p) { stock.base[p.id] = BASE20[p.id] || 0; });
-    return { stock: stock, moves: [], sales: [], who: '' };
+    return { stock: stock, moves: [], sales: [], who: '', zeroed: 1 };
   }
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.stock) return s; } catch (e) { } return seed(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
@@ -73,6 +72,8 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
     st.extra.forEach(function (e) { if (!P.some(function (p) { return p.id === e.id; })) P.push(e); });
     LOC.forEach(function (l) { st.stock[l.id] = st.stock[l.id] || {}; P.forEach(function (p) { if (st.stock[l.id][p.id] == null) st.stock[l.id][p.id] = 0; }); });
   }
+  function zeroAll() { LOC.forEach(function (l) { P.forEach(function (p) { st.stock[l.id][p.id] = 0; }); }); st.moves = st.moves.filter(function (m) { return m.status !== 'way'; }); }
+  if (!st.zeroed) { zeroAll(); st.zeroed = 1; save(); }
   ensure();
   var q = '', LIM = 60;
   function found() { var k = q.toLowerCase(); return P.filter(function (p) { return !k || (p.n + ' ' + p.id).toLowerCase().indexOf(k) >= 0; }); }
@@ -229,6 +230,7 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
       });
       save(); toast('Добавлено ' + add + ', обновлено ' + upd + (bad ? ', пропущено ' + bad : '')); draw();
     }; ci.appendChild(go); root.appendChild(ci);
+    var zb = el('button', 'btn red', 'Обнулить все остатки'); zb.onclick = function () { zeroAll(); save(); toast('Все остатки обнулены'); draw(); }; root.appendChild(zb);
     var rs = el('button', 'btn', 'Сбросить демо-данные'); rs.onclick = function () { var ex = st.extra; st = seed(); st.extra = ex; ensure(); save(); toast('Демо-данные восстановлены'); draw(); };
     root.appendChild(c5); root.appendChild(rs);
   }
