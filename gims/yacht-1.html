@@ -57,6 +57,9 @@ a.lnk{color:var(--r);font-weight:700}
 .opt.ok{border-color:var(--ok);background:#e6f6ec}.opt.no{border-color:var(--r);background:#fdeaea}
 .btn{border:0;border-radius:14px;padding:11px 18px;margin:10px 0;background:var(--r);color:#fff;font:700 .88rem Montserrat,Arial,sans-serif;cursor:pointer}
 table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{padding:6px 8px;border-bottom:1px solid rgba(18,50,74,.15);text-align:left}.wrap{overflow-x:auto}
+.fig{margin:10px 0 4px}.fig img{display:block;width:100%;height:auto;border-radius:12px;background:#fff;cursor:zoom-in}.fig figcaption{font-size:.72rem;opacity:.7;margin-top:4px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,20,34,.95);overflow:auto;-webkit-overflow-scrolling:touch}.lb .x{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:12px;z-index:51;border:0;border-radius:20px;background:var(--r);color:#fff;font:800 .9rem Montserrat,Arial,sans-serif;padding:10px 16px}.lb img{display:block;width:230%;max-width:none;margin:56px 0 30px;background:#fff}.lb.fit img{width:100%;margin:60px auto 30px}.lb .h{position:fixed;left:12px;bottom:12px;font-size:.72rem;opacity:.75}
+.atl{display:block;width:100%;text-align:left;border:0;background:var(--l);color:var(--ink);border-radius:22px;margin:10px 0;padding:10px;font:inherit;cursor:pointer}.atl img{display:block;width:100%;height:auto;border-radius:12px;background:#fff}.atl b{display:block;margin:8px 4px 0}.atl span{display:block;margin:2px 4px 4px;font-size:.78rem;opacity:.75}
 </style>
 </head><body><main><h1>Яхтинг</h1><p class="sub">Курс капитана круизной яхты · учебный материал</p><div class="tabs" id="tabs"></div><div id="root"></div></main>
 <script>var SEC=[
@@ -143,10 +146,14 @@ var KEY='yacht-1-v1',S={done:{},best:0};
 try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)S=s;}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 var root=document.getElementById('root'),tabs=document.getElementById('tabs');
-var TABS=[['top','Темы'],['prc','Практикум'],['tst','Тест'],['src','О курсе']],cur='top';
+var TABS=[['top','Темы'],['prc','Практикум'],['tst','Тест'],['atl','Атлас'],['src','О курсе']],cur='top';
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 function drawTabs(){tabs.innerHTML='';TABS.forEach(function(t){var b=el('button',t[0]===cur?'on':'',t[1]);b.onclick=function(){go(t[0]);};tabs.appendChild(b);});}
-function go(t){cur=t;try{location.hash=t;}catch(e){}drawTabs();root.innerHTML='';({top:topics,prc:prac,tst:test,src:about})[t]();window.scrollTo(0,0);}
+function go(t){cur=t;try{location.hash=t;}catch(e){}drawTabs();root.innerHTML='';({top:topics,prc:prac,tst:test,atl:atlas,src:about})[t]();window.scrollTo(0,0);}
+var IMG={1:'p08',2:'p09',3:'p10',4:'p11',5:'p12',6:'p13',7:'p14',8:'p15',9:'p16',10:'p17',11:'p18',12:'p19',13:'p20',14:'p21',15:'p22',16:'p23',17:'p24',18:'p25',19:'p26',20:'p27',21:'p28',22:'p29',23:'p30',24:'p31',25:'p32',26:'p33',27:'p34',28:'p35',29:'p36',32:'p39',33:'p40',34:'p41',35:'p42',37:'p44'};
+var ATL=[['p49','Палуба крейсерской яхты',4],['p50','Названия деталей на палубе',4],['p51','Яхта в разрезе',8],['p52','Внутренние помещения и системы',8],['p53','Типы парусного вооружения',5],['p54','Узлы, утки и лебёдки',6],['p55','Швартовые операции',25],['p56','Работа с якорем',26],['p57','Чтение морской карты',11],['p58','Как нанести место на карту',10],['p59','Графическое счисление',14],['p60','Составление плана перехода',37]];
+function zoom(src){var o=el('div','lb fit');var i=new Image();i.src=src;var b=el('button','x','Закрыть');b.onclick=function(){document.body.removeChild(o);};i.onclick=function(){o.classList.toggle('fit');};o.appendChild(b);o.appendChild(i);o.appendChild(el('div','h','Нажми на рисунок: увеличить / уменьшить'));document.body.appendChild(o);}
+function atlas(){var c=el('div','card','<h2>Атлас схем</h2><p>Плакаты к урокам: нажми на рисунок, чтобы открыть на весь экран и увеличить. Для яхты: один выбирает деталь, второй называет её и объясняет, зачем она нужна.</p>');root.appendChild(c);ATL.forEach(function(a){var b=el('button','atl','<img loading="lazy" alt="" src="data/yacht/'+a[0]+'.webp"><b>'+a[1]+'</b><span>К теме '+a[2]+'</span>');b.onclick=function(){zoom('data/yacht/'+a[0]+'.webp');};root.appendChild(b);});}
 var N=0;SEC.forEach(function(s){N+=s[1].length;});
 function topics(){
  var d=0;for(var k in S.done)if(S.done[k])d++;
@@ -162,8 +169,10 @@ function topics(){
    var bt=el('button','','<span class="n">'+id+'</span><span class="t">'+t[0]+'</span><span class="d'+(ok?' ok':'')+'">'+(ok?'готово':'')+'</span>');
    var bd=el('div','bd');
    var ul='<ul>'+t[1].split('|').map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
-   bd.innerHTML=ul+'<label class="tg"><input type="checkbox"'+(ok?' checked':'')+'> Понятно</label>';
+   var fg=IMG[id]?'<figure class="fig"><img loading="lazy" alt="" src="data/yacht/'+IMG[id]+'.webp"><figcaption>Иллюстрация к теме. Нажми, чтобы увеличить.</figcaption></figure>':'';
+   bd.innerHTML=ul+fg+'<label class="tg"><input type="checkbox"'+(ok?' checked':'')+'> Понятно</label>';
    bd.querySelector('input').onchange=function(e){S.done[id]=e.target.checked;save();bt.querySelector('.d').className='d'+(e.target.checked?' ok':'');bt.querySelector('.d').textContent=e.target.checked?'готово':'';};
+   var fi=bd.querySelector('.fig img');if(fi)fi.onclick=function(){zoom(fi.src);};
    bt.onclick=function(){a.classList.toggle('open');};
    a.appendChild(bt);a.appendChild(bd);root.appendChild(a);
   });
