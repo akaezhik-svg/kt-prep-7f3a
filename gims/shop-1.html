@@ -94,8 +94,23 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
   function draw() { root.innerHTML = ''; (role === 'guest' ? guest : role === 'staff' ? staff : owner)(); }
 
   /* ---------- гость ---------- */
+  var gv = 'shop', BRP = null;
+  function brpView() {
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Каталог BRP (справочно)'));
+    var gt = el('div', 'chips'); [['shop', 'Магазины SDK'], ['brp', 'Каталог BRP (справочно)']].forEach(function (t) { var b = el('button', 'chip' + (gv === t[0] ? ' on' : ''), t[1]); b.onclick = function () { gv = t[0]; q = ''; LIM = 60; draw(); }; gt.appendChild(b); }); c.appendChild(gt);
+    root.appendChild(c);
+    if (!BRP) { c.appendChild(el('p', 'sm', 'Загрузка…')); fetch('data/shop/brp.json').then(function (r) { return r.json(); }).then(function (d) { BRP = d; draw(); }).catch(function () { c.appendChild(el('p', 'sm', 'Каталог не загрузился. Проверьте интернет.')); }); return; }
+    c.appendChild(el('p', 'sm', 'Восстановленная часть публичного каталога bestsled.ru: ' + BRP.length + ' позиций из 2 767 на сайте. Цены с сайта на момент выгрузки, это не цены и не остатки SDK. Уточняйте перед покупкой.'));
+    var i = el('input'); i.type = 'text'; i.placeholder = 'Поиск по названию или артикулу'; i.value = q; i.onchange = function () { q = i.value.trim(); LIM = 60; draw(); }; c.appendChild(i);
+    var k = q.toLowerCase(), F = BRP.filter(function (p) { return !k || (p.n + ' ' + p.a + ' ' + p.c).toLowerCase().indexOf(k) >= 0; });
+    F.slice(0, LIM).forEach(function (p) { c.appendChild(el('div', 'row', '<div><b>' + p.n + '</b><br><span class="sm">' + p.c + ' · арт. ' + p.a + '</span></div><div><b>' + (p.p == null ? 'цена на сайте' : money(p.p)) + '</b></div>')); });
+    if (!F.length) c.appendChild(el('p', 'sm', 'Ничего не найдено.'));
+    more(c, F.length);
+  }
   function guest() {
+    if (gv === 'brp') return brpView();
     var c = el('div', 'card'); c.appendChild(el('h2', '', 'Что можно купить'));
+    var gt = el('div', 'chips'); [['shop', 'Магазины SDK'], ['brp', 'Каталог BRP (справочно)']].forEach(function (t) { var b = el('button', 'chip' + (gv === t[0] ? ' on' : ''), t[1]); b.onclick = function () { gv = t[0]; q = ''; LIM = 60; draw(); }; gt.appendChild(b); }); c.appendChild(gt);
     c.appendChild(chips(gl, function (id) { gl = id; draw(); }));
     searchBox(c); var F = found();
     F.slice(0, LIM).forEach(function (p) {
