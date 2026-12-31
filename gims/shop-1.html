@@ -56,6 +56,7 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
     { id: 'base', n: 'База · Тавричанка (9-й вал)' }
   ];
   var P = [{"id": "SDKdryBag", "n": "Сумка Phone dry bag Yellow", "price": 1000.0}, {"id": "SDKtpuBag", "n": "Сумка TPU Waist bag, 2L", "price": 2600.0}, {"id": "SDKoutdoorBag", "n": "Сумка Outdoor bag Olive", "price": 4200.0}, {"id": "SDKduffle48", "n": "Сумка Duffle bag 48L", "price": 3800.0}, {"id": "SDKduffle66", "n": "Сумка Duffle bag 66L", "price": 4200.0}, {"id": "SDKmobileBag", "n": "Сумка Mobile bag", "price": 650.0}, {"id": "SDKSUNgreen", "n": "Футболка мужская SDKNG SUN зеленый", "price": 2600.0}, {"id": "SDKSUNblue", "n": "Футболка мужская SDKNG SUN синий", "price": 2600.0}, {"id": "LongsleeveSDKgreen", "n": "Лонгслив женский SDKNG зеленый", "price": 3400.0}, {"id": "LongsleeveSDKblue", "n": "Лонгслив мужской SDKNG синий", "price": 3400.0}, {"id": "matSDK", "n": "Плавающий мат SDKNG", "price": 12000.0}, {"id": "SEAbuff", "n": "Шарф CoolMax buff SDK", "price": 750.0}, {"id": "SKIbuff", "n": "Шарф CoolMax buff SkiDooking", "price": 750.0}, {"id": "Towel90*190", "n": "Полотенце SDKNG 90*190", "price": 1200.0}, {"id": "SDKCup-blue", "n": "Кепка SDK Синяя", "price": 1600.0}, {"id": "SDKCup-red", "n": "Кепка SDK Красная", "price": 1600.0}, {"id": "HatSDKsand", "n": "Панама SDKNG песочный", "price": 2000.0}, {"id": "HatSDKgray", "n": "Панама SDKNG серый", "price": 2200.0}, {"id": "TshirtSDKgreen", "n": "Футболка женская SDKNG зеленый (Маяк)", "price": 2600.0}, {"id": "КАМ_худи_сирень", "n": "Толстовка SDK «КАМ» сиреневый", "price": 3700.0}, {"id": "КАМ_лонгслив_черный", "n": "Лонгслив чёрный SDK «КАМ»", "price": 1600.0}, {"id": "КАМ_футболка_белая", "n": "Футболка SDK «КАМ» белая", "price": 1750.0}, {"id": "КАМ_сумка_черная", "n": "Сумка SDK «КАМ» чёрная", "price": 400.0}, {"id": "КАМ_футболка_черная", "n": "Футболка чёрная SDK «КАМ»", "price": 1750.0}, {"id": "Finntrail_termo_warm", "n": "Термобельё Finntrail тёплое", "price": null}, {"id": "Finntrail_termo_thin", "n": "Термобельё Finntrail тонкое", "price": null}, {"id": "Finntrail_socks", "n": "Термоноски Finntrail", "price": null}];
+  var NBASE = P.length;
   var IMG = { SDKduffle48: 'duffle', SDKduffle66: 'duffle', SDKoutdoorBag: 'outdoor', SDKtpuBag: 'tpu', SDKdryBag: 'dry' };
   var BASE20 = {"TshirtSDKgreen": 17, "LongsleeveSDKgreen": 13, "SDKSUNblue": 14, "SDKSUNgreen": 99, "LongsleeveSDKblue": 38, "HatSDKgray": 21, "HatSDKsand": 28, "КАМ_худи_сирень": 6, "КАМ_лонгслив_черный": 24, "КАМ_футболка_белая": 11, "SDKmobileBag": 7, "SDKdryBag": 14, "SDKduffle48": 9, "SDKduffle66": 6, "SEAbuff": 38, "Towel90*190": 18, "SDKoutdoorBag": 5, "КАМ_сумка_черная": 30, "SDKCup-red": 11, "SDKCup-blue": 15, "SDKtpuBag": 12, "КАМ_футболка_черная": 37};
   var KEY = 'sdk-shop-v2', st, role = 'guest', loc = 'brp', tab = 'sell', gl = 'brp';
@@ -67,6 +68,16 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.stock) return s; } catch (e) { } return seed(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
   st = load();
+  function ensure() {
+    st.extra = st.extra || [];
+    st.extra.forEach(function (e) { if (!P.some(function (p) { return p.id === e.id; })) P.push(e); });
+    LOC.forEach(function (l) { st.stock[l.id] = st.stock[l.id] || {}; P.forEach(function (p) { if (st.stock[l.id][p.id] == null) st.stock[l.id][p.id] = 0; }); });
+  }
+  ensure();
+  var q = '', LIM = 60;
+  function found() { var k = q.toLowerCase(); return P.filter(function (p) { return !k || (p.n + ' ' + p.id).toLowerCase().indexOf(k) >= 0; }); }
+  function searchBox(c) { var i = el('input'); i.type = 'text'; i.placeholder = 'Поиск по названию или артикулу (всего ' + P.length + ')'; i.value = q; i.onchange = function () { q = i.value.trim(); LIM = 60; draw(); }; c.appendChild(i); }
+  function more(c, n) { if (n > LIM) { var b = el('button', 'btn sm2', 'Показать ещё (' + (n - LIM) + ')'); b.onclick = function () { LIM += 100; draw(); }; c.appendChild(b); } }
   var $ = function (id) { return document.getElementById(id); }, root = $('v');
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
   function nm(id) { if (id === 'ext') return 'Поставщик / пересчёт'; return LOC.filter(function (l) { return l.id === id; })[0].n; }
@@ -86,12 +97,15 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
   function guest() {
     var c = el('div', 'card'); c.appendChild(el('h2', '', 'Что можно купить'));
     c.appendChild(chips(gl, function (id) { gl = id; draw(); }));
-    P.forEach(function (p) {
+    searchBox(c); var F = found();
+    F.slice(0, LIM).forEach(function (p) {
       var n = st.stock[gl][p.id], others = LOC.filter(function (l) { return l.id !== gl && st.stock[l.id][p.id] > 0; }).map(function (l) { return l.n; });
       var r = el('div', 'row', '<div style="display:flex;gap:10px;align-items:center">' + thumb(p) + '<div><b>' + p.n + '</b><br><span class="sm">' + money(p.price) + (n <= 0 && others.length ? ' · можно привезти из: ' + others.join(', ') : '') + '</span></div></div><div>' + pill(n) + '</div>');
       var im = r.querySelector('img.th'); if (im) im.onclick = function () { zoom(im.src); };
       c.appendChild(r);
     });
+    if (!F.length) c.appendChild(el('p', 'sm', 'Ничего не найдено.'));
+    more(c, F.length);
     root.appendChild(c);
     root.appendChild(el('p', 'sm', 'Гостю показываются цены и наличие. Количество, продажи и перемещения скрыты.'));
   }
@@ -171,8 +185,9 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
     function low() { var n = 0; LOC.forEach(function (l) { P.forEach(function (p) { if (st.stock[l.id][p.id] <= 3) n++; }); }); return n; }
     var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Остатки по точкам'));
     var t = '<div class="wrap"><table><tr><th>Товар</th>' + LOC.map(function (l) { return '<th>' + l.n.split(' · ')[0] + '</th>'; }).join('') + '<th>Всего</th></tr>';
-    P.forEach(function (p) { var sum = 0; t += '<tr><td>' + p.n + '</td>' + LOC.map(function (l) { var n = st.stock[l.id][p.id]; sum += n; return '<td class="' + (n <= 0 ? 'zero' : n <= 3 ? 'lo' : '') + '">' + n + '</td>'; }).join('') + '<td><b>' + sum + '</b></td></tr>'; });
-    c2.appendChild(el('div', '', t + '</table></div>')); c2.appendChild(el('p', 'sm', 'Оранжевым выделено 3 шт и меньше, красным нулевой остаток. Товары в пути в остатки не входят.')); root.appendChild(c2);
+    var FO = found();
+    FO.slice(0, LIM).forEach(function (p) { var sum = 0; t += '<tr><td>' + p.n + '</td>' + LOC.map(function (l) { var n = st.stock[l.id][p.id]; sum += n; return '<td class="' + (n <= 0 ? 'zero' : n <= 3 ? 'lo' : '') + '">' + n + '</td>'; }).join('') + '<td><b>' + sum + '</b></td></tr>'; });
+    c2.insertBefore(el('div'), c2.firstChild.nextSibling); searchBox(c2); c2.appendChild(el('div', '', t + '</table></div>')); more(c2, FO.length); c2.appendChild(el('p', 'sm', 'Оранжевым выделено 3 шт и меньше, красным нулевой остаток. Товары в пути в остатки не входят.')); root.appendChild(c2);
     var c3 = el('div', 'card'); c3.appendChild(el('h2', '', 'Продажи по точкам'));
     LOC.forEach(function (l) { var s = st.sales.filter(function (x) { return x.loc === l.id; }), sum = 0, q = 0; s.forEach(function (x) { sum += x.sum; q += x.q; }); c3.appendChild(el('div', 'row', '<div><b>' + l.n + '</b><br><span class="sm">' + q + ' шт, ' + s.length + ' чеков</span></div><div><b>' + money(sum) + '</b></div>')); }); root.appendChild(c3);
     var c4 = el('div', 'card'); c4.appendChild(el('h2', '', 'Перемещения'));
@@ -183,7 +198,23 @@ details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#0
     var c5 = el('div', 'card'); c5.appendChild(el('h2', '', 'Последние продажи'));
     if (!st.sales.length) c5.appendChild(el('p', 'sm', 'Пока нет.'));
     st.sales.slice().reverse().slice(0, 15).forEach(function (s) { c5.appendChild(el('div', 'row', '<div><b>' + pn(s.sku).n + ' × ' + s.q + '</b><br><span class="sm">' + nm(s.loc) + ' · ' + fdt(s.t) + ' · ' + s.who + '</span></div><div><b>' + money(s.sum) + '</b></div>')); });
-    var rs = el('button', 'btn', 'Сбросить демо-данные'); rs.onclick = function () { st = seed(); save(); toast('Демо-данные восстановлены'); draw(); };
+    var ci = el('div', 'card'); ci.appendChild(el('h2', '', 'Загрузить каталог'));
+    ci.appendChild(el('p', 'sm', 'В Excel выделите столбцы и скопируйте: Артикул, Наименование, Цена, Остаток (последние два можно не указывать). Вставьте сюда, выберите точку. Совпавшие артикулы обновятся, новые добавятся.'));
+    var ls = el('select'); LOC.forEach(function (l) { ls.appendChild(new Option(l.n, l.id)); }); ci.appendChild(ls);
+    var ta = el('textarea'); ta.rows = 6; ta.style.cssText = 'width:100%;border-radius:12px;border:2px solid #fff;padding:8px;font:600 .8rem Montserrat,Arial,sans-serif'; ta.placeholder = 'SDKdryBag\tСумка Phone dry bag\t1000\t14'; ci.appendChild(ta);
+    var go = el('button', 'btn red', 'Загрузить'); go.onclick = function () {
+      var add = 0, upd = 0, bad = 0;
+      ta.value.split(/\r?\n/).forEach(function (ln) {
+        if (!ln.trim()) return; var a = ln.indexOf('\t') >= 0 ? ln.split('\t') : ln.split(';'); if (a.length < 2) { bad++; return; }
+        var id = a[0].trim(), name = a[1].trim(), pr = parseFloat((a[2] || '').replace(/\s/g, '').replace(',', '.')), qty = parseInt((a[3] || '').replace(/\s/g, ''), 10);
+        if (!id || !name || /^артикул$/i.test(id)) { if (!/^артикул$/i.test(id)) bad++; return; }
+        var p = pn(id); if (p) { p.n = name; if (!isNaN(pr)) p.price = pr; upd++; } else { p = { id: id, n: name, price: isNaN(pr) ? null : pr }; P.push(p); add++; }
+        var ex = st.extra.filter(function (e) { return e.id === id; })[0]; if (ex) { ex.n = p.n; ex.price = p.price; } else if (!BASE20.hasOwnProperty(id) && !P.slice(0, NBASE).some(function (b) { return b === p; })) st.extra.push({ id: p.id, n: p.n, price: p.price });
+        ensure(); if (!isNaN(qty)) st.stock[ls.value][id] = qty;
+      });
+      save(); toast('Добавлено ' + add + ', обновлено ' + upd + (bad ? ', пропущено ' + bad : '')); draw();
+    }; ci.appendChild(go); root.appendChild(ci);
+    var rs = el('button', 'btn', 'Сбросить демо-данные'); rs.onclick = function () { var ex = st.extra; st = seed(); st.extra = ex; ensure(); save(); toast('Демо-данные восстановлены'); draw(); };
     root.appendChild(c5); root.appendChild(rs);
   }
   draw();
