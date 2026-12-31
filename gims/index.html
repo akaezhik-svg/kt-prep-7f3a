@@ -970,16 +970,12 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
     el.appendChild(h('div', { class: 'hero' }, [
       h('img', { class: 'bg', src: heroPic(0), alt: '' }), h('img', { class: 'sdk', src: 'img/sdk_w.png', alt: 'SDK Expeditions' }),
       h('div', { class: 'body' }, [
-        h('span', { class: 'label', text: 'Морская подготовка · аттестация ГИМС' }),
+        h('span', { class: 'label', text: 'Быстрая подготовка · аттестация ГИМС' }),
         h('div', { class: 'ring' }, [ringSvg(pc / 100), h('div', {}, [h('div', { class: 'pct' }, [String(pc), h('small', { text: '%' })]), h('p', { text: 'готовность по ' + num(Q.length) + ' вопросам' })])]),
         h('p', { text: next }),
         h('button', { class: 'btn teal block', type: 'button', disabled: !today, onclick: function () { runToday('Занятие на сегодня', function (ids, t) { startSession({ mode: 'cards', title: t, ids: ids }); }); } }, [ic('play'), 'Занятие на сегодня · ' + today])
       ])
     ]));
-    el.appendChild(act('Практика ГИМС', 'катер и гидроцикл: запуск, швартовка, манёвры, видео, тест', 'target', function () { openNav('prak-1.html', 'Практика ГИМС'); }));
-    el.appendChild(act('Яхтинг: курс капитана', '37 тем: яхта, навигация, МППСС, безопасность, тест', 'book', function () { openNav('yacht-1.html', 'Яхтинг'); }));
-    el.appendChild(act('Мои файлы и заметки', 'свои фото, карты, треки и нюансы по темам', 'book', function () { openNav('own-1.html', 'Мои материалы'); }));
-    el.appendChild(act('Огни и знаки', 'тренажёр: справочник, тренировка и экзамен на 58 вопросов', 'wheel', function () { openNav('sig-1.html', 'Огни и знаки'); }));
     el.appendChild(h('div', { class: 'card' }, [
       h('b', { text: 'Версия вопросов' }),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Версия вопросов', style: 'margin-top:8px;flex-wrap:wrap;overflow:visible' }, [['core', 'Основная (краткая) · 1 173'], ['all', 'Расширенная · все']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(VER === x[0]), text: x[1], style: 'white-space:nowrap;flex:0 0 auto', onclick: function () { if (VER === x[0]) return; try { localStorage.setItem('gims-ver', x[0]); } catch (e) {} location.reload(); } }); })),
@@ -996,12 +992,10 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
     el.appendChild(h('div', { class: 'grid2' }, [
       tile('target', 'Пробный экзамен', 'акватория, вид судна, темы на выбор', examSheet),
       tile('alert', 'Работа над ошибками', 'вопросы, где ошиблись', function () { var ids = wrongIds(); if (!ids.length) { toast('Ошибок пока нет'); return; } startSession({ mode: 'test', title: 'Работа над ошибками', ids: shuffle(ids) }); }, wr),
-      tile('wheel', 'Симулятор', '3D-тренажёр: огни, знаки, суда', function () { go('drive'); }),
-      tile('abc', 'Глоссарий', 'термины, УКВ-связь', function () { go('gloss'); })
+      tile('book', 'Слушать вслух', 'вопросы и пояснения в наушниках', audioSheet)
     ]));
-    el.appendChild(act('Морская навигация', 'курс: координаты, карта, плоттер, курсы, знаки и огни', 'wheel', navSheet));
-    el.appendChild(act('Слушать в наушниках', 'вопросы, ответы и пояснения вслух', 'play', audioSheet));
-    el.appendChild(h('div', { class: 'sec', text: 'Темы экзамена' }));
+    el.appendChild(h('p', { class: 'note', text: 'Здесь только тесты и повторение: коротко и по делу, после каждого ответа есть пояснение. Лекции и навигация в разделе «Обучение», симуляторы в «Тренажёрах».' }));
+    el.appendChild(h('div', { class: 'sec', text: 'Тесты по темам экзамена' }));
     BK.forEach(function (b) { el.appendChild(bankCard(b)); });
     el.appendChild(h('div', { class: 'card' }, [
       h('b', { text: 'Как готовиться быстро' }),
@@ -1013,14 +1007,14 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
     return el;
   }
   var EX_STOPS = [
-    ['Морская подготовка', 'ГИМС · Приморье', 'Теория и экзамен, симулятор огней и знаков, морская навигация, глоссарий.', function () { go('sea'); }],
-    ['Практика ГИМС', 'Катер · гидроцикл', 'Практический экзамен: запуск, швартовка, манёвры, видео и тест.', function () { openNav('prak-1.html', 'Практика ГИМС'); }],
-    ['Яхтинг', 'Курс капитана · 37 тем', 'Устройство яхты, навигация, МППСС-72, безопасность, практикум и тест.', function () { openNav('yacht-1.html', 'Яхтинг'); }],
-    ['Огни и знаки', 'Тренажёр · 58 вопросов', 'Справочник огней и знаков судов, тренировка и экзамен.', function () { openNav('sig-1.html', 'Огни и знаки'); }],
-    ['SeaDooKing · гидроциклы', 'Приморье · Тавричанка — Хасан', 'Маршруты по дням, карты, инструктаж, аптечка, топливо.', function () { expSheet(); }],
-    ['SkiDooKing · снегоходы', 'Камчатка · Верхняя Паратунка', 'Школа SkiDooKing, инструктаж, лавины, аптечка.', function () { skiSheet(); }],
+    ['Снегоходная школа', 'SkiDooKing · Камчатка', 'Школа SkiDooKing, инструктаж, лавины, аптечка, снегоходы и маршруты.', function () { skiSheet(); }],
+    ['Экспедиции на гидроциклах', 'SeaDooKing · Приморье', 'Маршруты по дням, карты, инструктаж, аптечка, топливо.', function () { expSheet(); }],
     ['Магазины SDK', 'Владивосток · Камчатка · база', 'Наличие, продажи и перемещения между точками.', function () { openNav('shop-1.html', 'Магазины SDK'); }], /*SHOP*/
-    ['Sea-Doo', 'BRP · модели 2027', 'Развитие компании, двигатели, технологии, цены.', function () { S.sd = 'hist'; go('sd'); }]
+    ['Быстрая подготовка к ГИМС', 'Тесты · кратко и быстро', 'Занятие на сегодня, пробный экзамен, работа над ошибками, с пояснениями.', function () { go('sea'); }],
+    ['Обучение ГИМС', 'Лекции · навигация · практика', 'Теория, морская навигация, практика ГИМС, яхтинг, глоссарий, свои материалы.', function () { go('theory'); }],
+    ['Симуляторы и тренажёры', 'Огни · знаки · расхождение', 'Симулятор «Реакция на опасность», огни и знаки, практика на карте.', function () { go('drive'); }],
+    ['История BRP', 'Снегоходы · гидроциклы · квадроциклы', 'Хронология с 1937 года: Ski-Doo, Sea-Doo, Can-Am, двигатели Rotax.', function () { openNav('hist-1.html', 'История BRP'); }],
+    ['Sea-Doo · модели 2027', 'База знаний · BRP', 'Развитие компании, двигатели, технологии, цены.', function () { S.sd = 'hist'; go('sd'); }]
   ];
   var EX_FACTS = ['8 дней на гидроциклах', '6 дней в горах на снегоходах', '120–180 км в день', 'Приморье и Камчатка', 'Один инструктаж на всех'];
   var NEEDLE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#12324a" stroke-width="1.5"/><path d="M12 3 L15 12 L12 11 L9 12 Z" fill="#d32027"/><path d="M12 21 L15 12 L12 13 L9 12 Z" fill="#12324a"/></svg>';
@@ -1114,7 +1108,7 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
       '<div class="ex-sea"><div class="ex-kb"><img class="on" data-i="jet-b" src="data/home/jet-b.webp" alt="Парень на гидроцикле Sea-Doo на фоне моста и маяка во Владивостоке" decoding="async"><img data-i="jet-g" src="data/home/jet-g.webp" alt="Девушка на гидроцикле Sea-Doo на фоне моста и маяка во Владивостоке" decoding="async"><canvas></canvas></div><button class="ex-chip" type="button" data-k="sea"><i></i>SeaDooKing · Приморье →</button></div>' +
       '<div class="ex-in"><h1 class="ex-t1" data-t="SDK EXPEDITIONS">SDK EXPEDITIONS</h1><p class="ex-kick">Приморье · Камчатка</p><p class="ex-co">43°07′N 131°54′E → 53°01′N 158°39′E</p></div></section>' +
       '<div class="ex-bandw"><div class="ex-band"><div>' + [0, 1].map(function () { return EX_FACTS.map(function (f) { return '<span>' + f + '</span><span>✕</span>'; }).join(''); }).join('') + '</div></div></div>' +
-      '<h2 class="ex-h">Выберите рейс</h2><p class="ex-sub">От моря до гор: пять направлений в одном приложении.</p>' +
+      '<h2 class="ex-h">Выберите рейс</h2><p class="ex-sub">От моря до гор: пять направлений: снегоходы, гидроциклы, магазин, ГИМС, история BRP.</p>' +
       '<div class="ex-route"><div class="ex-rail"></div><div class="ex-mk">' + NEEDLE + '</div>' +
       EX_STOPS.map(function (s, n) { return '<div class="ex-stop"><button class="ex-t" type="button" data-n="' + n + '"><span class="ex-s"><b>' + ('0' + (n + 1)) + '</b><i>рейс</i></span><span class="ex-m"><p class="ex-tag">' + s[1] + '</p><h3>' + s[0] + '</h3><p>' + s[2] + '</p><span class="ex-f"><span>Открыть →</span><span class="ex-bc"></span></span></span></button></div>'; }).join('') + '</div>';
     while (box.firstChild) el.appendChild(box.firstChild);
@@ -1219,7 +1213,13 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
   }
 
   function theoryScreen() {
-    var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Теория' }), h('span', { class: 'tag', text: num(Q.length) + ' вопросов' })])]);
+    var el = h('div', { class: 'pad in' }, [h('div', { class: 'ph' }, [h('h2', { text: 'Обучение' }), h('span', { class: 'tag', text: num(Q.length) + ' вопросов' })])]);
+    if (!S.tv || S.tv === 'q') el.appendChild(h('div', { class: 'card' }, [h('b', { text: 'Учебные материалы ГИМС' }),
+      act('Морская навигация', 'курс: координаты, карта, плоттер, курсы, знаки и огни', 'wheel', navSheet),
+      act('Практика ГИМС', 'катер и гидроцикл: запуск, швартовка, манёвры, видео, тест', 'target', function () { openNav('prak-1.html', 'Практика ГИМС'); }),
+      act('Яхтинг: курс капитана', '37 тем: яхта, навигация, МППСС, безопасность, тест', 'book', function () { openNav('yacht-1.html', 'Яхтинг'); }),
+      act('Глоссарий', 'термины, УКВ-связь', 'abc', function () { go('gloss'); }),
+      act('Мои файлы и заметки', 'свои фото, карты, треки и нюансы по темам', 'book', function () { openNav('own-1.html', 'Мои материалы'); })]));
     el.appendChild(h('div', { class: 'chips', role: 'group', 'aria-label': 'Вид теории' }, [['q', 'Вопросы'], ['l', 'Лекции'], ['m', 'Материалы'], ['sc', 'Схемы']].map(function (x) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.tv === x[0]), text: x[1], onclick: function () { S.tv = x[0]; render(); } }); })));
     if (S.tv === 'l') return lecScreen(el);
     if (S.tv === 'm') return matScreen(el);
@@ -1557,7 +1557,7 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
   function driveScreen() {
     var s = ST.sim, pc = s.n ? Math.round(s.ok / s.n * 100) : 0;
     var el = h('div', { class: 'pad in' }, [
-      h('div', { class: 'ph' }, [h('h2', { text: 'Симулятор' }), h('span', { class: 'tag good', text: '3D' })]),
+      h('div', { class: 'ph' }, [h('h2', { text: 'Симуляторы и тренажёры' }), h('span', { class: 'tag good', text: '3D' })]),
       h('div', { class: 'hero', style: 'min-height:300px' }, [
         h('img', { class: 'bg', src: heroPic(4), alt: '' }),
         h('div', { class: 'body' }, [
@@ -1581,7 +1581,7 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
     el.insertBefore(h('div', { class: 'card' }, [h('b', { text: 'Тренажёры' }),
       act('Огни и знаки', 'справочник, тренировка и экзамен на 58 вопросов', 'wheel', function () { openNav('sig-1.html', 'Огни и знаки'); }),
       act('Практика ГИМС', 'катер и гидроцикл: манёвры, запуск, видео, тест', 'target', function () { openNav('prak-1.html', 'Практика ГИМС'); }),
-      act('Яхтинг: курс капитана', 'устройство яхты, навигация, МППСС, безопасность', 'book', function () { openNav('yacht-1.html', 'Яхтинг'); })]), el.children[2] || null);
+      act('Практика на карте', 'реальные карты: порт Владивосток, залив Петра Великого', 'target', function () { openNav('kart-9.html', 'Практика на карте'); })]), el.children[2] || null);
     return el;
   }
 
@@ -1651,11 +1651,11 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
     ])]));
     document.body.classList.toggle('home', S.tab === 'home' || S.tab === 'sea');
     var main = h('main', {});
-    if (S.tab !== 'home') { var PH = { sea: ['ГИМС · Приморье', 'Морская подготовка', 'jet-g', '40% 15%'], theory: ['Вопросы и лекции', 'Теория', 'jet-c', '60% 20%'], drive: ['Тренажёр', 'Симулятор', 'jet-b', '60% 25%'], gloss: ['Термины', 'Глоссарий', 'snow-g', '50% 20%'], progress: ['Ваш результат', 'Прогресс', 'snow-b', '45% 20%'], sd: ['BRP · модели 2027', 'Sea-Doo', 'jet-b', '30% 25%'] }[S.tab]; if (PH) app.appendChild(h('div', { class: 'ex-ph', style: '--ph:url(data/home/' + PH[2] + '.webp);--pp:' + PH[3] }, [h('span', { class: 'k', text: PH[0] }), h('h1', { 'data-t': PH[1], text: PH[1] })])); }
+    if (S.tab !== 'home') { var PH = { sea: ['ГИМС · тесты и повторение', 'Быстрая подготовка', 'jet-g', '40% 15%'], theory: ['Лекции · навигация · практика', 'Обучение', 'jet-c', '60% 20%'], drive: ['ГИМС · огни, знаки, расхождение', 'Тренажёры', 'jet-b', '60% 25%'], gloss: ['Термины', 'Глоссарий', 'snow-g', '50% 20%'], progress: ['Ваш результат', 'Прогресс', 'snow-b', '45% 20%'], sd: ['BRP · модели 2027', 'Sea-Doo', 'jet-b', '30% 25%'] }[S.tab]; if (PH) app.appendChild(h('div', { class: 'ex-ph', style: '--ph:url(data/home/' + PH[2] + '.webp);--pp:' + PH[3] }, [h('span', { class: 'k', text: PH[0] }), h('h1', { 'data-t': PH[1], text: PH[1] })])); }
     if (!Q.length) main.appendChild(h('div', { class: 'pad in' }, [h('div', { class: 'skel' }), h('div', { class: 'skel' })]));
     else main.appendChild(({ home: homeScreen, sea: seaScreen, theory: theoryScreen, drive: driveScreen, gloss: glossScreen, progress: progressScreen, sd: sdScreen })[S.tab]());
     app.appendChild(main);
-    var nav = [['home', 'home', 'Главная'], ['sea', 'anchor', 'Подготовка'], ['theory', 'book', 'Теория'], ['drive', 'wheel', 'Симулятор'], ['progress', 'chart', 'Прогресс']];
+    var nav = [['home', 'home', 'Главная'], ['sea', 'anchor', 'Быстро'], ['theory', 'book', 'Обучение'], ['drive', 'wheel', 'Тренажёры'], ['progress', 'chart', 'Прогресс']];
     app.appendChild(h('nav', { class: 'nav', 'aria-label': 'Разделы' }, [h('div', {}, nav.map(function (n) { return h('button', { class: 'nb', type: 'button', 'aria-current': S.tab === n[0] ? 'page' : null, onclick: function () { go(n[0]); } }, [ic(n[1]), n[2]]); }))]));
   }
 
