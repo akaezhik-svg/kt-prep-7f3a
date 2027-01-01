@@ -1567,6 +1567,15 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
           h('button', { class: 'btn teal block', type: 'button', onclick: openSim }, [ic('play'), 'Запустить симулятор'])
         ])
       ]),
+      h('div', { class: 'hero', style: 'min-height:300px' }, [
+        h('img', { class: 'bg', src: heroPic(2), alt: '' }),
+        h('div', { class: 'body' }, [
+          h('span', { class: 'label', text: 'Тренажёр' }),
+          h('h1', { text: 'Огни и знаки' }),
+          h('p', { text: 'Справочник, тренировка и экзамен на 58 вопросов: огни судов, знаки МАМС, знаки на реках, сигналы.' }),
+          h('button', { class: 'btn teal block', type: 'button', onclick: function () { openNav('sig-1.html', 'Огни и знаки'); } }, [ic('play'), 'Открыть тренажёр'])
+        ])
+      ]),
       h('div', { class: 'card' }, [
         h('b', { text: 'Что здесь тренируется' }),
         h('ul', { class: 'bul' }, ['Расхождение: встречное судно, пересечение, обгон', 'Правый и левый знаки, кардинальные знаки, отдельная опасность', 'Огни судов: топовые, бортовые, кормовые, круговые', 'Ограниченная видимость: туман, дождь, ночь и шторм']
@@ -1579,9 +1588,8 @@ body.home .nav{background:#061a2c;border-top:2px solid #d32027}
       h('div', { class: 'card' }, [h('b', { text: 'Ваши результаты' }), h('div', { class: 'kpis' }, [kpi('Задач решено', String(s.n)), kpi('Верно', s.n ? pc + '%' : '—')])])
     ]);
     el.insertBefore(h('div', { class: 'card' }, [h('b', { text: 'Тренажёры' }),
-      act('Огни и знаки', 'справочник, тренировка и экзамен на 58 вопросов', 'wheel', function () { openNav('sig-1.html', 'Огни и знаки'); }),
       act('Практика ГИМС', 'катер и гидроцикл: манёвры, запуск, видео, тест', 'target', function () { openNav('prak-1.html', 'Практика ГИМС'); }),
-      act('Практика на карте', 'реальные карты: порт Владивосток, залив Петра Великого', 'target', function () { openNav('kart-9.html', 'Практика на карте'); })]), el.children[2] || null);
+      act('Практика на карте', 'реальные карты: порт Владивосток, залив Петра Великого', 'target', function () { openNav('kart-9.html', 'Практика на карте'); })]), el.children[3] || null);
     return el;
   }
 
