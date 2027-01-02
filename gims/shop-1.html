@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Магазины SDK</title>
-<meta name="claude:search" content="Учёт магазинов SDK Expeditions: BRP 25 во Владивостоке, магазин на Камчатке и магазин на базе экспедиции у 9-го вала. Гость смотрит наличие, работник продаёт и перемещает товар между точками, владелец видит остатки, продажи и перемещения. Демо-данные.">
+<meta name="claude:search" content="Учёт магазинов SDK Expeditions: BRP 25 во Владивостоке, магазин на Камчатке и магазин на базе экспедиции у 9-го вала. Гость смотрит наличие, работник продаёт и перемещает товар между точками, владелец видит остатки, продажи и перемещения. Вход по коду доступа, данные на сервере.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&subset=cyrillic&display=swap">
 <style>
 :root{--b:#2e6c93;--l:#dbeaf7;--r:#d32027;--ink:#12324a;--ok:#1f8a4c;--warn:#c77a00}
@@ -37,203 +37,340 @@ td.lo{color:var(--warn);font-weight:700}td.zero{color:var(--r);font-weight:700}
 .th{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#fff;cursor:pointer;flex:none}.th.no{display:grid;place-items:center;font-size:.6rem;color:#7a99ad;cursor:default;text-align:center}
 .ov{position:fixed;inset:0;background:rgba(5,15,30,.88);display:grid;place-items:center;z-index:9;padding:16px}.ov img{max-width:100%;max-height:100%;border-radius:14px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#12324a;color:#fff;border-radius:14px;padding:12px;font-weight:600;text-align:center;z-index:5}
+.code{font:700 1rem monospace;background:#fff;border-radius:12px;padding:10px;word-break:break-all;user-select:all;margin:6px 0}
 </style><style id="ex-theme">/*EXTHEME-A*/:root{--b:#0a2a44}html::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;background:#d32027;z-index:99}
 h1{font-weight:800!important;text-transform:uppercase;letter-spacing:.01em;border-left:5px solid #d32027;padding-left:10px;text-shadow:3px 3px 0 rgba(211,32,39,.55)}
 details,.red,.card{-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 9px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
 </style></head><body><main>
 <h1>Магазины SDK</h1>
 <p class="sub">BRP 25 · Камчатка · База у 9-го вала</p>
-<div class="demo">Прайс взят из файла «Бух_анализ_SDK_Тавричанка». Все остатки обнулены 01.01.2027: вносите их через «Приход». Данные хранятся только в этом браузере. Общий учёт для всех сотрудников потребует сервер и вход по паролю.</div>
+<div class="demo">Общий учёт: данные на сервере, вход по коду доступа. Имён и контактов людей здесь нет и вносить их нельзя.</div>
 <div class="tabs" id="roles"><button data-r="guest" class="on">Гость</button><button data-r="staff">Работник</button><button data-r="owner">Владелец</button></div>
 <div id="v"></div>
 </main>
 <script>
 (function () {
   'use strict';
-  var LOC = [
-    { id: 'brp', n: 'BRP 25 · Владивосток' },
-    { id: 'kam', n: 'Камчатка' },
+  var URL_ = 'https://pyfmtoezdotusyfmhjet.supabase.co';
+  var KEY_ = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5Zm10b2V6ZG90dXN5Zm1oamV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NjE3NjEsImV4cCI6MjExNDMzNzc2MX0.MULgA5fNyt7MOo3hH0puc_kOJ_OWIJt8GWYN0VDsCnA';
+  var WH = [
+    { id: 'store1', n: 'BRP 25 · Владивосток' },
+    { id: 'store2', n: 'Камчатка' },
     { id: 'base', n: 'База · Тавричанка (9-й вал)' }
   ];
-  var P = [{"id": "SDKdryBag", "n": "Сумка Phone dry bag Yellow", "price": 1000.0}, {"id": "SDKtpuBag", "n": "Сумка TPU Waist bag, 2L", "price": 2600.0}, {"id": "SDKoutdoorBag", "n": "Сумка Outdoor bag Olive", "price": 4200.0}, {"id": "SDKduffle48", "n": "Сумка Duffle bag 48L", "price": 3800.0}, {"id": "SDKduffle66", "n": "Сумка Duffle bag 66L", "price": 4200.0}, {"id": "SDKmobileBag", "n": "Сумка Mobile bag", "price": 650.0}, {"id": "SDKSUNgreen", "n": "Футболка мужская SDKNG SUN зеленый", "price": 2600.0}, {"id": "SDKSUNblue", "n": "Футболка мужская SDKNG SUN синий", "price": 2600.0}, {"id": "LongsleeveSDKgreen", "n": "Лонгслив женский SDKNG зеленый", "price": 3400.0}, {"id": "LongsleeveSDKblue", "n": "Лонгслив мужской SDKNG синий", "price": 3400.0}, {"id": "matSDK", "n": "Плавающий мат SDKNG", "price": 12000.0}, {"id": "SEAbuff", "n": "Шарф CoolMax buff SDK", "price": 750.0}, {"id": "SKIbuff", "n": "Шарф CoolMax buff SkiDooking", "price": 750.0}, {"id": "Towel90*190", "n": "Полотенце SDKNG 90*190", "price": 1200.0}, {"id": "SDKCup-blue", "n": "Кепка SDK Синяя", "price": 1600.0}, {"id": "SDKCup-red", "n": "Кепка SDK Красная", "price": 1600.0}, {"id": "HatSDKsand", "n": "Панама SDKNG песочный", "price": 2000.0}, {"id": "HatSDKgray", "n": "Панама SDKNG серый", "price": 2200.0}, {"id": "TshirtSDKgreen", "n": "Футболка женская SDKNG зеленый (Маяк)", "price": 2600.0}, {"id": "КАМ_худи_сирень", "n": "Толстовка SDK «КАМ» сиреневый", "price": 3700.0}, {"id": "КАМ_лонгслив_черный", "n": "Лонгслив чёрный SDK «КАМ»", "price": 1600.0}, {"id": "КАМ_футболка_белая", "n": "Футболка SDK «КАМ» белая", "price": 1750.0}, {"id": "КАМ_сумка_черная", "n": "Сумка SDK «КАМ» чёрная", "price": 400.0}, {"id": "КАМ_футболка_черная", "n": "Футболка чёрная SDK «КАМ»", "price": 1750.0}, {"id": "Finntrail_termo_warm", "n": "Термобельё Finntrail тёплое", "price": null}, {"id": "Finntrail_termo_thin", "n": "Термобельё Finntrail тонкое", "price": null}, {"id": "Finntrail_socks", "n": "Термоноски Finntrail", "price": null}];
-  var NBASE = P.length;
   var IMG = { SDKduffle48: 'duffle', SDKduffle66: 'duffle', SDKoutdoorBag: 'outdoor', SDKtpuBag: 'tpu', SDKdryBag: 'dry' };
-  var BASE20 = {"TshirtSDKgreen": 17, "LongsleeveSDKgreen": 13, "SDKSUNblue": 14, "SDKSUNgreen": 99, "LongsleeveSDKblue": 38, "HatSDKgray": 21, "HatSDKsand": 28, "КАМ_худи_сирень": 6, "КАМ_лонгслив_черный": 24, "КАМ_футболка_белая": 11, "SDKmobileBag": 7, "SDKdryBag": 14, "SDKduffle48": 9, "SDKduffle66": 6, "SEAbuff": 38, "Towel90*190": 18, "SDKoutdoorBag": 5, "КАМ_сумка_черная": 30, "SDKCup-red": 11, "SDKCup-blue": 15, "SDKtpuBag": 12, "КАМ_футболка_черная": 37};
-  var KEY = 'sdk-shop-v2', st, role = 'guest', loc = 'brp', tab = 'sell', gl = 'brp';
-  function seed() {
-    var stock = {}; LOC.forEach(function (l) { stock[l.id] = {}; P.forEach(function (p) { stock[l.id][p.id] = 0; }); });
-    return { stock: stock, moves: [], sales: [], who: '', zeroed: 1 };
-  }
-  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.stock) return s; } catch (e) { } return seed(); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } }
-  st = load();
-  function ensure() {
-    st.extra = st.extra || [];
-    st.extra.forEach(function (e) { if (!P.some(function (p) { return p.id === e.id; })) P.push(e); });
-    LOC.forEach(function (l) { st.stock[l.id] = st.stock[l.id] || {}; P.forEach(function (p) { if (st.stock[l.id][p.id] == null) st.stock[l.id][p.id] = 0; }); });
-  }
-  function zeroAll() { LOC.forEach(function (l) { P.forEach(function (p) { st.stock[l.id][p.id] = 0; }); }); st.moves = st.moves.filter(function (m) { return m.status !== 'way'; }); }
-  if (!st.zeroed) { zeroAll(); st.zeroed = 1; save(); }
-  ensure();
-  var q = '', LIM = 60;
-  function found() { var k = q.toLowerCase(); return P.filter(function (p) { return !k || (p.n + ' ' + p.id).toLowerCase().indexOf(k) >= 0; }); }
-  function searchBox(c) { var i = el('input'); i.type = 'text'; i.placeholder = 'Поиск по названию или артикулу (всего ' + P.length + ')'; i.value = q; i.onchange = function () { q = i.value.trim(); LIM = 60; draw(); }; c.appendChild(i); }
-  function more(c, n) { if (n > LIM) { var b = el('button', 'btn sm2', 'Показать ещё (' + (n - LIM) + ')'); b.onclick = function () { LIM += 100; draw(); }; c.appendChild(b); } }
-  var $ = function (id) { return document.getElementById(id); }, root = $('v');
+  var CK = 'sdk-shop-code';
+  var code = '', me = null, S = null, PM = {}, SM = {}, CAT = null, BRP = null, CODES = null, codesLoading = false, NEWCODE = '';
+  var role = 'guest', loc = '', tab = 'sell', gv = 'shop', q = '', LIM = 60, busy = false;
+  try { code = localStorage.getItem(CK) || ''; } catch (e) { }
+  var root = document.getElementById('v');
+
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
-  function nm(id) { if (id === 'ext') return 'Поставщик / пересчёт'; return LOC.filter(function (l) { return l.id === id; })[0].n; }
-  function pn(id) { return P.filter(function (p) { return p.id === id; })[0]; }
-  function money(n) { if (n == null) return 'цена уточняется'; return n.toLocaleString('ru-RU') + ' ₽'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function money(n) { return n > 0 ? Number(n).toLocaleString('ru-RU') + ' ₽' : 'цена уточняется'; }
+  function rub(n) { return Number(n || 0).toLocaleString('ru-RU') + ' ₽'; }
   function fdt(t) { var d = new Date(t); return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); }
-  function toast(m) { var t = el('div', 'toast', m); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200); }
-  function thumb(p) { return IMG[p.id] ? '<img class="th" loading="lazy" src="data/shop/' + IMG[p.id] + '.webp" alt="' + p.n + '">' : '<div class="th no">нет фото</div>'; }
+  function toast(m) { var t = el('div', 'toast', esc(m)); document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3600); }
+  function whName(id) { for (var i = 0; i < WH.length; i++) if (WH[i].id === id) return WH[i].n; return id; }
+  function thumb(p) { return IMG[p.id] ? '<img class="th" loading="lazy" src="data/shop/' + IMG[p.id] + '.webp" alt="' + esc(p.name) + '">' : '<div class="th no">нет фото</div>'; }
   function zoom(src) { var o = el('div', 'ov'); o.appendChild(el('img')).src = src; o.onclick = function () { o.remove(); }; document.body.appendChild(o); }
   function pill(n) { return n <= 0 ? '<span class="pill no">нет</span>' : n <= 3 ? '<span class="pill low">заканчивается</span>' : '<span class="pill ok">в наличии</span>'; }
-  function chips(sel, cb) { var d = el('div', 'chips'); LOC.forEach(function (l) { var b = el('button', 'chip' + (l.id === sel ? ' on' : ''), l.n); b.onclick = function () { cb(l.id); }; d.appendChild(b); }); return d; }
 
-  document.querySelectorAll('#roles button').forEach(function (b) { b.onclick = function () { role = b.dataset.r; document.querySelectorAll('#roles button').forEach(function (x) { x.className = x === b ? 'on' : ''; }); draw(); }; });
-  function draw() { root.innerHTML = ''; (role === 'guest' ? guest : role === 'staff' ? staff : owner)(); }
+  /* ---------- сервер ---------- */
+  function rpc(fn, args) {
+    return fetch(URL_ + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { 'apikey': KEY_, 'Authorization': 'Bearer ' + KEY_, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) { }
+        if (!r.ok) throw new Error(String((j && (j.message || j.hint)) || t || r.status));
+        return j;
+      });
+    }, function () { throw new Error('NET'); });
+  }
+  function call(fn, args) { args = args || {}; args.code = code; return rpc(fn, args); }
+  function errText(e) {
+    var m = String((e && e.message) || e);
+    if (m === 'NET' || /Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Нет связи с сервером. Внутри Claude учёт не работает, откройте основной сайт.';
+    if (/bad code/.test(m)) return 'Неверный или отключённый код';
+    if (/not enough stock/.test(m)) return 'Недостаточно товара на складе';
+    if (/forbidden/.test(m)) return 'Нет доступа';
+    if (/qty must/.test(m)) return 'Укажите количество больше нуля';
+    if (/bad transfer/.test(m)) return 'Нельзя переместить на тот же склад';
+    if (/cannot revoke/.test(m)) return 'Свой код отключить нельзя';
+    return 'Ошибка: ' + m.slice(0, 120);
+  }
+  function idx() {
+    PM = {}; SM = {};
+    S.products.forEach(function (p) { PM[p.id] = p; });
+    S.stock.forEach(function (s) { SM[s.w + '|' + s.p] = s.q; });
+  }
+  function stockOf(w, p) { return SM[w + '|' + p] || 0; }
+  function loadState() { return call('state').then(function (s) { S = s; idx(); }); }
+  function wlist() { return S && S.warehouses.length ? S.warehouses.map(function (w) { return { id: w.id, n: whName(w.id) }; }) : []; }
+  function enter(c) {
+    return rpc('whoami', { code: c }).then(function (m) {
+      code = c; me = m; try { localStorage.setItem(CK, c); } catch (e) { }
+      return loadState();
+    }).then(function () { var w = wlist(); if (!loc || !w.some(function (x) { return x.id === loc; })) loc = (me.warehouse || (w[0] && w[0].id) || ''); });
+  }
+  function logout() { code = ''; me = null; S = null; CODES = null; NEWCODE = ''; try { localStorage.removeItem(CK); } catch (e) { } draw(); }
+  function act(fn, ok) {
+    if (busy) return; busy = true;
+    fn().then(function () { return loadState(); }).then(function () { busy = false; if (ok) toast(ok); draw(); })
+      .catch(function (e) { busy = false; toast(errText(e)); if (/bad code/.test(String(e && e.message))) logout(); });
+  }
+  function chunked(fn, arr) {
+    var p = Promise.resolve();
+    for (var i = 0; i < arr.length; i += 400) { (function (part) { p = p.then(function () { return fn(part); }); })(arr.slice(i, i + 400)); }
+    return p;
+  }
+
+  document.querySelectorAll('#roles button').forEach(function (b) {
+    b.onclick = function () { role = b.dataset.r; q = ''; LIM = 60; document.querySelectorAll('#roles button').forEach(function (x) { x.className = x === b ? 'on' : ''; }); draw(); };
+  });
+  function draw() {
+    root.innerHTML = '';
+    if (role === 'guest') return guest();
+    if (!me || !S) return loginCard();
+    if (role === 'owner' && me.role !== 'owner') return deny();
+    root.appendChild(who());
+    if (role === 'staff') staff(); else owner();
+    var ex = el('button', 'btn sm2', 'Выйти'); ex.onclick = logout; root.appendChild(ex);
+  }
+  function who() { return el('p', 'sm', 'Вы вошли как <b>' + esc(me.label || 'без названия') + '</b> · ' + (me.role === 'owner' ? 'владелец' : 'сотрудник точки')); }
+  function deny() {
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Раздел владельца'));
+    c.appendChild(el('p', 'sm', 'Ваш код даёт доступ только к работе на точке. Чтобы открыть этот раздел, нужен код владельца.'));
+    var ex = el('button', 'btn', 'Войти другим кодом'); ex.onclick = logout; c.appendChild(ex); root.appendChild(c);
+  }
+  function loginCard() {
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Вход по коду доступа'));
+    c.appendChild(el('p', 'sm', 'Код выдаёт владелец. Имя и телефон вводить не нужно: у кода есть только название точки.'));
+    var i = el('input'); i.type = 'text'; i.id = 'shop-code'; i.autocomplete = 'off'; i.setAttribute('autocapitalize', 'off'); i.placeholder = 'Код доступа';
+    var b = el('button', 'btn red', 'Войти');
+    b.onclick = function () {
+      var c0 = i.value.trim(); if (!c0) return toast('Введите код'); if (busy) return; busy = true;
+      enter(c0).then(function () { busy = false; draw(); }).catch(function (e) { busy = false; toast(errText(e)); });
+    };
+    c.appendChild(i); c.appendChild(b); root.appendChild(c);
+  }
 
   /* ---------- гость ---------- */
-  var gv = 'shop', BRP = null;
+  function more(c, n) { if (n > LIM) { var b = el('button', 'btn sm2', 'Показать ещё (' + (n - LIM) + ')'); b.onclick = function () { LIM += 100; draw(); }; c.appendChild(b); } }
+  function searchBox(c, total) { var i = el('input'); i.type = 'text'; i.placeholder = 'Поиск по названию или артикулу (всего ' + total + ')'; i.value = q; i.onchange = function () { q = i.value.trim(); LIM = 60; draw(); }; c.appendChild(i); }
+  function gtabs(c) {
+    var gt = el('div', 'chips');
+    [['shop', 'Магазины SDK'], ['brp', 'Каталог BRP (справочно)']].forEach(function (t) { var b = el('button', 'chip' + (gv === t[0] ? ' on' : ''), t[1]); b.onclick = function () { gv = t[0]; q = ''; LIM = 60; draw(); }; gt.appendChild(b); });
+    c.appendChild(gt);
+  }
   function brpView() {
-    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Каталог BRP (справочно)'));
-    var gt = el('div', 'chips'); [['shop', 'Магазины SDK'], ['brp', 'Каталог BRP (справочно)']].forEach(function (t) { var b = el('button', 'chip' + (gv === t[0] ? ' on' : ''), t[1]); b.onclick = function () { gv = t[0]; q = ''; LIM = 60; draw(); }; gt.appendChild(b); }); c.appendChild(gt);
-    root.appendChild(c);
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Каталог BRP (справочно)')); gtabs(c); root.appendChild(c);
     if (!BRP) { c.appendChild(el('p', 'sm', 'Загрузка…')); fetch('data/shop/brp.json').then(function (r) { return r.json(); }).then(function (d) { BRP = d; draw(); }).catch(function () { c.appendChild(el('p', 'sm', 'Каталог не загрузился. Проверьте интернет.')); }); return; }
     c.appendChild(el('p', 'sm', 'Восстановленная часть публичного каталога bestsled.ru: ' + BRP.length + ' позиций из 2 767 на сайте. Цены с сайта на момент выгрузки, это не цены и не остатки SDK. Уточняйте перед покупкой.'));
     var i = el('input'); i.type = 'text'; i.placeholder = 'Поиск по названию или артикулу'; i.value = q; i.onchange = function () { q = i.value.trim(); LIM = 60; draw(); }; c.appendChild(i);
     var k = q.toLowerCase(), F = BRP.filter(function (p) { return !k || (p.n + ' ' + p.a + ' ' + p.c).toLowerCase().indexOf(k) >= 0; });
-    F.slice(0, LIM).forEach(function (p) { c.appendChild(el('div', 'row', '<div><b>' + p.n + '</b><br><span class="sm">' + p.c + ' · арт. ' + p.a + '</span></div><div><b>' + (p.p == null ? 'цена на сайте' : money(p.p)) + '</b></div>')); });
+    F.slice(0, LIM).forEach(function (p) { c.appendChild(el('div', 'row', '<div><b>' + esc(p.n) + '</b><br><span class="sm">' + esc(p.c) + ' · арт. ' + esc(p.a) + '</span></div><div><b>' + (p.p == null ? 'цена на сайте' : money(p.p)) + '</b></div>')); });
     if (!F.length) c.appendChild(el('p', 'sm', 'Ничего не найдено.'));
     more(c, F.length);
   }
   function guest() {
     if (gv === 'brp') return brpView();
-    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Что можно купить'));
-    var gt = el('div', 'chips'); [['shop', 'Магазины SDK'], ['brp', 'Каталог BRP (справочно)']].forEach(function (t) { var b = el('button', 'chip' + (gv === t[0] ? ' on' : ''), t[1]); b.onclick = function () { gv = t[0]; q = ''; LIM = 60; draw(); }; gt.appendChild(b); }); c.appendChild(gt);
-    c.appendChild(chips(gl, function (id) { gl = id; draw(); }));
-    searchBox(c); var F = found();
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Что можно купить')); gtabs(c); root.appendChild(c);
+    if (!CAT) {
+      c.appendChild(el('p', 'sm', 'Загрузка…'));
+      rpc('catalog').then(function (d) { CAT = d; draw(); }).catch(function (e) {
+        c.innerHTML = ''; c.appendChild(el('h2', '', 'Что можно купить')); c.appendChild(el('p', 'sm', esc(errText(e))));
+        var r = el('button', 'btn sm2', 'Повторить'); r.onclick = draw; c.appendChild(r);
+      });
+      return;
+    }
+    searchBox(c, CAT.length);
+    var k = q.toLowerCase(), F = CAT.filter(function (p) { return !k || (p.name + ' ' + p.id).toLowerCase().indexOf(k) >= 0; });
     F.slice(0, LIM).forEach(function (p) {
-      var n = st.stock[gl][p.id], others = LOC.filter(function (l) { return l.id !== gl && st.stock[l.id][p.id] > 0; }).map(function (l) { return l.n; });
-      var r = el('div', 'row', '<div style="display:flex;gap:10px;align-items:center">' + thumb(p) + '<div><b>' + p.n + '</b><br><span class="sm">' + money(p.price) + (n <= 0 && others.length ? ' · можно привезти из: ' + others.join(', ') : '') + '</span></div></div><div>' + pill(n) + '</div>');
+      var r = el('div', 'row', '<div style="display:flex;gap:10px;align-items:center">' + thumb(p) + '<div><b>' + esc(p.name) + '</b><br><span class="sm">' + money(p.price) + '</span></div></div><div>' + (p.in_stock ? '<span class="pill ok">в наличии</span>' : '<span class="pill no">нет</span>') + '</div>');
       var im = r.querySelector('img.th'); if (im) im.onclick = function () { zoom(im.src); };
       c.appendChild(r);
     });
     if (!F.length) c.appendChild(el('p', 'sm', 'Ничего не найдено.'));
     more(c, F.length);
-    root.appendChild(c);
-    root.appendChild(el('p', 'sm', 'Гостю показываются цены и наличие. Количество, продажи и перемещения скрыты.'));
+    root.appendChild(el('p', 'sm', 'Гостю показываются цены и наличие «есть / нет». Количество, продажи и перемещения скрыты.'));
+  }
+
+  /* ---------- общее для работника и владельца ---------- */
+  function picker(c, info) {
+    var f = el('input'); f.type = 'text'; f.placeholder = 'Поиск товара (всего ' + S.products.length + ')';
+    var s = el('select');
+    function fill() {
+      var k = f.value.trim().toLowerCase(), n = 0; s.innerHTML = '';
+      S.products.forEach(function (p) { if (n >= 80) return; if (k && (p.name + ' ' + p.id).toLowerCase().indexOf(k) < 0) return; s.appendChild(new Option(info(p), p.id)); n++; });
+      if (!n) s.appendChild(new Option('Ничего не найдено', ''));
+      s.dispatchEvent(new Event('change'));
+    }
+    f.oninput = fill;
+    c.appendChild(el('label', '', 'Товар')); c.appendChild(f); c.appendChild(s); fill();
+    return s;
+  }
+  function whChips(sel, cb) {
+    var d = el('div', 'chips'); wlist().forEach(function (l) { var b = el('button', 'chip' + (l.id === sel ? ' on' : ''), esc(l.n)); b.onclick = function () { cb(l.id); }; d.appendChild(b); }); return d;
   }
 
   /* ---------- работник ---------- */
   function staff() {
-    var c = el('div', 'card');
-    c.appendChild(el('h2', '', 'Моя точка'));
-    c.appendChild(chips(loc, function (id) { loc = id; draw(); }));
-    c.appendChild(el('label', '', 'Ваше имя')); var w = el('input'); w.type = 'text'; w.value = st.who; w.placeholder = 'Например, Мария'; w.onchange = function () { st.who = w.value.trim(); save(); }; c.appendChild(w);
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Моя точка'));
+    if (wlist().length > 1) c.appendChild(whChips(loc, function (id) { loc = id; draw(); })); else c.appendChild(el('p', '', '<b>' + esc(whName(loc)) + '</b>'));
     root.appendChild(c);
     var tb = el('div', 'tabs');
-    [['sell', 'Продажа'], ['move', 'Перемещ.'], ['in', 'Приёмка'], ['add', 'Приход'], ['stock', 'Остатки']].forEach(function (t) { var b = el('button', tab === t[0] ? 'on' : '', t[1]); b.onclick = function () { tab = t[0]; draw(); }; tb.appendChild(b); });
+    [['sell', 'Продажа'], ['move', 'Перемещ.'], ['add', 'Приход'], ['stock', 'Остатки']].forEach(function (t) { var b = el('button', tab === t[0] ? 'on' : '', t[1]); b.onclick = function () { tab = t[0]; q = ''; LIM = 60; draw(); }; tb.appendChild(b); });
     root.appendChild(tb);
-    var inc = st.moves.filter(function (m) { return m.to === loc && m.status === 'way'; });
-    if (tab === 'sell') sellForm(); else if (tab === 'move') moveForm(); else if (tab === 'in') inForm(inc); else if (tab === 'add') addForm(); else stockView();
-    function opts(sel, items, f) { items.forEach(function (i) { sel.appendChild(new Option(f(i), i.id)); }); }
+    if (tab === 'sell') sellForm(); else if (tab === 'move') moveForm(); else if (tab === 'add') addForm(); else stockView();
+    function qty() { var i = el('input'); i.type = 'number'; i.min = 1; i.value = 1; return i; }
     function sellForm() {
-      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Продажа: ' + nm(loc)));
-      var s = el('select'); opts(s, P, function (p) { return p.n + ' (' + st.stock[loc][p.id] + ' шт, ' + money(p.price) + ')'; });
-      var q = el('input'); q.type = 'number'; q.min = 1; q.value = 1;
-      var pr = el('input'); pr.type = 'number'; pr.min = 0; var pv0 = el('div'); function setPr() { var p0 = pn(s.value); pr.value = p0.price == null ? '' : p0.price; pv0.innerHTML = IMG[p0.id] ? '<img class="th" style="width:100%;height:auto;max-width:260px" src="data/shop/' + IMG[p0.id] + '.webp" alt="">' : ''; } s.onchange = setPr; setPr();
-      c2.appendChild(el('label', '', 'Товар')); c2.appendChild(s); c2.appendChild(pv0); c2.appendChild(el('label', '', 'Количество')); c2.appendChild(q); c2.appendChild(el('label', '', 'Цена за шт, ₽ (можно изменить, например скидку)')); c2.appendChild(pr);
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Продажа: ' + esc(whName(loc))));
+      var s = picker(c2, function (p) { return p.name + ' (' + stockOf(loc, p.id) + ' шт)'; });
+      var pv = el('div'), pt = el('p', 'sm');
+      s.addEventListener('change', function () { var p = PM[s.value]; pt.innerHTML = p ? 'Цена: <b>' + money(p.price) + '</b> (из каталога)' : ''; pv.innerHTML = p && IMG[p.id] ? '<img class="th" style="width:100%;height:auto;max-width:260px" src="data/shop/' + IMG[p.id] + '.webp" alt="">' : ''; });
+      s.dispatchEvent(new Event('change'));
+      var qi = qty(); c2.appendChild(pv); c2.appendChild(pt); c2.appendChild(el('label', '', 'Количество')); c2.appendChild(qi);
       var b = el('button', 'btn red', 'Оформить продажу'); b.onclick = function () {
-        var n = Math.floor(+q.value), p = pn(s.value), pv = +pr.value; if (!(n > 0)) return toast('Укажите количество'); if (!(pv > 0)) return toast('Укажите цену');
-        if (st.stock[loc][p.id] < n) return toast('На точке только ' + st.stock[loc][p.id] + ' шт');
-        st.stock[loc][p.id] -= n; st.sales.push({ t: Date.now(), loc: loc, sku: p.id, q: n, sum: n * pv, who: st.who || 'работник' }); save(); toast('Продано: ' + p.n + ' × ' + n); draw();
+        var n = Math.floor(+qi.value), pid = s.value, p = PM[pid];
+        if (!p) return toast('Выберите товар'); if (!(n > 0)) return toast('Укажите количество');
+        if (!(p.price > 0)) return toast('Цена не задана, сообщите владельцу');
+        if (stockOf(loc, pid) < n) return toast('На точке только ' + stockOf(loc, pid) + ' шт');
+        act(function () { return call('sell', { w: loc, p: pid, q: n }); }, 'Продано: ' + p.name + ' × ' + n);
       }; c2.appendChild(b); root.appendChild(c2);
     }
     function moveForm() {
-      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Переместить из: ' + nm(loc)));
-      var to = el('select'); opts(to, LOC.filter(function (l) { return l.id !== loc; }), function (l) { return l.n; });
-      var s = el('select'); opts(s, P, function (p) { return p.n + ' (есть ' + st.stock[loc][p.id] + ')'; });
-      var q = el('input'); q.type = 'number'; q.min = 1; q.value = 1;
-      c2.appendChild(el('label', '', 'Куда')); c2.appendChild(to); c2.appendChild(el('label', '', 'Товар')); c2.appendChild(s); c2.appendChild(el('label', '', 'Количество')); c2.appendChild(q);
-      var b = el('button', 'btn', 'Отправить'); b.onclick = function () {
-        var n = Math.floor(+q.value), p = pn(s.value); if (!(n > 0)) return toast('Укажите количество');
-        if (st.stock[loc][p.id] < n) return toast('На точке только ' + st.stock[loc][p.id] + ' шт');
-        st.stock[loc][p.id] -= n; st.moves.push({ id: Date.now(), t: Date.now(), from: loc, to: to.value, sku: p.id, q: n, status: 'way', who: st.who || 'работник' }); save(); toast('Отправлено, товар в пути'); draw();
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Переместить из: ' + esc(whName(loc))));
+      c2.appendChild(el('p', 'sm', 'Товар сразу списывается здесь и появляется на выбранной точке.'));
+      var to = el('select'); WH.forEach(function (l) { if (l.id !== loc) to.appendChild(new Option(l.n, l.id)); });
+      c2.appendChild(el('label', '', 'Куда')); c2.appendChild(to);
+      var s = picker(c2, function (p) { return p.name + ' (есть ' + stockOf(loc, p.id) + ')'; });
+      var qi = qty(); c2.appendChild(el('label', '', 'Количество')); c2.appendChild(qi);
+      var b = el('button', 'btn', 'Переместить'); b.onclick = function () {
+        var n = Math.floor(+qi.value), pid = s.value, p = PM[pid];
+        if (!p) return toast('Выберите товар'); if (!(n > 0)) return toast('Укажите количество');
+        if (stockOf(loc, pid) < n) return toast('На точке только ' + stockOf(loc, pid) + ' шт');
+        act(function () { return call('transfer', { a: loc, b: to.value, p: pid, q: n }); }, 'Перемещено: ' + p.name + ' × ' + n);
       }; c2.appendChild(b); root.appendChild(c2);
     }
-    function inForm(list) {
-      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Едет на точку: ' + nm(loc)));
-      if (!list.length) c2.appendChild(el('p', 'sm', 'Ничего не ожидается.'));
-      list.forEach(function (m) {
-        var r = el('div', 'row', '<div><b>' + pn(m.sku).n + ' × ' + m.q + '</b><br><span class="sm">из ' + nm(m.from) + ' · ' + fdt(m.t) + ' · отправил ' + m.who + '</span></div>');
-        var b = el('button', 'btn sm2', 'Принять'); b.onclick = function () { m.status = 'done'; m.tin = Date.now(); m.rcv = st.who || 'работник'; st.stock[loc][m.sku] += m.q; save(); toast('Принято'); draw(); }; r.appendChild(b); c2.appendChild(r);
-      }); root.appendChild(c2);
-    }
     function addForm() {
-      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Приход на точку: ' + nm(loc)));
-      c2.appendChild(el('p', 'sm', 'Для поступления от поставщика, пересчёта или вноса стартовых остатков. Для передачи между точками используйте «Перемещ.».'));
-      var s = el('select'); opts(s, P, function (p) { return p.n + ' (сейчас ' + st.stock[loc][p.id] + ')'; });
-      var q = el('input'); q.type = 'number'; q.min = 1; q.value = 1;
-      var why = el('select'); ['Поступление от поставщика', 'Внесение стартового остатка', 'Пересчёт: нашли'].forEach(function (t) { why.appendChild(new Option(t, t)); });
-      c2.appendChild(el('label', '', 'Товар')); c2.appendChild(s); c2.appendChild(el('label', '', 'Количество')); c2.appendChild(q); c2.appendChild(el('label', '', 'Причина')); c2.appendChild(why);
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Приход на точку: ' + esc(whName(loc))));
+      c2.appendChild(el('p', 'sm', 'Для поступления от поставщика, пересчёта или стартовых остатков. Для передачи между точками есть «Перемещ.».'));
+      var s = picker(c2, function (p) { return p.name + ' (сейчас ' + stockOf(loc, p.id) + ')'; });
+      var qi = qty(), why = el('select'); ['Поступление от поставщика', 'Внесение стартового остатка', 'Пересчёт: нашли'].forEach(function (t) { why.appendChild(new Option(t, t)); });
+      c2.appendChild(el('label', '', 'Количество')); c2.appendChild(qi); c2.appendChild(el('label', '', 'Причина')); c2.appendChild(why);
       var b = el('button', 'btn', 'Добавить'); b.onclick = function () {
-        var n = Math.floor(+q.value), p = pn(s.value); if (!(n > 0)) return toast('Укажите количество');
-        st.stock[loc][p.id] += n; st.moves.push({ id: Date.now(), t: Date.now(), from: 'ext', to: loc, sku: p.id, q: n, status: 'done', who: st.who || 'работник', rcv: why.value }); save(); toast('Добавлено: ' + p.n + ' × ' + n); draw();
+        var n = Math.floor(+qi.value), pid = s.value, p = PM[pid];
+        if (!p) return toast('Выберите товар'); if (!(n > 0)) return toast('Укажите количество');
+        act(function () { return call('receive', { w: loc, p: pid, q: n, n: why.value }); }, 'Добавлено: ' + p.name + ' × ' + n);
       }; c2.appendChild(b); root.appendChild(c2);
     }
     function stockView() {
-      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Остатки: ' + nm(loc)));
-      P.forEach(function (p) { c2.appendChild(el('div', 'row', '<div><b>' + p.n + '</b></div><div><b>' + st.stock[loc][p.id] + '</b> шт ' + pill(st.stock[loc][p.id]) + '</div>')); });
-      root.appendChild(c2);
+      var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Остатки: ' + esc(whName(loc)))); searchBox(c2, S.products.length);
+      var k = q.toLowerCase(), F = S.products.filter(function (p) { return k ? (p.name + ' ' + p.id).toLowerCase().indexOf(k) >= 0 : stockOf(loc, p.id) > 0; });
+      F.slice(0, LIM).forEach(function (p) { var n = stockOf(loc, p.id); c2.appendChild(el('div', 'row', '<div><b>' + esc(p.name) + '</b></div><div><b>' + n + '</b> шт ' + pill(n) + '</div>')); });
+      if (!F.length) c2.appendChild(el('p', 'sm', k ? 'Ничего не найдено.' : 'На этой точке остатков нет. Добавьте через «Приход».'));
+      more(c2, F.length); root.appendChild(c2);
     }
   }
 
   /* ---------- владелец ---------- */
+  var KIND = { receipt: 'приход', sale: 'продажа', transfer_out: 'перемещение, списано', transfer_in: 'перемещение, получено', zero: 'обнуление', adjust: 'корректировка' };
   function owner() {
     var day0 = new Date(); day0.setHours(0, 0, 0, 0);
-    var tot = 0, today = 0; st.sales.forEach(function (s) { tot += s.sum; if (s.t >= day0.getTime()) today += s.sum; });
-    var way = st.moves.filter(function (m) { return m.status === 'way'; }), c = el('div', 'card');
-    c.appendChild(el('h2', '', 'Сводка'));
-    c.appendChild(el('div', 'kp', '<div><span class="sm">Продажи сегодня</span><b>' + money(today) + '</b></div><div><span class="sm">Продажи всего</span><b>' + money(tot) + '</b></div><div><span class="sm">Товара в пути</span><b>' + way.length + ' перемещ.</b></div><div><span class="sm">Заканчивается</span><b>' + low() + ' поз.</b></div>'));
+    var tot = 0, today = 0, sw = {};
+    S.moves.forEach(function (m) { if (m.kind !== 'sale') return; var s = -m.qty * (m.price || 0); tot += s; if (new Date(m.ts).getTime() >= day0.getTime()) today += s; var a = sw[m.warehouse_id] = sw[m.warehouse_id] || { q: 0, sum: 0, n: 0 }; a.q += -m.qty; a.sum += s; a.n++; });
+    var low = 0; S.stock.forEach(function (s) { if (s.q > 0 && s.q <= 3) low++; });
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'Сводка'));
+    c.appendChild(el('div', 'kp', '<div><span class="sm">Продажи сегодня</span><b>' + rub(today) + '</b></div><div><span class="sm">Продажи (посл. 300 операций)</span><b>' + rub(tot) + '</b></div><div><span class="sm">Позиций в каталоге</span><b>' + S.products.length + '</b></div><div><span class="sm">Заканчивается</span><b>' + low + ' поз.</b></div>'));
     root.appendChild(c);
-    function low() { var n = 0; LOC.forEach(function (l) { P.forEach(function (p) { if (st.stock[l.id][p.id] <= 3) n++; }); }); return n; }
-    var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Остатки по точкам'));
-    var t = '<div class="wrap"><table><tr><th>Товар</th>' + LOC.map(function (l) { return '<th>' + l.n.split(' · ')[0] + '</th>'; }).join('') + '<th>Всего</th></tr>';
-    var FO = found();
-    FO.slice(0, LIM).forEach(function (p) { var sum = 0; t += '<tr><td>' + p.n + '</td>' + LOC.map(function (l) { var n = st.stock[l.id][p.id]; sum += n; return '<td class="' + (n <= 0 ? 'zero' : n <= 3 ? 'lo' : '') + '">' + n + '</td>'; }).join('') + '<td><b>' + sum + '</b></td></tr>'; });
-    c2.insertBefore(el('div'), c2.firstChild.nextSibling); searchBox(c2); c2.appendChild(el('div', '', t + '</table></div>')); more(c2, FO.length); c2.appendChild(el('p', 'sm', 'Оранжевым выделено 3 шт и меньше, красным нулевой остаток. Товары в пути в остатки не входят.')); root.appendChild(c2);
+
+    var c2 = el('div', 'card'); c2.appendChild(el('h2', '', 'Остатки по точкам')); searchBox(c2, S.products.length);
+    var W = wlist(), k = q.toLowerCase(), sumOf = function (p) { var s = 0; W.forEach(function (l) { s += stockOf(l.id, p.id); }); return s; };
+    var FO = S.products.filter(function (p) { return k ? (p.name + ' ' + p.id).toLowerCase().indexOf(k) >= 0 : sumOf(p) > 0; });
+    if (!FO.length) c2.appendChild(el('p', 'sm', k ? 'Ничего не найдено.' : 'Остатков пока нет. Загрузите каталог с остатками ниже или внесите через «Приход».'));
+    else {
+      var t = '<div class="wrap"><table><tr><th>Товар</th>' + W.map(function (l) { return '<th>' + esc(l.n.split(' · ')[0]) + '</th>'; }).join('') + '<th>Всего</th></tr>';
+      FO.slice(0, LIM).forEach(function (p) { t += '<tr><td>' + esc(p.name) + '</td>' + W.map(function (l) { var n = stockOf(l.id, p.id); return '<td class="' + (n <= 0 ? 'zero' : n <= 3 ? 'lo' : '') + '">' + n + '</td>'; }).join('') + '<td><b>' + sumOf(p) + '</b></td></tr>'; });
+      c2.appendChild(el('div', '', t + '</table></div>')); more(c2, FO.length);
+      c2.appendChild(el('p', 'sm', 'Оранжевым выделено 3 шт и меньше, красным нулевой остаток.'));
+    }
+    root.appendChild(c2);
+
     var c3 = el('div', 'card'); c3.appendChild(el('h2', '', 'Продажи по точкам'));
-    LOC.forEach(function (l) { var s = st.sales.filter(function (x) { return x.loc === l.id; }), sum = 0, q = 0; s.forEach(function (x) { sum += x.sum; q += x.q; }); c3.appendChild(el('div', 'row', '<div><b>' + l.n + '</b><br><span class="sm">' + q + ' шт, ' + s.length + ' чеков</span></div><div><b>' + money(sum) + '</b></div>')); }); root.appendChild(c3);
-    var c4 = el('div', 'card'); c4.appendChild(el('h2', '', 'Перемещения'));
-    if (!st.moves.length) c4.appendChild(el('p', 'sm', 'Пока нет. Работники создают их во вкладке «Переместить».'));
-    st.moves.slice().reverse().slice(0, 20).forEach(function (m) {
-      c4.appendChild(el('div', 'row', '<div><b>' + pn(m.sku).n + ' × ' + m.q + '</b><br><span class="sm">' + nm(m.from) + ' → ' + nm(m.to) + ' · ' + fdt(m.t) + ' · ' + m.who + (m.status === 'done' ? (m.from === 'ext' ? ' · ' + m.rcv : ' · принял ' + m.rcv) : '') + '</span></div><div>' + (m.status === 'way' ? '<span class="pill way">в пути</span>' : '<span class="pill ok">принято</span>') + '</div>'));
-    }); root.appendChild(c4);
-    var c5 = el('div', 'card'); c5.appendChild(el('h2', '', 'Последние продажи'));
-    if (!st.sales.length) c5.appendChild(el('p', 'sm', 'Пока нет.'));
-    st.sales.slice().reverse().slice(0, 15).forEach(function (s) { c5.appendChild(el('div', 'row', '<div><b>' + pn(s.sku).n + ' × ' + s.q + '</b><br><span class="sm">' + nm(s.loc) + ' · ' + fdt(s.t) + ' · ' + s.who + '</span></div><div><b>' + money(s.sum) + '</b></div>')); });
+    W.forEach(function (l) { var a = sw[l.id] || { q: 0, sum: 0, n: 0 }; c3.appendChild(el('div', 'row', '<div><b>' + esc(l.n) + '</b><br><span class="sm">' + a.q + ' шт, ' + a.n + ' продаж</span></div><div><b>' + rub(a.sum) + '</b></div>')); });
+    root.appendChild(c3);
+
+    var c4 = el('div', 'card'); c4.appendChild(el('h2', '', 'Последние операции'));
+    if (!S.moves.length) c4.appendChild(el('p', 'sm', 'Пока нет.'));
+    S.moves.slice(0, 20).forEach(function (m) {
+      var p = PM[m.product_id]; c4.appendChild(el('div', 'row', '<div><b>' + esc(p ? p.name : m.product_id) + ' × ' + Math.abs(m.qty) + '</b><br><span class="sm">' + esc(KIND[m.kind] || m.kind) + ' · ' + esc(whName(m.warehouse_id)) + ' · ' + fdt(m.ts) + ' · ' + esc(m.code_label || '') + (m.note ? ' · ' + esc(m.note) : '') + '</span></div><div><b>' + (m.qty > 0 ? '+' : '−') + '</b></div>'));
+    });
+    root.appendChild(c4);
+
+    /* загрузка каталога */
     var ci = el('div', 'card'); ci.appendChild(el('h2', '', 'Загрузить каталог'));
-    ci.appendChild(el('p', 'sm', 'В Excel выделите столбцы и скопируйте: Артикул, Наименование, Цена, Остаток (последние два можно не указывать). Вставьте сюда, выберите точку. Совпавшие артикулы обновятся, новые добавятся.'));
-    var ls = el('select'); LOC.forEach(function (l) { ls.appendChild(new Option(l.n, l.id)); }); ci.appendChild(ls);
-    var ta = el('textarea'); ta.rows = 6; ta.style.cssText = 'width:100%;border-radius:12px;border:2px solid #fff;padding:8px;font:600 .8rem Montserrat,Arial,sans-serif'; ta.placeholder = 'SDKdryBag\tСумка Phone dry bag\t1000\t14'; ci.appendChild(ta);
+    ci.appendChild(el('p', 'sm', 'В Excel выделите столбцы и скопируйте: Артикул, Наименование, Цена, Остаток (последние два можно не указывать). Вставьте сюда и выберите точку. Совпавшие артикулы обновятся, новые добавятся. Если цены нет, прежняя остаётся. Остаток ставится точным числом.'));
+    var ls = el('select'); W.forEach(function (l) { ls.appendChild(new Option(l.n, l.id)); }); ci.appendChild(ls);
+    var ta = el('textarea'); ta.id = 'shop-import'; ta.rows = 6; ta.style.cssText = 'width:100%;border-radius:12px;border:2px solid #fff;padding:8px;font:600 .8rem Montserrat,Arial,sans-serif'; ta.placeholder = 'SDKdryBag\tСумка Phone dry bag\t1000\t14'; ci.appendChild(ta);
     var go = el('button', 'btn red', 'Загрузить'); go.onclick = function () {
-      var add = 0, upd = 0, bad = 0;
+      var seen = {}, items = [], stk = [], bad = 0;
       ta.value.split(/\r?\n/).forEach(function (ln) {
         if (!ln.trim()) return; var a = ln.indexOf('\t') >= 0 ? ln.split('\t') : ln.split(';'); if (a.length < 2) { bad++; return; }
-        var id = a[0].trim(), name = a[1].trim(), pr = parseFloat((a[2] || '').replace(/\s/g, '').replace(',', '.')), qty = parseInt((a[3] || '').replace(/\s/g, ''), 10);
-        if (!id || !name || /^артикул$/i.test(id)) { if (!/^артикул$/i.test(id)) bad++; return; }
-        var p = pn(id); if (p) { p.n = name; if (!isNaN(pr)) p.price = pr; upd++; } else { p = { id: id, n: name, price: isNaN(pr) ? null : pr }; P.push(p); add++; }
-        var ex = st.extra.filter(function (e) { return e.id === id; })[0]; if (ex) { ex.n = p.n; ex.price = p.price; } else if (!BASE20.hasOwnProperty(id) && !P.slice(0, NBASE).some(function (b) { return b === p; })) st.extra.push({ id: p.id, n: p.n, price: p.price });
-        ensure(); if (!isNaN(qty)) st.stock[ls.value][id] = qty;
+        var id = a[0].trim(), name = a[1].trim(); if (/^артикул$/i.test(id)) return; if (!id || !name) { bad++; return; }
+        if (seen[id]) { bad++; return; } seen[id] = 1;
+        var pr = parseFloat((a[2] || '').replace(/\s/g, '').replace(',', '.')), qn = parseInt((a[3] || '').replace(/\s/g, ''), 10), it = { id: id, name: name };
+        if (!isNaN(pr) && pr >= 0) it.price = pr; items.push(it); if (!isNaN(qn) && qn >= 0) stk.push({ id: id, q: qn });
       });
-      save(); toast('Добавлено ' + add + ', обновлено ' + upd + (bad ? ', пропущено ' + bad : '')); draw();
+      if (!items.length) return toast('Нет строк для загрузки');
+      act(function () {
+        return chunked(function (part) { return call('upsert_products', { items: part }); }, items)
+          .then(function () { return stk.length ? chunked(function (part) { return call('set_stock', { w: ls.value, items: part }); }, stk) : null; });
+      }, 'Загружено позиций: ' + items.length + (stk.length ? ', остатки: ' + stk.length : '') + (bad ? ', пропущено ' + bad : ''));
     }; ci.appendChild(go); root.appendChild(ci);
-    var zb = el('button', 'btn red', 'Обнулить все остатки'); zb.onclick = function () { zeroAll(); save(); toast('Все остатки обнулены'); draw(); }; root.appendChild(zb);
-    var rs = el('button', 'btn', 'Сбросить демо-данные'); rs.onclick = function () { var ex = st.extra; st = seed(); st.extra = ex; ensure(); save(); toast('Демо-данные восстановлены'); draw(); };
-    root.appendChild(c5); root.appendChild(rs);
+
+    /* обнуление */
+    var cz = el('div', 'card'); cz.appendChild(el('h2', '', 'Обнулить остатки точки'));
+    var zs = el('select'); W.forEach(function (l) { zs.appendChild(new Option(l.n, l.id)); }); cz.appendChild(zs);
+    var zb = el('button', 'btn red', 'Обнулить'), armed = false, tm = 0;
+    zb.onclick = function () {
+      if (!armed) { armed = true; zb.textContent = 'Нажмите ещё раз: обнулить ' + zs.options[zs.selectedIndex].text; tm = setTimeout(function () { armed = false; zb.textContent = 'Обнулить'; }, 4000); return; }
+      clearTimeout(tm); act(function () { return call('zero_all', { w: zs.value }); }, 'Остатки обнулены');
+    }; cz.appendChild(zb); root.appendChild(cz);
+
+    /* коды доступа */
+    var cc = el('div', 'card'); cc.appendChild(el('h2', '', 'Коды доступа'));
+    cc.appendChild(el('p', 'sm', 'Каждому сотруднику или точке свой код. В названии пишите точку или роль («Касса Камчатка»), а не имя и телефон человека.'));
+    if (NEWCODE) {
+      var nb = el('div', 'card'); nb.appendChild(el('p', 'sm', '<b>Новый код. Он показан один раз, запишите его сейчас.</b>'));
+      nb.appendChild(el('div', 'code', esc(NEWCODE)));
+      var cp = el('button', 'btn sm2', 'Копировать'); cp.onclick = function () { try { navigator.clipboard.writeText(NEWCODE).then(function () { toast('Скопировано'); }, function () { toast('Выделите код и скопируйте вручную'); }); } catch (e) { toast('Выделите код и скопируйте вручную'); } }; nb.appendChild(cp);
+      var ok = el('button', 'btn sm2', 'Записал, скрыть'); ok.style.marginLeft = '8px'; ok.onclick = function () { NEWCODE = ''; draw(); }; nb.appendChild(ok); cc.appendChild(nb);
+    }
+    if (CODES === null) {
+      cc.appendChild(el('p', 'sm', 'Загрузка…'));
+      if (!codesLoading) { codesLoading = true; call('list_codes').then(function (r) { CODES = r; codesLoading = false; draw(); }).catch(function (e) { CODES = []; codesLoading = false; toast(errText(e)); draw(); }); }
+    } else {
+      CODES.forEach(function (x) {
+        var r = el('div', 'row', '<div><b>' + esc(x.label || 'без названия') + '</b><br><span class="sm">' + (x.role === 'owner' ? 'владелец' : 'сотрудник · ' + esc(whName(x.warehouse))) + '</span></div>');
+        if (x.active) { if (x.role !== 'owner') { var rv = el('button', 'btn sm2', 'Отключить'); rv.onclick = function () { act(function () { return call('revoke_code', { cid: x.id }).then(function () { CODES = null; }); }, 'Код отключён'); }; r.appendChild(rv); } else r.appendChild(el('span', 'pill ok', 'ваш')); }
+        else r.appendChild(el('span', 'pill no', 'отключён'));
+        cc.appendChild(r);
+      });
+    }
+    cc.appendChild(el('label', '', 'Новый код для точки')); var ws = el('select'); W.forEach(function (l) { ws.appendChild(new Option(l.n, l.id)); }); cc.appendChild(ws);
+    var lb = el('input'); lb.type = 'text'; lb.id = 'shop-label'; lb.maxLength = 40; lb.placeholder = 'Название, например: Касса Камчатка'; cc.appendChild(lb);
+    var nc = el('button', 'btn', 'Создать код'); nc.onclick = function () {
+      var l = lb.value.trim(); if (!l) return toast('Введите название точки или роли');
+      if (/\d{5,}|@/.test(l)) return toast('В названии не должно быть телефона или почты');
+      act(function () { return call('new_code', { for_role: 'staff', w: ws.value, lbl: l }).then(function (c) { NEWCODE = c; CODES = null; }); }, 'Код создан');
+    }; cc.appendChild(nc); root.appendChild(cc);
   }
+
   draw();
+  if (code) enter(code).then(draw).catch(function (e) { if (/bad code/.test(String(e && e.message))) { code = ''; try { localStorage.removeItem(CK); } catch (x) { } } });
 })();
 </script></body></html>
